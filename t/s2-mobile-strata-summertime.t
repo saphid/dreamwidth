@@ -64,13 +64,17 @@ sub stylesheet {
 
 sub mobile_rules {
     my ($css) = @_;
+    my ( $spacing_query, $spacing ) =
+        $$css =~ s{^/\*[^\n]*\*/\n\@media ([^\n]+ and \(max-width: 64em\)) \{\n(.*?)^\}\n\n}{}ms
+        ? ( $1, $2 )
+        : ( '', '' );
     while ( $$css =~ /\n^\@media ([^\n]+) \{\n(.*?)^\}\n/msg ) {
         my ( $query, $rules, $block ) = ( $1, $2, $& );
         next unless $rules =~ /overflow-x:\s*auto/ && $rules =~ /\.comment-wrapper/;
         $$css =~ s/\Q$block\E//;
-        return ( $query, $rules );
+        return ( $query, $spacing . $rules, $spacing_query );
     }
-    return ( '', '' );
+    return ( '', '', '' );
 }
 
 sub declarations {
@@ -107,7 +111,12 @@ for my $layout (qw(strata summertime)) {
             qr/^\@media only screen and \(min-width: $breakpoints{$layout}\)/m,
             'Core2 switches to columns at the layout breakpoint'
         );
-        my ( $query, $mobile ) = mobile_rules( \$css );
+        my ( $query, $mobile, $spacing_query ) = mobile_rules( \$css );
+        is(
+            $spacing_query,
+            "only screen and (max-width: $breakpoints{$layout}) and (max-width: 64em)",
+            'mobile gutters stop at the default large-screen breakpoint'
+        );
         is(
             $query,
             "only screen and (max-width: $breakpoints{$layout})",
@@ -131,9 +140,9 @@ for my $layout (qw(strata summertime)) {
         for my $selector (qw(.entry-content .comment-content .module-content)) {
             my $rule = $rules->{$selector};
             is_deeply(
-                [ @$rule{qw(overflow-x max-width box-sizing)} ],
-                [ 'auto', '100%', 'border-box' ],
-                "$selector scrolls independently instead of widening the page"
+                [ @$rule{qw(max-width box-sizing)} ],
+                [ '100%', 'border-box' ],
+                "$selector does not widen the page"
             );
             is_deeply(
                 $rules->{"$selector img"},
@@ -143,7 +152,16 @@ for my $layout (qw(strata summertime)) {
         }
         is( $rules->{'.comment-content:before'}->{'max-width'},
             '100%', 'the Core2 comment spacer cannot cause scrolling on its own' );
-        is( $rules->{'.entry-content'}->{clear}, 'both', 'entry text clears the floated userpic' );
+        for my $kind (qw(entry comment)) {
+            is_deeply(
+                [ @{ $rules->{".$kind-content"} }{qw(clear overflow-x)} ],
+                [ undef, undef ],
+                "$kind text can wrap around the userpic"
+            );
+            is( $rules->{".$kind .contents > .inner"}->{'overflow-x'},
+                'auto', "wide $kind content scrolls" );
+        }
+        is( $rules->{'.module-content'}->{'overflow-x'}, 'auto', 'wide module content scrolls' );
 
         if ( $layout eq 'strata' ) {
             is( $rules->{body}->{margin}, '0', 'body does not add a second gutter' );
@@ -153,16 +171,14 @@ for my $layout (qw(strata summertime)) {
             is( $rules->{'#comments .comment-content'}->{padding},
                 '10px', 'keeps padding inside the comment panel' );
             is( $rules->{'.entry .userpic img'}->{margin}, '0', 'no extra entry userpic offset' );
-            is( $rules->{'.comment .comment-content'}->{clear},
-                'both', 'comment text clears either userpic alignment' );
+            is( $rules->{'.comment .comment-content'},
+                undef, 'leaves the comment clear that applies at every width' );
         }
         else {
             for my $selector ( '#content', '#secondary-container', '#tertiary-container' ) {
                 is( $rules->{$selector}->{margin}, '0', "$selector uses the canvas gutter" );
             }
             is( $rules->{'.entry'}->{padding}, '12px', 'keeps padding inside the entry panel' );
-            is( $rules->{'.comment-content'}->{clear},
-                'both', 'comment text clears either userpic alignment' );
             for my $kind (qw(entry comment)) {
                 is_deeply(
                     $rules->{".has-userpic .$kind .header"},
@@ -190,6 +206,17 @@ for my $layout (qw(strata summertime)) {
             sha256_hex( join "\0", @desktop ),
             $desktop_sha256{$layout},
             'desktop CSS matches the baseline across all built-in themes'
+        );
+
+        load_layer( $compiler, ++$id, 'user',
+            'layerinfo type = "user"; set layout_type = "one-column"; set sidebar_width = "35em";'
+        );
+        my $wide_css = stylesheet( 1, 2, $id );
+        my ( undef, undef, $wide_spacing_query ) = mobile_rules( \$wide_css );
+        is(
+            $wide_spacing_query,
+            'only screen and (max-width: 105em) and (max-width: 64em)',
+            'wide sidebars cannot make the mobile gutters apply on desktop'
         );
     };
 }

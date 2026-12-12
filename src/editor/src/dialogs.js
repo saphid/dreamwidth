@@ -12,9 +12,13 @@
 // the same terms as Perl itself.  For a copy of the license, please reference
 // 'perldoc perlartistic' or 'perldoc perlgpl'.
 
+import { imageSizeFields } from "./image.js";
+
 let dialogCount = 0;
 
-function buildDialog(title, fields, strings) {
+// removeLabel, if given, adds a button that closes the dialog (whatever the
+// fields hold) and resolves to { remove: true }.
+function buildDialog(title, fields, strings, setup, removeLabel) {
     const dialog = document.createElement("dialog");
     dialog.className = "dw-editor-dialog";
 
@@ -37,6 +41,7 @@ function buildDialog(title, fields, strings) {
         else input.type = field.type || "text";
         if (field.min != null) input.min = field.min;
         if (field.max != null) input.max = field.max;
+        if (field.inputMode) input.setAttribute("inputmode", field.inputMode);
         input.name = field.name;
         input.value = field.value || "";
         if (field.placeholder) input.placeholder = field.placeholder;
@@ -44,7 +49,18 @@ function buildDialog(title, fields, strings) {
         label.appendChild(input);
         form.appendChild(label);
         inputs[field.name] = input;
+        // A note below this field, describing it and any others it names.
+        if (field.note) {
+            const note = document.createElement("small");
+            note.id = heading.id + "-" + field.name + "-note";
+            note.textContent = field.note;
+            form.appendChild(note);
+            field.noteFor.forEach((name) =>
+                inputs[name].setAttribute("aria-describedby", note.id)
+            );
+        }
     });
+    if (setup) setup(inputs);
 
     const buttons = document.createElement("div");
     buttons.className = "dw-editor-dialog-buttons";
@@ -63,6 +79,17 @@ function buildDialog(title, fields, strings) {
     ok.className = "dw-editor-dialog-ok";
     ok.textContent = strings.ok;
 
+    if (removeLabel) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "dw-editor-dialog-remove";
+        remove.textContent = removeLabel;
+        remove.addEventListener("click", () => {
+            dialog.returnValue = "remove";
+            dialog.close();
+        });
+        buttons.appendChild(remove);
+    }
     buttons.appendChild(cancel);
     buttons.appendChild(ok);
     form.appendChild(buttons);
@@ -79,24 +106,44 @@ function buildDialog(title, fields, strings) {
         dialog.setAttribute("role", "dialog");
         dialog.setAttribute("aria-modal", "true");
         dialog.returnValue = "";
+        // A modal keeps the focus inside it and answers Escape wherever the
+        // focus is; without these, a click on the backdrop or a Tab sends
+        // keys to the editor behind the dialog.
+        const onKey = (e) => {
+            if (e.key != "Escape" && e.key != "Esc") return;
+            e.preventDefault();
+            e.stopPropagation();
+            dialog.returnValue = "";
+            dialog.close();
+        };
+        const onFocus = (e) => {
+            if (dialog.contains(e.target)) return;
+            e.stopPropagation();
+            const field = dialog.querySelector("input, textarea");
+            if (field) field.focus();
+        };
+        const keepFocus = (e) => e.preventDefault();
+        // ...and, closed, gives the focus back to where it was (the editor).
+        let returnTo = null;
         dialog.close = () => {
             if (!dialog.parentNode) return;
+            document.removeEventListener("keydown", onKey, true);
+            document.removeEventListener("focusin", onFocus, true);
             backdrop.remove();
             dialog.dispatchEvent(new dialog.ownerDocument.defaultView.Event("close"));
+            if (returnTo && document.contains(returnTo)) returnTo.focus();
         };
         dialog.showModal = () => {
+            returnTo = document.activeElement;
             dialog.setAttribute("open", "");
             document.body.insertBefore(backdrop, dialog);
+            document.addEventListener("keydown", onKey, true);
+            document.addEventListener("focusin", onFocus, true);
         };
+        backdrop.addEventListener("mousedown", keepFocus);
         form.addEventListener("submit", (e) => {
             e.preventDefault();
             dialog.returnValue = "ok";
-            dialog.close();
-        });
-        dialog.addEventListener("keydown", (e) => {
-            if (e.key != "Escape" && e.key != "Esc") return;
-            e.preventDefault();
-            dialog.returnValue = "";
             dialog.close();
         });
     }
@@ -108,7 +155,8 @@ function buildDialog(title, fields, strings) {
                 values[name] = inputs[name].value.trim();
             });
             dialog.remove();
-            resolve(dialog.returnValue == "ok" ? values : null);
+            if (dialog.returnValue == "remove") resolve({ remove: true });
+            else resolve(dialog.returnValue == "ok" ? values : null);
         });
         dialog.showModal();
         // Without a real modal dialog, the editor takes the focus back once
@@ -120,22 +168,52 @@ function buildDialog(title, fields, strings) {
     });
 }
 
-export function linkDialog(strings, href) {
+// current: what selectedLinks() found, to edit; absent for a new link. Resolves
+// to the URL entered, false to remove the link, or null to leave things as they
+// are (cancelled, or the URL left as it was).
+export function linkDialog(strings, current) {
+    let input, shown;
     return buildDialog(
-        strings.linkTitle,
-        [{ name: "href", label: strings.linkUrl, value: href, required: true }],
-        strings
-    ).then((values) => values && values.href);
+        current ? strings.linkEditTitle : strings.linkTitle,
+        [{ name: "href", label: strings.linkUrl, value: current && current.href, required: true }],
+        strings,
+        (inputs) => {
+            input = inputs.href;
+            shown = input.value;
+        },
+        current && strings.linkRemove
+    ).then((values) => {
+        if (!values) return null;
+        if (values.remove) return false;
+        // Compared untrimmed, so a stored URL with spaces around it is left be.
+        return input.value === shown ? null : values.href;
+    });
 }
 
-export function imageDialog(strings) {
+// current: the values of the image being edited; absent for a new one.
+export function imageDialog(strings, current) {
+    const values = current || {};
     return buildDialog(
-        strings.imageTitle,
+        current ? strings.imageEditTitle : strings.imageTitle,
         [
-            { name: "src", label: strings.imageUrl, required: true },
-            { name: "alt", label: strings.imageAlt },
+            { name: "src", label: strings.imageUrl, value: values.src, required: true },
+            { name: "alt", label: strings.imageAlt, value: values.alt },
+            { name: "width", label: strings.imageWidth, value: values.width, inputMode: "numeric" },
+            {
+                name: "height",
+                label: strings.imageHeight,
+                value: values.height,
+                inputMode: "numeric",
+                note: strings.imageSizeHint,
+                noteFor: ["width", "height"],
+            },
         ],
-        strings
+        strings,
+        (inputs) =>
+            imageSizeFields(inputs.width, inputs.height, strings.imageSizeInvalid).reset(
+                values.width,
+                values.height
+            )
     );
 }
 

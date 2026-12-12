@@ -40,6 +40,7 @@ the same terms as Perl itself.  For a copy of the license, please reference
     # page-specific
     "js/pages/entry/new.js"
     "js/pages/entry/image-insert.js"
+    "stc/entry-image-insert.css"
 
     # rich text editor (rte1). drafts.js is listed before editor.js so a
     # restored draft has set the format select and textarea before the editor
@@ -50,6 +51,11 @@ the same terms as Perl itself.  For a copy of the license, please reference
     # old drafts functionality
     "js/pages/entry/drafts.js"
     "js/pages/entry/editor.js"
+
+    # "Enable HTML syntax highlighting"; the code editor itself is only
+    # downloaded when it's wanted
+    "js/pages/entry/syntax.js"
+    "stc/entry-syntax.css"
 
     # switching between the advanced and simple layouts
     "js/pages/entry/layout-switch.js"
@@ -97,6 +103,8 @@ postFormInitData.security = {
 };
 
 postFormInitData.minAnimation = [% min_animation ? "true" : "false" %];
+
+postFormInitData.syntax = { "bundle": [% syntax_bundle | js %] };
 
 postFormInitData.strings = {
   "delete_confirm" : [%- "entryform.delete.confirm" | ml | js -%],
@@ -166,17 +174,28 @@ postFormInitData.dwEditor = {
     "cutCaption":       [%- ".rte.cut.caption" | ml | js -%],
     "cutDefault":       [%- ".rte.cut.default" | ml | js -%],
     "htmlBlockLabel":   [%- ".rte.htmlblock" | ml | js -%],
+    "htmlBlockPlaceholder": [%- ".rte.htmlblock.placeholder" | ml | js -%],
     "pollLabel":        [%- ".rte.poll.label" | ml | js -%],
     "pollPosted":       [%- ".rte.poll.posted" | ml( id = "[[id]]" ) | js -%],
     "pollView":         [%- ".rte.poll.view" | ml | js -%],
     "pollEditHTML":     [%- ".rte.poll.edithtml" | ml | js -%],
+    "htmlBlockConvert": [%- ".rte.htmlblock.convert" | ml | js -%],
+    "htmlBlockConvertConfirm": [%- ".rte.htmlblock.convert.confirm" | ml | js -%],
+    "htmlBlockConvertNone": [%- ".rte.htmlblock.convert.none" | ml | js -%],
     "cancel":           [%- ".rte.cancel" | ml | js -%],
     "ok":               [%- ".rte.ok" | ml | js -%],
     "linkTitle":        [%- ".rte.link.title" | ml | js -%],
     "linkUrl":          [%- ".rte.link.url" | ml | js -%],
+    "linkEditTitle":    [%- ".rte.link.edit" | ml | js -%],
+    "linkRemove":       [%- ".rte.link.remove" | ml | js -%],
     "imageTitle":       [%- ".rte.image.title" | ml | js -%],
     "imageUrl":         [%- ".rte.image.url" | ml | js -%],
     "imageAlt":         [%- ".rte.image.alt" | ml | js -%],
+    "imageEditTitle":   [%- ".rte.image.edit" | ml | js -%],
+    "imageWidth":       [%- ".rte.image.width" | ml | js -%],
+    "imageHeight":      [%- ".rte.image.height" | ml | js -%],
+    "imageSizeHint":    [%- ".rte.image.size.hint" | ml | js -%],
+    "imageSizeInvalid": [%- ".rte.image.size.invalid" | ml | js -%],
     "userTitle":        [%- ".rte.user.title" | ml | js -%],
     "userName":         [%- ".rte.user.name" | ml | js -%],
     "userSite":         [%- ".rte.user.site" | ml | js -%],

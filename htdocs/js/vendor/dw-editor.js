@@ -1,8 +1,25 @@
 var DWEditor = (() => {
   var __defProp = Object.defineProperty;
+  var __defProps = Object.defineProperties;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
   var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp = (obj, key2, value) => key2 in obj ? __defProp(obj, key2, { enumerable: true, configurable: true, writable: true, value }) : obj[key2] = value;
+  var __spreadValues = (a, b) => {
+    for (var prop in b || (b = {}))
+      if (__hasOwnProp.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b)) {
+        if (__propIsEnum.call(b, prop))
+          __defNormalProp(a, prop, b[prop]);
+      }
+    return a;
+  };
+  var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   var __export = (target, all) => {
     for (var name in all)
       __defProp(target, name, { get: all[name], enumerable: true });
@@ -18,16 +35,20 @@ var DWEditor = (() => {
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
   // src/index.js
-  var src_exports = {};
-  __export(src_exports, {
+  var index_exports = {};
+  __export(index_exports, {
+    appendQuote: () => appendQuote,
     flush: () => flush,
     focus: () => focus,
     getHTML: () => getHTML,
+    imageSizeFields: () => imageSizeFields,
     insertHTMLBlock: () => insertHTMLBlock,
     insertImage: () => insertImage,
     isActive: () => isActive,
     isDirty: () => isDirty,
     mount: () => mount,
+    reset: () => reset,
+    setProfile: () => setProfile,
     unmount: () => unmount
   });
 
@@ -38,9 +59,8 @@ var DWEditor = (() => {
   OrderedMap.prototype = {
     constructor: OrderedMap,
     find: function(key2) {
-      for (var i = 0; i < this.content.length; i += 2)
-        if (this.content[i] === key2)
-          return i;
+      for (var i2 = 0; i2 < this.content.length; i2 += 2)
+        if (this.content[i2] === key2) return i2;
       return -1;
     },
     // :: (string) → ?any
@@ -61,8 +81,7 @@ var DWEditor = (() => {
         content.push(newKey || key2, value);
       } else {
         content[found2 + 1] = value;
-        if (newKey)
-          content[found2] = newKey;
+        if (newKey) content[found2] = newKey;
       }
       return new OrderedMap(content);
     },
@@ -70,8 +89,7 @@ var DWEditor = (() => {
     // Return a map with the given key removed, if it existed.
     remove: function(key2) {
       var found2 = this.find(key2);
-      if (found2 == -1)
-        return this;
+      if (found2 == -1) return this;
       var content = this.content.slice();
       content.splice(found2, 2);
       return new OrderedMap(content);
@@ -101,16 +119,15 @@ var DWEditor = (() => {
     // Call the given function for each key/value pair in the map, in
     // order.
     forEach: function(f) {
-      for (var i = 0; i < this.content.length; i += 2)
-        f(this.content[i], this.content[i + 1]);
+      for (var i2 = 0; i2 < this.content.length; i2 += 2)
+        f(this.content[i2], this.content[i2 + 1]);
     },
     // :: (union<Object, OrderedMap>) → OrderedMap
     // Create a new map by prepending the keys in this map that don't
     // appear in `map` before the keys in `map`.
     prepend: function(map2) {
       map2 = OrderedMap.from(map2);
-      if (!map2.size)
-        return this;
+      if (!map2.size) return this;
       return new OrderedMap(map2.content.concat(this.subtract(map2).content));
     },
     // :: (union<Object, OrderedMap>) → OrderedMap
@@ -118,8 +135,7 @@ var DWEditor = (() => {
     // appear in `map` after the keys in `map`.
     append: function(map2) {
       map2 = OrderedMap.from(map2);
-      if (!map2.size)
-        return this;
+      if (!map2.size) return this;
       return new OrderedMap(this.subtract(map2).content.concat(map2.content));
     },
     // :: (union<Object, OrderedMap>) → OrderedMap
@@ -128,8 +144,8 @@ var DWEditor = (() => {
     subtract: function(map2) {
       var result = this;
       map2 = OrderedMap.from(map2);
-      for (var i = 0; i < map2.content.length; i += 2)
-        result = result.remove(map2.content[i]);
+      for (var i2 = 0; i2 < map2.content.length; i2 += 2)
+        result = result.remove(map2.content[i2]);
       return result;
     },
     // :: () → Object
@@ -148,22 +164,19 @@ var DWEditor = (() => {
     }
   };
   OrderedMap.from = function(value) {
-    if (value instanceof OrderedMap)
-      return value;
+    if (value instanceof OrderedMap) return value;
     var content = [];
-    if (value)
-      for (var prop in value)
-        content.push(prop, value[prop]);
+    if (value) for (var prop in value) content.push(prop, value[prop]);
     return new OrderedMap(content);
   };
   var dist_default = OrderedMap;
 
   // node_modules/prosemirror-model/dist/index.js
   function findDiffStart(a, b, pos) {
-    for (let i = 0; ; i++) {
-      if (i == a.childCount || i == b.childCount)
+    for (let i2 = 0; ; i2++) {
+      if (i2 == a.childCount || i2 == b.childCount)
         return a.childCount == b.childCount ? null : pos;
-      let childA = a.child(i), childB = b.child(i);
+      let childA = a.child(i2), childB = b.child(i2);
       if (childA == childB) {
         pos += childA.nodeSize;
         continue;
@@ -235,8 +248,8 @@ var DWEditor = (() => {
       this.content = content;
       this.size = size || 0;
       if (size == null)
-        for (let i = 0; i < content.length; i++)
-          this.size += content[i].nodeSize;
+        for (let i2 = 0; i2 < content.length; i2++)
+          this.size += content[i2].nodeSize;
     }
     /**
     Invoke a callback for all descendant nodes between the given two
@@ -244,9 +257,9 @@ var DWEditor = (() => {
     into a node when the callback returns `false`.
     */
     nodesBetween(from2, to, f, nodeStart = 0, parent) {
-      for (let i = 0, pos = 0; pos < to; i++) {
-        let child = this.content[i], end = pos + child.nodeSize;
-        if (end > from2 && f(child, nodeStart + pos, parent || null, i) !== false && child.content.size) {
+      for (let i2 = 0, pos = 0; pos < to; i2++) {
+        let child = this.content[i2], end = pos + child.nodeSize;
+        if (end > from2 && f(child, nodeStart + pos, parent || null, i2) !== false && child.content.size) {
           let start = pos + 1;
           child.nodesBetween(Math.max(0, from2 - start), Math.min(child.content.size, to - start), f, nodeStart + start);
         }
@@ -288,13 +301,13 @@ var DWEditor = (() => {
         return this;
       if (!this.size)
         return other;
-      let last = this.lastChild, first = other.firstChild, content = this.content.slice(), i = 0;
+      let last = this.lastChild, first = other.firstChild, content = this.content.slice(), i2 = 0;
       if (last.isText && last.sameMarkup(first)) {
         content[content.length - 1] = last.withText(last.text + first.text);
-        i = 1;
+        i2 = 1;
       }
-      for (; i < other.content.length; i++)
-        content.push(other.content[i]);
+      for (; i2 < other.content.length; i2++)
+        content.push(other.content[i2]);
       return new _Fragment(content, this.size + other.size);
     }
     /**
@@ -305,8 +318,8 @@ var DWEditor = (() => {
         return this;
       let result = [], size = 0;
       if (to > from2)
-        for (let i = 0, pos = 0; pos < to; i++) {
-          let child = this.content[i], end = pos + child.nodeSize;
+        for (let i2 = 0, pos = 0; pos < to; i2++) {
+          let child = this.content[i2], end = pos + child.nodeSize;
           if (end > from2) {
             if (pos < from2 || end > to) {
               if (child.isText)
@@ -364,8 +377,8 @@ var DWEditor = (() => {
     eq(other) {
       if (this.content.length != other.content.length)
         return false;
-      for (let i = 0; i < this.content.length; i++)
-        if (!this.content[i].eq(other.content[i]))
+      for (let i2 = 0; i2 < this.content.length; i2++)
+        if (!this.content[i2].eq(other.content[i2]))
           return false;
       return true;
     }
@@ -408,9 +421,9 @@ var DWEditor = (() => {
     into this parent node, and its index.
     */
     forEach(f) {
-      for (let i = 0, p = 0; i < this.content.length; i++) {
-        let child = this.content[i];
-        f(child, p, i);
+      for (let i2 = 0, p = 0; i2 < this.content.length; i2++) {
+        let child = this.content[i2];
+        f(child, p, i2);
         p += child.nodeSize;
       }
     }
@@ -442,12 +455,12 @@ var DWEditor = (() => {
         return retIndex(this.content.length, pos);
       if (pos > this.size || pos < 0)
         throw new RangeError(`Position ${pos} outside of fragment (${this})`);
-      for (let i = 0, curPos = 0; ; i++) {
-        let cur = this.child(i), end = curPos + cur.nodeSize;
+      for (let i2 = 0, curPos = 0; ; i2++) {
+        let cur = this.child(i2), end = curPos + cur.nodeSize;
         if (end >= pos) {
           if (end == pos)
-            return retIndex(i + 1, end);
-          return retIndex(i, curPos);
+            return retIndex(i2 + 1, end);
+          return retIndex(i2, curPos);
         }
         curPos = end;
       }
@@ -488,12 +501,12 @@ var DWEditor = (() => {
       if (!array.length)
         return _Fragment.empty;
       let joined, size = 0;
-      for (let i = 0; i < array.length; i++) {
-        let node = array[i];
+      for (let i2 = 0; i2 < array.length; i2++) {
+        let node = array[i2];
         size += node.nodeSize;
-        if (i && node.isText && array[i - 1].sameMarkup(node)) {
+        if (i2 && node.isText && array[i2 - 1].sameMarkup(node)) {
           if (!joined)
-            joined = array.slice(0, i);
+            joined = array.slice(0, i2);
           joined[joined.length - 1] = node.withText(joined[joined.length - 1].text + node.text);
         } else if (joined) {
           joined.push(node);
@@ -537,8 +550,8 @@ var DWEditor = (() => {
     if (array) {
       if (a.length != b.length)
         return false;
-      for (let i = 0; i < a.length; i++)
-        if (!compareDeep(a[i], b[i]))
+      for (let i2 = 0; i2 < a.length; i2++)
+        if (!compareDeep(a[i2], b[i2]))
           return false;
     } else {
       for (let p in a)
@@ -567,19 +580,19 @@ var DWEditor = (() => {
     */
     addToSet(set) {
       let copy2, placed = false;
-      for (let i = 0; i < set.length; i++) {
-        let other = set[i];
+      for (let i2 = 0; i2 < set.length; i2++) {
+        let other = set[i2];
         if (this.eq(other))
           return set;
         if (this.type.excludes(other.type)) {
           if (!copy2)
-            copy2 = set.slice(0, i);
+            copy2 = set.slice(0, i2);
         } else if (other.type.excludes(this.type)) {
           return set;
         } else {
           if (!placed && other.type.rank > this.type.rank) {
             if (!copy2)
-              copy2 = set.slice(0, i);
+              copy2 = set.slice(0, i2);
             copy2.push(this);
             placed = true;
           }
@@ -598,17 +611,17 @@ var DWEditor = (() => {
     mark is not in the set, the set itself is returned.
     */
     removeFromSet(set) {
-      for (let i = 0; i < set.length; i++)
-        if (this.eq(set[i]))
-          return set.slice(0, i).concat(set.slice(i + 1));
+      for (let i2 = 0; i2 < set.length; i2++)
+        if (this.eq(set[i2]))
+          return set.slice(0, i2).concat(set.slice(i2 + 1));
       return set;
     }
     /**
     Test whether this mark is in the given set of marks.
     */
     isInSet(set) {
-      for (let i = 0; i < set.length; i++)
-        if (this.eq(set[i]))
+      for (let i2 = 0; i2 < set.length; i2++)
+        if (this.eq(set[i2]))
           return true;
       return false;
     }
@@ -651,8 +664,8 @@ var DWEditor = (() => {
         return true;
       if (a.length != b.length)
         return false;
-      for (let i = 0; i < a.length; i++)
-        if (!a[i].eq(b[i]))
+      for (let i2 = 0; i2 < a.length; i2++)
+        if (!a[i2].eq(b[i2]))
           return false;
       return true;
     }
@@ -832,8 +845,8 @@ var DWEditor = (() => {
         startIndex++;
       }
     }
-    for (let i = startIndex; i < endIndex; i++)
-      addNode(node.child(i), target);
+    for (let i2 = startIndex; i2 < endIndex; i2++)
+      addNode(node.child(i2), target);
     if ($end && $end.depth == depth && $end.textOffset)
       addNode($end.nodeBefore, target);
   }
@@ -872,8 +885,8 @@ var DWEditor = (() => {
   function prepareSliceForReplace(slice2, $along) {
     let extra = $along.depth - slice2.openStart, parent = $along.node(extra);
     let node = parent.copy(slice2.content);
-    for (let i = extra - 1; i >= 0; i--)
-      node = $along.node(i).copy(Fragment.from(node));
+    for (let i2 = extra - 1; i2 >= 0; i2--)
+      node = $along.node(i2).copy(Fragment.from(node));
     return {
       start: node.resolveNoCache(slice2.openStart + extra),
       end: node.resolveNoCache(node.content.size - slice2.openEnd - extra)
@@ -1012,8 +1025,8 @@ var DWEditor = (() => {
     posAtIndex(index, depth) {
       depth = this.resolveDepth(depth);
       let node = this.path[depth * 3], pos = depth == 0 ? 0 : this.path[depth * 3 - 1] + 1;
-      for (let i = 0; i < index; i++)
-        pos += node.child(i).nodeSize;
+      for (let i2 = 0; i2 < index; i2++)
+        pos += node.child(i2).nodeSize;
       return pos;
     }
     /**
@@ -1035,9 +1048,9 @@ var DWEditor = (() => {
         other = tmp;
       }
       let marks2 = main.marks;
-      for (var i = 0; i < marks2.length; i++)
-        if (marks2[i].type.spec.inclusive === false && (!other || !marks2[i].isInSet(other.marks)))
-          marks2 = marks2[i--].removeFromSet(marks2);
+      for (var i2 = 0; i2 < marks2.length; i2++)
+        if (marks2[i2].type.spec.inclusive === false && (!other || !marks2[i2].isInSet(other.marks)))
+          marks2 = marks2[i2--].removeFromSet(marks2);
       return marks2;
     }
     /**
@@ -1053,9 +1066,9 @@ var DWEditor = (() => {
       if (!after || !after.isInline)
         return null;
       let marks2 = after.marks, next = $end.parent.maybeChild($end.index());
-      for (var i = 0; i < marks2.length; i++)
-        if (marks2[i].type.spec.inclusive === false && (!next || !marks2[i].isInSet(next.marks)))
-          marks2 = marks2[i--].removeFromSet(marks2);
+      for (var i2 = 0; i2 < marks2.length; i2++)
+        if (marks2[i2].type.spec.inclusive === false && (!next || !marks2[i2].isInSet(next.marks)))
+          marks2 = marks2[i2--].removeFromSet(marks2);
       return marks2;
     }
     /**
@@ -1108,8 +1121,8 @@ var DWEditor = (() => {
     */
     toString() {
       let str = "";
-      for (let i = 1; i <= this.depth; i++)
-        str += (str ? "/" : "") + this.node(i).type.name + "_" + this.index(i - 1);
+      for (let i2 = 1; i2 <= this.depth; i2++)
+        str += (str ? "/" : "") + this.node(i2).type.name + "_" + this.index(i2 - 1);
       return str + ":" + this.parentOffset;
     }
     /**
@@ -1140,8 +1153,8 @@ var DWEditor = (() => {
     static resolveCached(doc3, pos) {
       let cache = resolveCache.get(doc3);
       if (cache) {
-        for (let i = 0; i < cache.elts.length; i++) {
-          let elt = cache.elts[i];
+        for (let i2 = 0; i2 < cache.elts.length; i2++) {
+          let elt = cache.elts[i2];
           if (elt.pos == pos)
             return elt;
         }
@@ -1523,8 +1536,8 @@ var DWEditor = (() => {
       let two = one && one.matchFragment(this.content, to);
       if (!two || !two.validEnd)
         return false;
-      for (let i = start; i < end; i++)
-        if (!this.type.allowsMarks(replacement.child(i).marks))
+      for (let i2 = start; i2 < end; i2++)
+        if (!this.type.allowsMarks(replacement.child(i2).marks))
           return false;
       return true;
     }
@@ -1559,8 +1572,8 @@ var DWEditor = (() => {
       this.type.checkContent(this.content);
       this.type.checkAttrs(this.attrs);
       let copy2 = Mark.none;
-      for (let i = 0; i < this.marks.length; i++) {
-        let mark = this.marks[i];
+      for (let i2 = 0; i2 < this.marks.length; i2++) {
+        let mark = this.marks[i2];
         mark.type.checkAttrs(mark.attrs);
         copy2 = mark.addToSet(copy2);
       }
@@ -1654,8 +1667,8 @@ var DWEditor = (() => {
     }
   };
   function wrapMarks(marks2, str) {
-    for (let i = marks2.length - 1; i >= 0; i--)
-      str = marks2[i].type.name + "(" + str + ")";
+    for (let i2 = marks2.length - 1; i2 >= 0; i2--)
+      str = marks2[i2].type.name + "(" + str + ")";
     return str;
   }
   var ContentMatch = class _ContentMatch {
@@ -1686,9 +1699,9 @@ var DWEditor = (() => {
     successful.
     */
     matchType(type) {
-      for (let i = 0; i < this.next.length; i++)
-        if (this.next[i].type == type)
-          return this.next[i].next;
+      for (let i2 = 0; i2 < this.next.length; i2++)
+        if (this.next[i2].type == type)
+          return this.next[i2].next;
       return null;
     }
     /**
@@ -1697,8 +1710,8 @@ var DWEditor = (() => {
     */
     matchFragment(frag, start = 0, end = frag.childCount) {
       let cur = this;
-      for (let i = start; cur && i < end; i++)
-        cur = cur.matchType(frag.child(i).type);
+      for (let i2 = start; cur && i2 < end; i2++)
+        cur = cur.matchType(frag.child(i2).type);
       return cur;
     }
     /**
@@ -1712,8 +1725,8 @@ var DWEditor = (() => {
     be generated.
     */
     get defaultType() {
-      for (let i = 0; i < this.next.length; i++) {
-        let { type } = this.next[i];
+      for (let i2 = 0; i2 < this.next.length; i2++) {
+        let { type } = this.next[i2];
         if (!(type.isText || type.hasRequiredAttrs()))
           return type;
       }
@@ -1723,9 +1736,9 @@ var DWEditor = (() => {
     @internal
     */
     compatible(other) {
-      for (let i = 0; i < this.next.length; i++)
+      for (let i2 = 0; i2 < this.next.length; i2++)
         for (let j = 0; j < other.next.length; j++)
-          if (this.next[i].type == other.next[j].type)
+          if (this.next[i2].type == other.next[j].type)
             return true;
       return false;
     }
@@ -1743,8 +1756,8 @@ var DWEditor = (() => {
         let finished = match.matchFragment(after, startIndex);
         if (finished && (!toEnd || finished.validEnd))
           return Fragment.from(types.map((tp) => tp.createAndFill()));
-        for (let i = 0; i < match.next.length; i++) {
-          let { type, next } = match.next[i];
+        for (let i2 = 0; i2 < match.next.length; i2++) {
+          let { type, next } = match.next[i2];
           if (!(type.isText || type.hasRequiredAttrs()) && seen.indexOf(next) == -1) {
             seen.push(next);
             let found2 = search(next, types.concat(type));
@@ -1763,9 +1776,9 @@ var DWEditor = (() => {
     exists.
     */
     findWrapping(target) {
-      for (let i = 0; i < this.wrapCache.length; i += 2)
-        if (this.wrapCache[i] == target)
-          return this.wrapCache[i + 1];
+      for (let i2 = 0; i2 < this.wrapCache.length; i2 += 2)
+        if (this.wrapCache[i2] == target)
+          return this.wrapCache[i2 + 1];
       let computed = this.computeWrapping(target);
       this.wrapCache.push(target, computed);
       return computed;
@@ -1783,8 +1796,8 @@ var DWEditor = (() => {
             result.push(obj.type);
           return result.reverse();
         }
-        for (let i = 0; i < match.next.length; i++) {
-          let { type, next } = match.next[i];
+        for (let i2 = 0; i2 < match.next.length; i2++) {
+          let { type, next } = match.next[i2];
           if (!type.isLeaf && !type.hasRequiredAttrs() && !(type.name in seen) && (!current.type || next.validEnd)) {
             active.push({ match: type.contentMatch, type, via: current });
             seen[type.name] = true;
@@ -1816,15 +1829,15 @@ var DWEditor = (() => {
       let seen = [];
       function scan(m) {
         seen.push(m);
-        for (let i = 0; i < m.next.length; i++)
-          if (seen.indexOf(m.next[i].next) == -1)
-            scan(m.next[i].next);
+        for (let i2 = 0; i2 < m.next.length; i2++)
+          if (seen.indexOf(m.next[i2].next) == -1)
+            scan(m.next[i2].next);
       }
       scan(this);
-      return seen.map((m, i) => {
-        let out = i + (m.validEnd ? "*" : " ") + " ";
-        for (let i2 = 0; i2 < m.next.length; i2++)
-          out += (i2 ? ", " : "") + m.next[i2].type.name + "->" + seen.indexOf(m.next[i2].next);
+      return seen.map((m, i2) => {
+        let out = i2 + (m.validEnd ? "*" : " ") + " ";
+        for (let i3 = 0; i3 < m.next.length; i3++)
+          out += (i3 ? ", " : "") + m.next[i3].type.name + "->" + seen.indexOf(m.next[i3].next);
         return out;
       }).join("\n");
     }
@@ -1954,9 +1967,9 @@ var DWEditor = (() => {
       if (expr2.type == "choice") {
         return expr2.exprs.reduce((out, expr3) => out.concat(compile(expr3, from2)), []);
       } else if (expr2.type == "seq") {
-        for (let i = 0; ; i++) {
-          let next = compile(expr2.exprs[i], from2);
-          if (i == expr2.exprs.length - 1)
+        for (let i2 = 0; ; i2++) {
+          let next = compile(expr2.exprs[i2], from2);
+          if (i2 == expr2.exprs.length - 1)
             return next;
           connect(next, from2 = node());
         }
@@ -1974,7 +1987,7 @@ var DWEditor = (() => {
         return [edge(from2)].concat(compile(expr2.expr, from2));
       } else if (expr2.type == "range") {
         let cur = from2;
-        for (let i = 0; i < expr2.min; i++) {
+        for (let i2 = 0; i2 < expr2.min; i2++) {
           let next = node();
           connect(compile(expr2.expr, cur), next);
           cur = next;
@@ -1982,7 +1995,7 @@ var DWEditor = (() => {
         if (expr2.max == -1) {
           connect(compile(expr2.expr, cur), cur);
         } else {
-          for (let i = expr2.min; i < expr2.max; i++) {
+          for (let i2 = expr2.min; i2 < expr2.max; i2++) {
             let next = node();
             edge(cur, next);
             connect(compile(expr2.expr, cur), next);
@@ -2009,8 +2022,8 @@ var DWEditor = (() => {
       if (edges.length == 1 && !edges[0].term)
         return scan(edges[0].to);
       result.push(node2);
-      for (let i = 0; i < edges.length; i++) {
-        let { term, to } = edges[i];
+      for (let i2 = 0; i2 < edges.length; i2++) {
+        let { term, to } = edges[i2];
         if (!term && result.indexOf(to) == -1)
           scan(to);
       }
@@ -2026,9 +2039,9 @@ var DWEditor = (() => {
           if (!term)
             return;
           let set;
-          for (let i = 0; i < out.length; i++)
-            if (out[i][0] == term)
-              set = out[i][1];
+          for (let i2 = 0; i2 < out.length; i2++)
+            if (out[i2][0] == term)
+              set = out[i2][1];
           nullFrom(nfa2, to).forEach((node2) => {
             if (!set)
               out.push([term, set = []]);
@@ -2038,16 +2051,16 @@ var DWEditor = (() => {
         });
       });
       let state = labeled[states.join(",")] = new ContentMatch(states.indexOf(nfa2.length - 1) > -1);
-      for (let i = 0; i < out.length; i++) {
-        let states2 = out[i][1].sort(cmp);
-        state.next.push({ type: out[i][0], next: labeled[states2.join(",")] || explore(states2) });
+      for (let i2 = 0; i2 < out.length; i2++) {
+        let states2 = out[i2][1].sort(cmp);
+        state.next.push({ type: out[i2][0], next: labeled[states2.join(",")] || explore(states2) });
       }
       return state;
     }
   }
   function checkForDeadEnds(match, stream) {
-    for (let i = 0, work = [match]; i < work.length; i++) {
-      let state = work[i], dead = !state.validEnd, nodes2 = [];
+    for (let i2 = 0, work = [match]; i2 < work.length; i2++) {
+      let state = work[i2], dead = !state.validEnd, nodes2 = [];
       for (let j = 0; j < state.next.length; j++) {
         let { type, next } = state.next[j];
         nodes2.push(type.name);
@@ -2236,8 +2249,8 @@ var DWEditor = (() => {
       let result = this.contentMatch.matchFragment(content);
       if (!result || !result.validEnd)
         return false;
-      for (let i = 0; i < content.childCount; i++)
-        if (!this.allowsMarks(content.child(i).marks))
+      for (let i2 = 0; i2 < content.childCount; i2++)
+        if (!this.allowsMarks(content.child(i2).marks))
           return false;
       return true;
     }
@@ -2268,8 +2281,8 @@ var DWEditor = (() => {
     allowsMarks(marks2) {
       if (this.markSet == null)
         return true;
-      for (let i = 0; i < marks2.length; i++)
-        if (!this.allowsMarkType(marks2[i].type))
+      for (let i2 = 0; i2 < marks2.length; i2++)
+        if (!this.allowsMarkType(marks2[i2].type))
           return false;
       return true;
     }
@@ -2280,12 +2293,12 @@ var DWEditor = (() => {
       if (this.markSet == null)
         return marks2;
       let copy2;
-      for (let i = 0; i < marks2.length; i++) {
-        if (!this.allowsMarkType(marks2[i].type)) {
+      for (let i2 = 0; i2 < marks2.length; i2++) {
+        if (!this.allowsMarkType(marks2[i2].type)) {
           if (!copy2)
-            copy2 = marks2.slice(0, i);
+            copy2 = marks2.slice(0, i2);
         } else if (copy2) {
-          copy2.push(marks2[i]);
+          copy2.push(marks2[i2]);
         }
       }
       return !copy2 ? marks2 : copy2.length ? copy2 : Mark.none;
@@ -2361,10 +2374,10 @@ var DWEditor = (() => {
     without it is returned. Otherwise, the input set is returned.
     */
     removeFromSet(set) {
-      for (var i = 0; i < set.length; i++)
-        if (set[i].type == this) {
-          set = set.slice(0, i).concat(set.slice(i + 1));
-          i--;
+      for (var i2 = 0; i2 < set.length; i2++)
+        if (set[i2].type == this) {
+          set = set.slice(0, i2).concat(set.slice(i2 + 1));
+          i2--;
         }
       return set;
     }
@@ -2372,9 +2385,9 @@ var DWEditor = (() => {
     Tests whether there is a mark of this type in the given set.
     */
     isInSet(set) {
-      for (let i = 0; i < set.length; i++)
-        if (set[i].type == this)
-          return set[i];
+      for (let i2 = 0; i2 < set.length; i2++)
+        if (set[i2].type == this)
+          return set[i2];
     }
     /**
     @internal
@@ -2470,8 +2483,8 @@ var DWEditor = (() => {
   };
   function gatherMarks(schema2, marks2) {
     let found2 = [];
-    for (let i = 0; i < marks2.length; i++) {
-      let name = marks2[i], mark = schema2.marks[name], ok = mark;
+    for (let i2 = 0; i2 < marks2.length; i2++) {
+      let name = marks2[i2], mark = schema2.marks[name], ok = mark;
       if (mark) {
         found2.push(mark);
       } else {
@@ -2482,7 +2495,7 @@ var DWEditor = (() => {
         }
       }
       if (!ok)
-        throw new SyntaxError("Unknown mark type: '" + marks2[i] + "'");
+        throw new SyntaxError("Unknown mark type: '" + marks2[i2] + "'");
     }
     return found2;
   }
@@ -2545,8 +2558,8 @@ var DWEditor = (() => {
     @internal
     */
     matchTag(dom, context, after) {
-      for (let i = after ? this.tags.indexOf(after) + 1 : 0; i < this.tags.length; i++) {
-        let rule = this.tags[i];
+      for (let i2 = after ? this.tags.indexOf(after) + 1 : 0; i2 < this.tags.length; i2++) {
+        let rule = this.tags[i2];
         if (matches(dom, rule.tag) && (rule.namespace === void 0 || dom.namespaceURI == rule.namespace) && (!rule.context || context.matchesContext(rule.context))) {
           if (rule.getAttrs) {
             let result = rule.getAttrs(dom);
@@ -2562,8 +2575,8 @@ var DWEditor = (() => {
     @internal
     */
     matchStyle(prop, value, context, after) {
-      for (let i = after ? this.styles.indexOf(after) + 1 : 0; i < this.styles.length; i++) {
-        let rule = this.styles[i], style = rule.style;
+      for (let i2 = after ? this.styles.indexOf(after) + 1 : 0; i2 < this.styles.length; i2++) {
+        let rule = this.styles[i2], style = rule.style;
         if (style.indexOf(prop) != 0 || rule.context && !context.matchesContext(rule.context) || // Test that the style string either precisely matches the prop,
         // or has an '=' sign after the prop, followed by the given
         // value.
@@ -2584,13 +2597,13 @@ var DWEditor = (() => {
     static schemaRules(schema2) {
       let result = [];
       function insert(rule) {
-        let priority = rule.priority == null ? 50 : rule.priority, i = 0;
-        for (; i < result.length; i++) {
-          let next = result[i], nextPriority = next.priority == null ? 50 : next.priority;
+        let priority = rule.priority == null ? 50 : rule.priority, i2 = 0;
+        for (; i2 < result.length; i2++) {
+          let next = result[i2], nextPriority = next.priority == null ? 50 : next.priority;
           if (nextPriority < priority)
             break;
         }
-        result.splice(i, 0, rule);
+        result.splice(i2, 0, rule);
       }
       for (let name in schema2.marks) {
         let rules = schema2.marks[name].spec.parseDOM;
@@ -2774,11 +2787,11 @@ var DWEditor = (() => {
           value = value.replace(/\r\n?/g, "\n");
         } else if (schema2.linebreakReplacement && /[\r\n]/.test(value) && this.top.findWrapping(schema2.linebreakReplacement.create())) {
           let lines = value.split(/\r?\n|\r/);
-          for (let i = 0; i < lines.length; i++) {
-            if (i)
+          for (let i2 = 0; i2 < lines.length; i2++) {
+            if (i2)
               this.insertNode(schema2.linebreakReplacement.create(), marks2, true);
-            if (lines[i])
-              this.insertNode(schema2.text(lines[i]), marks2, !/\S/.test(lines[i]));
+            if (lines[i2])
+              this.insertNode(schema2.text(lines[i2]), marks2, !/\S/.test(lines[i2]));
           }
           value = "";
         } else {
@@ -2801,39 +2814,38 @@ var DWEditor = (() => {
       if (listTags.hasOwnProperty(name) && this.parser.normalizeLists)
         normalizeList(dom);
       let rule = this.options.ruleFromNode && this.options.ruleFromNode(dom) || (ruleID = this.parser.matchTag(dom, this, matchAfter));
-      out:
-        if (rule ? rule.ignore : ignoreTags.hasOwnProperty(name)) {
-          this.findInside(dom);
-          this.ignoreFallback(dom, marks2);
-        } else if (!rule || rule.skip || rule.closeParent) {
-          if (rule && rule.closeParent)
-            this.open = Math.max(0, this.open - 1);
-          else if (rule && rule.skip.nodeType)
-            dom = rule.skip;
-          let sync, oldNeedsBlock = this.needsBlock;
-          if (blockTags.hasOwnProperty(name)) {
-            if (top.content.length && top.content[0].isInline && this.open) {
-              this.open--;
-              top = this.top;
-            }
-            sync = true;
-            if (!top.type)
-              this.needsBlock = true;
-          } else if (!dom.firstChild) {
-            this.leafFallback(dom, marks2);
-            break out;
+      out: if (rule ? rule.ignore : ignoreTags.hasOwnProperty(name)) {
+        this.findInside(dom);
+        this.ignoreFallback(dom, marks2);
+      } else if (!rule || rule.skip || rule.closeParent) {
+        if (rule && rule.closeParent)
+          this.open = Math.max(0, this.open - 1);
+        else if (rule && rule.skip.nodeType)
+          dom = rule.skip;
+        let sync, oldNeedsBlock = this.needsBlock;
+        if (blockTags.hasOwnProperty(name)) {
+          if (top.content.length && top.content[0].isInline && this.open) {
+            this.open--;
+            top = this.top;
           }
-          let innerMarks = rule && rule.skip ? marks2 : this.readStyles(dom, marks2);
-          if (innerMarks)
-            this.addAll(dom, innerMarks);
-          if (sync)
-            this.sync(top);
-          this.needsBlock = oldNeedsBlock;
-        } else {
-          let innerMarks = this.readStyles(dom, marks2);
-          if (innerMarks)
-            this.addElementByRule(dom, rule, innerMarks, rule.consuming === false ? ruleID : void 0);
+          sync = true;
+          if (!top.type)
+            this.needsBlock = true;
+        } else if (!dom.firstChild) {
+          this.leafFallback(dom, marks2);
+          break out;
         }
+        let innerMarks = rule && rule.skip ? marks2 : this.readStyles(dom, marks2);
+        if (innerMarks)
+          this.addAll(dom, innerMarks);
+        if (sync)
+          this.sync(top);
+        this.needsBlock = oldNeedsBlock;
+      } else {
+        let innerMarks = this.readStyles(dom, marks2);
+        if (innerMarks)
+          this.addElementByRule(dom, rule, innerMarks, rule.consuming === false ? ruleID : void 0);
+      }
       this.localPreserveWS = outerWS;
     }
     // Called for leaf DOM nodes that would otherwise be ignored
@@ -2852,8 +2864,8 @@ var DWEditor = (() => {
     readStyles(dom, marks2) {
       let styles = dom.style;
       if (styles && styles.length)
-        for (let i = 0; i < this.parser.matchedStyles.length; i++) {
-          let name = this.parser.matchedStyles[i], value = styles.getPropertyValue(name);
+        for (let i2 = 0; i2 < this.parser.matchedStyles.length; i2++) {
+          let name = this.parser.matchedStyles[i2], value = styles.getPropertyValue(name);
           if (value)
             for (let after = void 0; ; ) {
               let rule = this.parser.matchStyle(name, value, this, after);
@@ -2950,8 +2962,8 @@ var DWEditor = (() => {
       if (!route)
         return null;
       this.sync(sync);
-      for (let i = 0; i < route.length; i++)
-        marks2 = this.enterInner(route[i], null, marks2, false);
+      for (let i2 = 0; i2 < route.length; i2++)
+        marks2 = this.enterInner(route[i2], null, marks2, false);
       return marks2;
     }
     // Try to insert the given node, adjusting the context when needed.
@@ -3007,10 +3019,10 @@ var DWEditor = (() => {
     // Make sure all nodes above this.open are finished and added to
     // their parents
     closeExtra(openEnd = false) {
-      let i = this.nodes.length - 1;
-      if (i > this.open) {
-        for (; i > this.open; i--)
-          this.nodes[i - 1].content.push(this.nodes[i].finish(openEnd));
+      let i2 = this.nodes.length - 1;
+      if (i2 > this.open) {
+        for (; i2 > this.open; i2--)
+          this.nodes[i2 - 1].content.push(this.nodes[i2].finish(openEnd));
         this.nodes.length = this.open + 1;
       }
     }
@@ -3020,12 +3032,12 @@ var DWEditor = (() => {
       return this.nodes[0].finish(!!(this.isOpen || this.options.topOpen));
     }
     sync(to) {
-      for (let i = this.open; i >= 0; i--) {
-        if (this.nodes[i] == to) {
-          this.open = i;
+      for (let i2 = this.open; i2 >= 0; i2--) {
+        if (this.nodes[i2] == to) {
+          this.open = i2;
           return true;
         } else if (this.localPreserveWS) {
-          this.nodes[i].options |= OPT_PRESERVE_WS;
+          this.nodes[i2].options |= OPT_PRESERVE_WS;
         }
       }
       return false;
@@ -3033,44 +3045,44 @@ var DWEditor = (() => {
     get currentPos() {
       this.closeExtra();
       let pos = 0;
-      for (let i = this.open; i >= 0; i--) {
-        let content = this.nodes[i].content;
+      for (let i2 = this.open; i2 >= 0; i2--) {
+        let content = this.nodes[i2].content;
         for (let j = content.length - 1; j >= 0; j--)
           pos += content[j].nodeSize;
-        if (i)
+        if (i2)
           pos++;
       }
       return pos;
     }
     findAtPoint(parent, offset) {
       if (this.find)
-        for (let i = 0; i < this.find.length; i++) {
-          if (this.find[i].node == parent && this.find[i].offset == offset)
-            this.find[i].pos = this.currentPos;
+        for (let i2 = 0; i2 < this.find.length; i2++) {
+          if (this.find[i2].node == parent && this.find[i2].offset == offset)
+            this.find[i2].pos = this.currentPos;
         }
     }
     findInside(parent) {
       if (this.find)
-        for (let i = 0; i < this.find.length; i++) {
-          if (this.find[i].pos == null && parent.nodeType == 1 && parent.contains(this.find[i].node))
-            this.find[i].pos = this.currentPos;
+        for (let i2 = 0; i2 < this.find.length; i2++) {
+          if (this.find[i2].pos == null && parent.nodeType == 1 && parent.contains(this.find[i2].node))
+            this.find[i2].pos = this.currentPos;
         }
     }
     findAround(parent, content, before) {
       if (parent != content && this.find)
-        for (let i = 0; i < this.find.length; i++) {
-          if (this.find[i].pos == null && parent.nodeType == 1 && parent.contains(this.find[i].node)) {
-            let pos = content.compareDocumentPosition(this.find[i].node);
+        for (let i2 = 0; i2 < this.find.length; i2++) {
+          if (this.find[i2].pos == null && parent.nodeType == 1 && parent.contains(this.find[i2].node)) {
+            let pos = content.compareDocumentPosition(this.find[i2].node);
             if (pos & (before ? 2 : 4))
-              this.find[i].pos = this.currentPos;
+              this.find[i2].pos = this.currentPos;
           }
         }
     }
     findInText(textNode) {
       if (this.find)
-        for (let i = 0; i < this.find.length; i++) {
-          if (this.find[i].node == textNode)
-            this.find[i].pos = this.currentPos - (textNode.nodeValue.length - this.find[i].offset);
+        for (let i2 = 0; i2 < this.find.length; i2++) {
+          if (this.find[i2].node == textNode)
+            this.find[i2].pos = this.currentPos - (textNode.nodeValue.length - this.find[i2].offset);
         }
     }
     // Determines whether the given context string matches this context.
@@ -3081,14 +3093,14 @@ var DWEditor = (() => {
       let option = this.options.context;
       let useRoot = !this.isOpen && (!option || option.parent.type == this.nodes[0].type);
       let minDepth = -(option ? option.depth + 1 : 0) + (useRoot ? 0 : 1);
-      let match = (i, depth) => {
-        for (; i >= 0; i--) {
-          let part = parts[i];
+      let match = (i2, depth) => {
+        for (; i2 >= 0; i2--) {
+          let part = parts[i2];
           if (part == "") {
-            if (i == parts.length - 1 || i == 0)
+            if (i2 == parts.length - 1 || i2 == 0)
               continue;
             for (; depth >= minDepth; depth--)
-              if (match(i - 1, depth))
+              if (match(i2 - 1, depth))
                 return true;
             return false;
           } else {
@@ -3147,8 +3159,8 @@ var DWEditor = (() => {
         continue;
       let seen = [], scan = (match) => {
         seen.push(match);
-        for (let i = 0; i < match.edgeCount; i++) {
-          let { type, next } = match.edge(i);
+        for (let i2 = 0; i2 < match.edgeCount; i2++) {
+          let { type, next } = match.edge(i2);
           if (type == nodeType)
             return true;
           if (seen.indexOf(next) < 0 && scan(next))
@@ -3236,8 +3248,8 @@ var DWEditor = (() => {
     */
     serializeNode(node, options = {}) {
       let dom = this.serializeNodeInner(node, options);
-      for (let i = node.marks.length - 1; i >= 0; i--) {
-        let wrap2 = this.serializeMark(node.marks[i], node.isInline, options);
+      for (let i2 = node.marks.length - 1; i2 >= 0; i2--) {
+        let wrap2 = this.serializeMark(node.marks[i2], node.isInline, options);
         if (wrap2) {
           (wrap2.contentDOM || wrap2.dom).appendChild(dom);
           dom = wrap2.dom;
@@ -3310,8 +3322,8 @@ var DWEditor = (() => {
               result = [];
             result.push(value);
           } else {
-            for (let i = 0; i < value.length; i++)
-              scan(value[i]);
+            for (let i2 = 0; i2 < value.length; i2++)
+              scan(value[i2]);
           }
         } else {
           for (let prop in value)
@@ -3353,10 +3365,10 @@ var DWEditor = (() => {
             dom.setAttribute(name, attrs[name]);
         }
     }
-    for (let i = start; i < structure.length; i++) {
-      let child = structure[i];
+    for (let i2 = start; i2 < structure.length; i2++) {
+      let child = structure[i2];
       if (child === 0) {
-        if (i < structure.length - 1 || i > start)
+        if (i2 < structure.length - 1 || i2 > start)
           throw new RangeError("Content hole must be the only child of its parent node");
         return { dom, contentDOM: dom };
       } else if (typeof child == "string") {
@@ -3446,8 +3458,8 @@ var DWEditor = (() => {
     recover(value) {
       let diff = 0, index = recoverIndex(value);
       if (!this.inverted)
-        for (let i = 0; i < index; i++)
-          diff += this.ranges[i * 3 + 2] - this.ranges[i * 3 + 1];
+        for (let i2 = 0; i2 < index; i2++)
+          diff += this.ranges[i2 * 3 + 2] - this.ranges[i2 * 3 + 1];
       return this.ranges[index * 3] + diff + recoverOffset(value);
     }
     mapResult(pos, assoc = 1) {
@@ -3461,17 +3473,17 @@ var DWEditor = (() => {
     */
     _map(pos, assoc, simple) {
       let diff = 0, oldIndex = this.inverted ? 2 : 1, newIndex = this.inverted ? 1 : 2;
-      for (let i = 0; i < this.ranges.length; i += 3) {
-        let start = this.ranges[i] - (this.inverted ? diff : 0);
+      for (let i2 = 0; i2 < this.ranges.length; i2 += 3) {
+        let start = this.ranges[i2] - (this.inverted ? diff : 0);
         if (start > pos)
           break;
-        let oldSize = this.ranges[i + oldIndex], newSize = this.ranges[i + newIndex], end = start + oldSize;
+        let oldSize = this.ranges[i2 + oldIndex], newSize = this.ranges[i2 + newIndex], end = start + oldSize;
         if (pos <= end) {
           let side = !oldSize ? assoc : pos == start ? -1 : pos == end ? 1 : assoc;
           let result = start + diff + (side < 0 ? 0 : newSize);
           if (simple)
             return result;
-          let recover = pos == (assoc < 0 ? start : end) ? null : makeRecover(i / 3, pos - start);
+          let recover = pos == (assoc < 0 ? start : end) ? null : makeRecover(i2 / 3, pos - start);
           let del2 = pos == start ? DEL_AFTER : pos == end ? DEL_BEFORE : DEL_ACROSS;
           if (assoc < 0 ? pos != start : pos != end)
             del2 |= DEL_SIDE;
@@ -3487,14 +3499,14 @@ var DWEditor = (() => {
     touches(pos, recover) {
       let diff = 0, index = recoverIndex(recover);
       let oldIndex = this.inverted ? 2 : 1, newIndex = this.inverted ? 1 : 2;
-      for (let i = 0; i < this.ranges.length; i += 3) {
-        let start = this.ranges[i] - (this.inverted ? diff : 0);
+      for (let i2 = 0; i2 < this.ranges.length; i2 += 3) {
+        let start = this.ranges[i2] - (this.inverted ? diff : 0);
         if (start > pos)
           break;
-        let oldSize = this.ranges[i + oldIndex], end = start + oldSize;
-        if (pos <= end && i == index * 3)
+        let oldSize = this.ranges[i2 + oldIndex], end = start + oldSize;
+        if (pos <= end && i2 == index * 3)
           return true;
-        diff += this.ranges[i + newIndex] - oldSize;
+        diff += this.ranges[i2 + newIndex] - oldSize;
       }
       return false;
     }
@@ -3504,9 +3516,9 @@ var DWEditor = (() => {
     */
     forEach(f) {
       let oldIndex = this.inverted ? 2 : 1, newIndex = this.inverted ? 1 : 2;
-      for (let i = 0, diff = 0; i < this.ranges.length; i += 3) {
-        let start = this.ranges[i], oldStart = start - (this.inverted ? diff : 0), newStart = start + (this.inverted ? 0 : diff);
-        let oldSize = this.ranges[i + oldIndex], newSize = this.ranges[i + newIndex];
+      for (let i2 = 0, diff = 0; i2 < this.ranges.length; i2 += 3) {
+        let start = this.ranges[i2], oldStart = start - (this.inverted ? diff : 0), newStart = start + (this.inverted ? 0 : diff);
+        let oldSize = this.ranges[i2 + oldIndex], newSize = this.ranges[i2 + newIndex];
         f(oldStart, oldStart + oldSize, newStart, newStart + newSize);
         diff += newSize - oldSize;
       }
@@ -3577,9 +3589,9 @@ var DWEditor = (() => {
     mirroring information).
     */
     appendMapping(mapping) {
-      for (let i = 0, startSize = this._maps.length; i < mapping._maps.length; i++) {
-        let mirr = mapping.getMirror(i);
-        this.appendMap(mapping._maps[i], mirr != null && mirr < i ? startSize + mirr : void 0);
+      for (let i2 = 0, startSize = this._maps.length; i2 < mapping._maps.length; i2++) {
+        let mirr = mapping.getMirror(i2);
+        this.appendMap(mapping._maps[i2], mirr != null && mirr < i2 ? startSize + mirr : void 0);
       }
     }
     /**
@@ -3589,9 +3601,9 @@ var DWEditor = (() => {
     */
     getMirror(n) {
       if (this.mirror) {
-        for (let i = 0; i < this.mirror.length; i++)
-          if (this.mirror[i] == n)
-            return this.mirror[i + (i % 2 ? -1 : 1)];
+        for (let i2 = 0; i2 < this.mirror.length; i2++)
+          if (this.mirror[i2] == n)
+            return this.mirror[i2 + (i2 % 2 ? -1 : 1)];
       }
     }
     /**
@@ -3606,9 +3618,9 @@ var DWEditor = (() => {
     Append the inverse of the given mapping to this one.
     */
     appendMappingInverted(mapping) {
-      for (let i = mapping.maps.length - 1, totalSize = this._maps.length + mapping._maps.length; i >= 0; i--) {
-        let mirr = mapping.getMirror(i);
-        this.appendMap(mapping._maps[i].invert(), mirr != null && mirr > i ? totalSize - mirr - 1 : void 0);
+      for (let i2 = mapping.maps.length - 1, totalSize = this._maps.length + mapping._maps.length; i2 >= 0; i2--) {
+        let mirr = mapping.getMirror(i2);
+        this.appendMap(mapping._maps[i2].invert(), mirr != null && mirr > i2 ? totalSize - mirr - 1 : void 0);
       }
     }
     /**
@@ -3625,8 +3637,8 @@ var DWEditor = (() => {
     map(pos, assoc = 1) {
       if (this.mirror)
         return this._map(pos, assoc, true);
-      for (let i = this.from; i < this.to; i++)
-        pos = this._maps[i].map(pos, assoc);
+      for (let i2 = this.from; i2 < this.to; i2++)
+        pos = this._maps[i2].map(pos, assoc);
       return pos;
     }
     /**
@@ -3641,12 +3653,12 @@ var DWEditor = (() => {
     */
     _map(pos, assoc, simple) {
       let delInfo = 0;
-      for (let i = this.from; i < this.to; i++) {
-        let map2 = this._maps[i], result = map2.mapResult(pos, assoc);
+      for (let i2 = this.from; i2 < this.to; i2++) {
+        let map2 = this._maps[i2], result = map2.mapResult(pos, assoc);
         if (result.recover != null) {
-          let corr = this.getMirror(i);
-          if (corr != null && corr > i && corr < this.to) {
-            i = corr;
+          let corr = this.getMirror(i2);
+          if (corr != null && corr > i2 && corr < this.to) {
+            i2 = corr;
             pos = this._maps[corr].recover(result.recover);
             continue;
           }
@@ -3738,12 +3750,12 @@ var DWEditor = (() => {
   };
   function mapFragment(fragment, f, parent) {
     let mapped = [];
-    for (let i = 0; i < fragment.childCount; i++) {
-      let child = fragment.child(i);
+    for (let i2 = 0; i2 < fragment.childCount; i2++) {
+      let child = fragment.child(i2);
       if (child.content.size)
         child = child.copy(mapFragment(child.content, f, child));
       if (child.isInline)
-        child = f(child, parent, i);
+        child = f(child, parent, i2);
       mapped.push(child);
     }
     return Fragment.fromArray(mapped);
@@ -3870,9 +3882,9 @@ var DWEditor = (() => {
       if (node) {
         let newSet = this.mark.addToSet(node.marks);
         if (newSet.length == node.marks.length) {
-          for (let i = 0; i < node.marks.length; i++)
-            if (!node.marks[i].isInSet(newSet))
-              return new _AddNodeMarkStep(this.pos, node.marks[i]);
+          for (let i2 = 0; i2 < node.marks.length; i2++)
+            if (!node.marks[i2].isInSet(newSet))
+              return new _AddNodeMarkStep(this.pos, node.marks[i2]);
           return new _AddNodeMarkStep(this.pos, this.mark);
         }
       }
@@ -4103,12 +4115,12 @@ var DWEditor = (() => {
       if (!mark.isInSet(marks2) && parent.type.allowsMarkType(mark.type)) {
         let start = Math.max(pos, from2), end = Math.min(pos + node.nodeSize, to);
         let newSet = mark.addToSet(marks2);
-        for (let i = 0; i < marks2.length; i++) {
-          if (!marks2[i].isInSet(newSet)) {
-            if (removing && removing.to == start && removing.mark.eq(marks2[i]))
+        for (let i2 = 0; i2 < marks2.length; i2++) {
+          if (!marks2[i2].isInSet(newSet)) {
+            if (removing && removing.to == start && removing.mark.eq(marks2[i2]))
               removing.to = end;
             else
-              removed.push(removing = new RemoveMarkStep(start, end, marks2[i]));
+              removed.push(removing = new RemoveMarkStep(start, end, marks2[i2]));
           }
         }
         if (adding && adding.to == start)
@@ -4141,8 +4153,8 @@ var DWEditor = (() => {
       }
       if (toRemove && toRemove.length) {
         let end = Math.min(pos + node.nodeSize, to);
-        for (let i = 0; i < toRemove.length; i++) {
-          let style = toRemove[i], found2;
+        for (let i2 = 0; i2 < toRemove.length; i2++) {
+          let style = toRemove[i2], found2;
           for (let j = 0; j < matched.length; j++) {
             let m = matched[j];
             if (m.step == step - 1 && style.eq(matched[j].style))
@@ -4162,8 +4174,8 @@ var DWEditor = (() => {
   function clearIncompatible(tr, pos, parentType, match = parentType.contentMatch, clearNewlines = true) {
     let node = tr.doc.nodeAt(pos);
     let replSteps = [], cur = pos + 1;
-    for (let i = 0; i < node.childCount; i++) {
-      let child = node.child(i), end = cur + child.nodeSize;
+    for (let i2 = 0; i2 < node.childCount; i2++) {
+      let child = node.child(i2), end = cur + child.nodeSize;
       let allowed = match.matchType(child.type);
       if (!allowed) {
         replSteps.push(new ReplaceStep(cur, end, Slice.empty));
@@ -4187,8 +4199,8 @@ var DWEditor = (() => {
       let fill = match.fillBefore(Fragment.empty, true);
       tr.replace(cur, cur, new Slice(fill, 0, 0));
     }
-    for (let i = replSteps.length - 1; i >= 0; i--)
-      tr.step(replSteps[i]);
+    for (let i2 = replSteps.length - 1; i2 >= 0; i2--)
+      tr.step(replSteps[i2]);
   }
   function canCut(node, start, end) {
     return (start == 0 || node.canReplace(start, node.childCount)) && (end == node.childCount || node.canReplace(0, end));
@@ -4260,21 +4272,21 @@ var DWEditor = (() => {
       return null;
     let lastType = inside.length ? inside[inside.length - 1] : type;
     let innerMatch = lastType.contentMatch;
-    for (let i = startIndex; innerMatch && i < endIndex; i++)
-      innerMatch = innerMatch.matchType(parent.child(i).type);
+    for (let i2 = startIndex; innerMatch && i2 < endIndex; i2++)
+      innerMatch = innerMatch.matchType(parent.child(i2).type);
     if (!innerMatch || !innerMatch.validEnd)
       return null;
     return inside;
   }
   function wrap(tr, range, wrappers) {
     let content = Fragment.empty;
-    for (let i = wrappers.length - 1; i >= 0; i--) {
+    for (let i2 = wrappers.length - 1; i2 >= 0; i2--) {
       if (content.size) {
-        let match = wrappers[i].type.contentMatch.matchFragment(content);
+        let match = wrappers[i2].type.contentMatch.matchFragment(content);
         if (!match || !match.validEnd)
           throw new RangeError("Wrapper type given to Transform.wrap does not form valid content of its parent wrapper");
       }
-      content = Fragment.from(wrappers[i].type.create(wrappers[i].attrs, content));
+      content = Fragment.from(wrappers[i2].type.create(wrappers[i2].attrs, content));
     }
     let start = range.start, end = range.end;
     tr.step(new ReplaceAroundStep(start, end, start, end, new Slice(content, 0, 0), wrappers.length, true));
@@ -4347,15 +4359,15 @@ var DWEditor = (() => {
     let innerType = typesAfter && typesAfter[typesAfter.length - 1] || $pos.parent;
     if (base2 < 0 || $pos.parent.type.spec.isolating || !$pos.parent.canReplace($pos.index(), $pos.parent.childCount) || !innerType.type.validContent($pos.parent.content.cutByIndex($pos.index(), $pos.parent.childCount)))
       return false;
-    for (let d = $pos.depth - 1, i = depth - 2; d > base2; d--, i--) {
+    for (let d = $pos.depth - 1, i2 = depth - 2; d > base2; d--, i2--) {
       let node = $pos.node(d), index2 = $pos.index(d);
       if (node.type.spec.isolating)
         return false;
       let rest = node.content.cutByIndex(index2, node.childCount);
-      let overrideChild = typesAfter && typesAfter[i + 1];
+      let overrideChild = typesAfter && typesAfter[i2 + 1];
       if (overrideChild)
         rest = rest.replaceChild(0, overrideChild.type.create(overrideChild.attrs));
-      let after = typesAfter && typesAfter[i] || node;
+      let after = typesAfter && typesAfter[i2] || node;
       if (!node.canReplace(index2 + 1, node.childCount) || !after.type.validContent(rest))
         return false;
     }
@@ -4365,9 +4377,9 @@ var DWEditor = (() => {
   }
   function split(tr, pos, depth = 1, typesAfter) {
     let $pos = tr.doc.resolve(pos), before = Fragment.empty, after = Fragment.empty;
-    for (let d = $pos.depth, e = $pos.depth - depth, i = depth - 1; d > e; d--, i--) {
+    for (let d = $pos.depth, e = $pos.depth - depth, i2 = depth - 1; d > e; d--, i2--) {
       before = Fragment.from($pos.node(d).copy(before));
-      let typeAfter = typesAfter && typesAfter[i];
+      let typeAfter = typesAfter && typesAfter[i2];
       after = Fragment.from(typeAfter ? typeAfter.type.create(typeAfter.attrs, after) : $pos.node(d).copy(after));
     }
     tr.step(new ReplaceStep(pos, pos, new Slice(before.append(after), depth, depth), true));
@@ -4381,8 +4393,8 @@ var DWEditor = (() => {
       a.type.compatibleContent(b.type);
     let match = a.contentMatchAt(a.childCount);
     let { linebreakReplacement } = a.type.schema;
-    for (let i = 0; i < b.childCount; i++) {
-      let child = b.child(i);
+    for (let i2 = 0; i2 < b.childCount; i2++) {
+      let child = b.child(i2);
       let type = child.type == linebreakReplacement ? a.type.schema.nodes.text : child.type;
       match = match.matchType(type);
       if (!match)
@@ -4449,7 +4461,7 @@ var DWEditor = (() => {
     if (!slice2.content.size)
       return pos;
     let content = slice2.content;
-    for (let i = 0; i < slice2.openStart; i++)
+    for (let i2 = 0; i2 < slice2.openStart; i2++)
       content = content.firstChild.content;
     for (let pass = 1; pass <= (slice2.openStart == 0 && slice2.size ? 2 : 1); pass++) {
       for (let d = $pos.depth; d >= 0; d--) {
@@ -4486,15 +4498,15 @@ var DWEditor = (() => {
       this.unplaced = unplaced;
       this.frontier = [];
       this.placed = Fragment.empty;
-      for (let i = 0; i <= $from.depth; i++) {
-        let node = $from.node(i);
+      for (let i2 = 0; i2 <= $from.depth; i2++) {
+        let node = $from.node(i2);
         this.frontier.push({
           type: node.type,
-          match: node.contentMatchAt($from.indexAfter(i))
+          match: node.contentMatchAt($from.indexAfter(i2))
         });
       }
-      for (let i = $from.depth; i > 0; i--)
-        this.placed = Fragment.from($from.node(i).copy(this.placed));
+      for (let i2 = $from.depth; i2 > 0; i2--)
+        this.placed = Fragment.from($from.node(i2).copy(this.placed));
     }
     get depth() {
       return this.frontier.length - 1;
@@ -4586,15 +4598,15 @@ var DWEditor = (() => {
       while (this.depth > frontierDepth)
         this.closeFrontierNode();
       if (wrap2)
-        for (let i = 0; i < wrap2.length; i++)
-          this.openFrontierNode(wrap2[i]);
+        for (let i2 = 0; i2 < wrap2.length; i2++)
+          this.openFrontierNode(wrap2[i2]);
       let slice2 = this.unplaced, fragment = parent ? parent.content : slice2.content;
       let openStart = slice2.openStart - sliceDepth;
       let taken = 0, add = [];
       let { match, type } = this.frontier[frontierDepth];
       if (inject) {
-        for (let i = 0; i < inject.childCount; i++)
-          add.push(inject.child(i));
+        for (let i2 = 0; i2 < inject.childCount; i2++)
+          add.push(inject.child(i2));
         match = match.matchFragment(inject);
       }
       let openEndCount = fragment.size + sliceDepth - (slice2.content.size - slice2.openEnd);
@@ -4615,7 +4627,7 @@ var DWEditor = (() => {
       this.frontier[frontierDepth].match = match;
       if (toEnd && openEndCount < 0 && parent && parent.type == this.frontier[this.depth].type && this.frontier.length > 1)
         this.closeFrontierNode();
-      for (let i = 0, cur = fragment; i < openEndCount; i++) {
+      for (let i2 = 0, cur = fragment; i2 < openEndCount; i2++) {
         let node = cur.lastChild;
         this.frontier.push({ type: node.type, match: node.contentMatchAt(node.childCount) });
         cur = node.content;
@@ -4634,21 +4646,20 @@ var DWEditor = (() => {
       return after;
     }
     findCloseLevel($to) {
-      scan:
-        for (let i = Math.min(this.depth, $to.depth); i >= 0; i--) {
-          let { match, type } = this.frontier[i];
-          let dropInner = i < $to.depth && $to.end(i + 1) == $to.pos + ($to.depth - (i + 1));
-          let fit = contentAfterFits($to, i, type, match, dropInner);
-          if (!fit)
-            continue;
-          for (let d = i - 1; d >= 0; d--) {
-            let { match: match2, type: type2 } = this.frontier[d];
-            let matches2 = contentAfterFits($to, d, type2, match2, true);
-            if (!matches2 || matches2.childCount)
-              continue scan;
-          }
-          return { depth: i, fit, move: dropInner ? $to.doc.resolve($to.after(i + 1)) : $to };
+      scan: for (let i2 = Math.min(this.depth, $to.depth); i2 >= 0; i2--) {
+        let { match, type } = this.frontier[i2];
+        let dropInner = i2 < $to.depth && $to.end(i2 + 1) == $to.pos + ($to.depth - (i2 + 1));
+        let fit = contentAfterFits($to, i2, type, match, dropInner);
+        if (!fit)
+          continue;
+        for (let d = i2 - 1; d >= 0; d--) {
+          let { match: match2, type: type2 } = this.frontier[d];
+          let matches2 = contentAfterFits($to, d, type2, match2, true);
+          if (!matches2 || matches2.childCount)
+            continue scan;
         }
+        return { depth: i2, fit, move: dropInner ? $to.doc.resolve($to.after(i2 + 1)) : $to };
+      }
     }
     close($to) {
       let close2 = this.findCloseLevel($to);
@@ -4689,7 +4700,7 @@ var DWEditor = (() => {
     return fragment.replaceChild(fragment.childCount - 1, fragment.lastChild.copy(addToFragment(fragment.lastChild.content, depth - 1, content)));
   }
   function contentAt(fragment, depth) {
-    for (let i = 0; i < depth; i++)
+    for (let i2 = 0; i2 < depth; i2++)
       fragment = fragment.firstChild.content;
     return fragment;
   }
@@ -4714,8 +4725,8 @@ var DWEditor = (() => {
     return fit && !invalidMarks(type, node.content, index) ? fit : null;
   }
   function invalidMarks(type, fragment, start) {
-    for (let i = start; i < fragment.childCount; i++)
-      if (!type.allowsMarks(fragment.child(i).marks))
+    for (let i2 = start; i2 < fragment.childCount; i2++)
+      if (!type.allowsMarks(fragment.child(i2).marks))
         return true;
     return false;
   }
@@ -4744,10 +4755,10 @@ var DWEditor = (() => {
     }
     let preferredTargetIndex = targetDepths.indexOf(preferredTarget);
     let leftNodes = [], preferredDepth = slice2.openStart;
-    for (let content = slice2.content, i = 0; ; i++) {
+    for (let content = slice2.content, i2 = 0; ; i2++) {
       let node = content.firstChild;
       leftNodes.push(node);
-      if (i == slice2.openStart)
+      if (i2 == slice2.openStart)
         break;
       content = node.content;
     }
@@ -4763,8 +4774,8 @@ var DWEditor = (() => {
       let insert = leftNodes[openDepth];
       if (!insert)
         continue;
-      for (let i = 0; i < targetDepths.length; i++) {
-        let targetDepth = targetDepths[(i + preferredTargetIndex) % targetDepths.length], expand = true;
+      for (let i2 = 0; i2 < targetDepths.length; i2++) {
+        let targetDepth = targetDepths[(i2 + preferredTargetIndex) % targetDepths.length], expand = true;
         if (targetDepth < 0) {
           expand = false;
           targetDepth = -targetDepth;
@@ -4775,11 +4786,11 @@ var DWEditor = (() => {
       }
     }
     let startSteps = tr.steps.length;
-    for (let i = targetDepths.length - 1; i >= 0; i--) {
+    for (let i2 = targetDepths.length - 1; i2 >= 0; i2--) {
       tr.replace(from2, to, slice2);
       if (tr.steps.length > startSteps)
         break;
-      let depth = targetDepths[i];
+      let depth = targetDepths[i2];
       if (depth < 0)
         continue;
       from2 = $from.before(depth);
@@ -4826,8 +4837,8 @@ var DWEditor = (() => {
       }
     }
     let covered = coveredDepths($from, $to);
-    for (let i = 0; i < covered.length; i++) {
-      let depth = covered[i], last = i == covered.length - 1;
+    for (let i2 = 0; i2 < covered.length; i2++) {
+      let depth = covered[i2], last = i2 == covered.length - 1;
       if (last && depth == 0 || $from.node(depth).type.contentMatch.validEnd)
         return tr.delete($from.start(depth), $to.end(depth));
       if (depth > 0 && (last || $from.node(depth - 1).canReplace($from.index(depth - 1), $to.indexAfter(depth - 1))))
@@ -4988,9 +4999,9 @@ var DWEditor = (() => {
     */
     changedRange() {
       let from2 = 1e9, to = -1e9;
-      for (let i = 0; i < this.mapping.maps.length; i++) {
-        let map2 = this.mapping.maps[i];
-        if (i) {
+      for (let i2 = 0; i2 < this.mapping.maps.length; i2++) {
+        let map2 = this.mapping.maps[i2];
+        if (i2) {
           from2 = map2.map(from2, 1);
           to = map2.map(to, -1);
         }
@@ -5167,8 +5178,8 @@ var DWEditor = (() => {
           steps.push(new RemoveNodeMarkStep(pos, found2));
           set = found2.removeFromSet(set);
         }
-        for (let i = steps.length - 1; i >= 0; i--)
-          this.step(steps[i]);
+        for (let i2 = steps.length - 1; i2 >= 0; i2--)
+          this.step(steps[i2]);
       }
       return this;
     }
@@ -5266,8 +5277,8 @@ var DWEditor = (() => {
     */
     get empty() {
       let ranges = this.ranges;
-      for (let i = 0; i < ranges.length; i++)
-        if (ranges[i].$from.pos != ranges[i].$to.pos)
+      for (let i2 = 0; i2 < ranges.length; i2++)
+        if (ranges[i2].$from.pos != ranges[i2].$to.pos)
           return false;
       return true;
     }
@@ -5283,15 +5294,15 @@ var DWEditor = (() => {
     */
     replace(tr, content = Slice.empty) {
       let lastNode = content.content.lastChild, lastParent = null;
-      for (let i = 0; i < content.openEnd; i++) {
+      for (let i2 = 0; i2 < content.openEnd; i2++) {
         lastParent = lastNode;
         lastNode = lastNode.lastChild;
       }
       let mapFrom = tr.steps.length, ranges = this.ranges;
-      for (let i = 0; i < ranges.length; i++) {
-        let { $from, $to } = ranges[i], mapping = tr.mapping.slice(mapFrom);
-        tr.replaceRange(mapping.map($from.pos), mapping.map($to.pos), i ? Slice.empty : content);
-        if (i == 0)
+      for (let i2 = 0; i2 < ranges.length; i2++) {
+        let { $from, $to } = ranges[i2], mapping = tr.mapping.slice(mapFrom);
+        tr.replaceRange(mapping.map($from.pos), mapping.map($to.pos), i2 ? Slice.empty : content);
+        if (i2 == 0)
           selectionToInsertionEnd(tr, mapFrom, (lastNode ? lastNode.isInline : lastParent && lastParent.isTextblock) ? -1 : 1);
       }
     }
@@ -5301,10 +5312,10 @@ var DWEditor = (() => {
     */
     replaceWith(tr, node) {
       let mapFrom = tr.steps.length, ranges = this.ranges;
-      for (let i = 0; i < ranges.length; i++) {
-        let { $from, $to } = ranges[i], mapping = tr.mapping.slice(mapFrom);
+      for (let i2 = 0; i2 < ranges.length; i2++) {
+        let { $from, $to } = ranges[i2], mapping = tr.mapping.slice(mapFrom);
         let from2 = mapping.map($from.pos), to = mapping.map($to.pos);
-        if (i) {
+        if (i2) {
           tr.deleteRange(from2, to);
         } else {
           tr.replaceRangeWith(from2, to, node);
@@ -5625,8 +5636,8 @@ var DWEditor = (() => {
   function findSelectionIn(doc3, node, pos, index, dir, text = false) {
     if (node.inlineContent)
       return TextSelection.create(doc3, pos);
-    for (let i = index - (dir > 0 ? 0 : 1); dir > 0 ? i < node.childCount : i >= 0; i += dir) {
-      let child = node.child(i);
+    for (let i2 = index - (dir > 0 ? 0 : 1); dir > 0 ? i2 < node.childCount : i2 >= 0; i2 += dir) {
+      let child = node.child(i2);
       if (!child.isAtom) {
         let inner = findSelectionIn(doc3, child, pos + dir, dir < 0 ? child.childCount : 0, dir, text);
         if (inner)
@@ -5931,9 +5942,9 @@ var DWEditor = (() => {
     @internal
     */
     filterTransaction(tr, ignore = -1) {
-      for (let i = 0; i < this.config.plugins.length; i++)
-        if (i != ignore) {
-          let plugin = this.config.plugins[i];
+      for (let i2 = 0; i2 < this.config.plugins.length; i2++)
+        if (i2 != ignore) {
+          let plugin = this.config.plugins[i2];
           if (plugin.spec.filterTransaction && !plugin.spec.filterTransaction.call(plugin, tr, this))
             return false;
         }
@@ -5952,24 +5963,24 @@ var DWEditor = (() => {
       let trs = [rootTr], newState = this.applyInner(rootTr), seen = null;
       for (; ; ) {
         let haveNew = false;
-        for (let i = 0; i < this.config.plugins.length; i++) {
-          let plugin = this.config.plugins[i];
+        for (let i2 = 0; i2 < this.config.plugins.length; i2++) {
+          let plugin = this.config.plugins[i2];
           if (plugin.spec.appendTransaction) {
-            let n = seen ? seen[i].n : 0, oldState = seen ? seen[i].state : this;
+            let n = seen ? seen[i2].n : 0, oldState = seen ? seen[i2].state : this;
             let tr = n < trs.length && plugin.spec.appendTransaction.call(plugin, n ? trs.slice(n) : trs, oldState, newState);
-            if (tr && newState.filterTransaction(tr, i)) {
+            if (tr && newState.filterTransaction(tr, i2)) {
               tr.setMeta("appendedTransaction", rootTr);
               if (!seen) {
                 seen = [];
                 for (let j = 0; j < this.config.plugins.length; j++)
-                  seen.push(j < i ? { state: newState, n: trs.length } : { state: this, n: 0 });
+                  seen.push(j < i2 ? { state: newState, n: trs.length } : { state: this, n: 0 });
               }
               trs.push(tr);
               newState = newState.applyInner(tr);
               haveNew = true;
             }
             if (seen)
-              seen[i] = { state: newState, n: trs.length };
+              seen[i2] = { state: newState, n: trs.length };
           }
         }
         if (!haveNew)
@@ -5983,8 +5994,8 @@ var DWEditor = (() => {
       if (!tr.before.eq(this.doc))
         throw new RangeError("Applying a mismatched transaction");
       let newInstance = new _EditorState(this.config), fields = this.config.fields;
-      for (let i = 0; i < fields.length; i++) {
-        let field = fields[i];
+      for (let i2 = 0; i2 < fields.length; i2++) {
+        let field = fields[i2];
         newInstance[field.name] = field.apply(tr, this[field.name], this, newInstance);
       }
       return newInstance;
@@ -6001,8 +6012,8 @@ var DWEditor = (() => {
     static create(config) {
       let $config = new Configuration(config.doc ? config.doc.type.schema : config.schema, config.plugins);
       let instance = new _EditorState($config);
-      for (let i = 0; i < $config.fields.length; i++)
-        instance[$config.fields[i].name] = $config.fields[i].init(config, instance);
+      for (let i2 = 0; i2 < $config.fields.length; i2++)
+        instance[$config.fields[i2].name] = $config.fields[i2].init(config, instance);
       return instance;
     }
     /**
@@ -6016,9 +6027,9 @@ var DWEditor = (() => {
     reconfigure(config) {
       let $config = new Configuration(this.schema, config.plugins);
       let fields = $config.fields, instance = new _EditorState($config);
-      for (let i = 0; i < fields.length; i++) {
-        let name = fields[i].name;
-        instance[name] = this.hasOwnProperty(name) ? this[name] : fields[i].init(config, instance);
+      for (let i2 = 0; i2 < fields.length; i2++) {
+        let name = fields[i2].name;
+        instance[name] = this.hasOwnProperty(name) ? this[name] : fields[i2].init(config, instance);
       }
       return instance;
     }
@@ -6399,8 +6410,8 @@ var DWEditor = (() => {
     restoreScrollStack(stack, newRefTop == 0 ? 0 : newRefTop - refTop);
   }
   function restoreScrollStack(stack, dTop) {
-    for (let i = 0; i < stack.length; i++) {
-      let { dom, top, left } = stack[i];
+    for (let i2 = 0; i2 < stack.length; i2++) {
+      let { dom, top, left } = stack[i2];
       if (dom.scrollTop != top + dTop)
         dom.scrollTop = top + dTop;
       if (dom.scrollLeft != left)
@@ -6437,8 +6448,8 @@ var DWEditor = (() => {
         rects = textRange(child).getClientRects();
       else
         continue;
-      for (let i = 0; i < rects.length; i++) {
-        let rect = rects[i];
+      for (let i2 = 0; i2 < rects.length; i2++) {
+        let rect = rects[i2];
         if (rect.top <= rowBot && rect.bottom >= rowTop) {
           rowBot = Math.max(rect.bottom, rowBot);
           rowTop = Math.min(rect.top, rowTop);
@@ -6476,14 +6487,14 @@ var DWEditor = (() => {
   function findOffsetInText(node, coords) {
     let len = node.nodeValue.length;
     let range = document.createRange(), result;
-    for (let i = 0; i < len; i++) {
-      range.setEnd(node, i + 1);
-      range.setStart(node, i);
+    for (let i2 = 0; i2 < len; i2++) {
+      range.setEnd(node, i2 + 1);
+      range.setStart(node, i2);
       let rect = singleRect(range, 1);
       if (rect.top == rect.bottom)
         continue;
       if (inRect(coords, rect)) {
-        result = { node, offset: i + (coords.left >= (rect.left + rect.right) / 2 ? 1 : 0) };
+        result = { node, offset: i2 + (coords.left >= (rect.left + rect.right) / 2 ? 1 : 0) };
         break;
       }
     }
@@ -6536,8 +6547,8 @@ var DWEditor = (() => {
   function elementFromPoint(element, coords, box) {
     let len = element.childNodes.length;
     if (len && box.top < box.bottom) {
-      for (let startI = Math.max(0, Math.min(len - 1, Math.floor(len * (coords.top - box.top) / (box.bottom - box.top)) - 2)), i = startI; ; ) {
-        let child = element.childNodes[i];
+      for (let startI = Math.max(0, Math.min(len - 1, Math.floor(len * (coords.top - box.top) / (box.bottom - box.top)) - 2)), i2 = startI; ; ) {
+        let child = element.childNodes[i2];
         if (child.nodeType == 1) {
           let rects = child.getClientRects();
           for (let j = 0; j < rects.length; j++) {
@@ -6546,7 +6557,7 @@ var DWEditor = (() => {
               return elementFromPoint(child, coords, rect);
           }
         }
-        if ((i = (i + 1) % len) == startI)
+        if ((i2 = (i2 + 1) % len) == startI)
           break;
       }
     }
@@ -6720,8 +6731,8 @@ var DWEditor = (() => {
           boxes = textRange(child, 0, child.nodeValue.length).getClientRects();
         else
           continue;
-        for (let i = 0; i < boxes.length; i++) {
-          let box = boxes[i];
+        for (let i2 = 0; i2 < boxes.length; i2++) {
+          let box = boxes[i2];
           if (box.bottom > box.top + 1 && (dir == "up" ? coords.top - box.top > (box.bottom - coords.top) * 2 : box.bottom - coords.bottom > (coords.bottom - box.top) * 2))
             return false;
         }
@@ -6809,8 +6820,8 @@ var DWEditor = (() => {
     // The size of the content represented by this desc.
     get size() {
       let size = 0;
-      for (let i = 0; i < this.children.length; i++)
-        size += this.children[i].size;
+      for (let i2 = 0; i2 < this.children.length; i2++)
+        size += this.children[i2].size;
       return size;
     }
     // For block nodes, this represents the space taken up by their
@@ -6822,12 +6833,12 @@ var DWEditor = (() => {
       this.parent = void 0;
       if (this.dom.pmViewDesc == this)
         this.dom.pmViewDesc = void 0;
-      for (let i = 0; i < this.children.length; i++)
-        this.children[i].destroy();
+      for (let i2 = 0; i2 < this.children.length; i2++)
+        this.children[i2].destroy();
     }
     posBeforeChild(child) {
-      for (let i = 0, pos = this.posAtStart; ; i++) {
-        let cur = this.children[i];
+      for (let i2 = 0, pos = this.posAtStart; ; i2++) {
+        let cur = this.children[i2];
         if (cur == child)
           return pos;
         pos += cur.size;
@@ -6928,12 +6939,12 @@ var DWEditor = (() => {
     // Find the desc for the node after the given pos, if any. (When a
     // parent node overrode rendering, there might not be one.)
     descAt(pos) {
-      for (let i = 0, offset = 0; i < this.children.length; i++) {
-        let child = this.children[i], end = offset + child.size;
+      for (let i2 = 0, offset = 0; i2 < this.children.length; i2++) {
+        let child = this.children[i2], end = offset + child.size;
         if (offset == pos && end != offset) {
           while (!child.border && child.children.length) {
-            for (let i2 = 0; i2 < child.children.length; i2++) {
-              let inner = child.children[i2];
+            for (let i3 = 0; i3 < child.children.length; i3++) {
+              let inner = child.children[i3];
               if (inner.size) {
                 child = inner;
                 break;
@@ -6950,9 +6961,9 @@ var DWEditor = (() => {
     domFromPos(pos, side) {
       if (!this.contentDOM)
         return { node: this.dom, offset: 0, atom: pos + 1 };
-      let i = 0, offset = 0;
-      for (let curPos = 0; i < this.children.length; i++) {
-        let child = this.children[i], end = curPos + child.size;
+      let i2 = 0, offset = 0;
+      for (let curPos = 0; i2 < this.children.length; i2++) {
+        let child = this.children[i2], end = curPos + child.size;
         if (end > pos || child instanceof TrailingHackViewDesc) {
           offset = pos - curPos;
           break;
@@ -6960,13 +6971,13 @@ var DWEditor = (() => {
         curPos = end;
       }
       if (offset)
-        return this.children[i].domFromPos(offset - this.children[i].border, side);
-      for (let prev; i && !(prev = this.children[i - 1]).size && prev instanceof WidgetViewDesc && prev.side >= 0; i--) {
+        return this.children[i2].domFromPos(offset - this.children[i2].border, side);
+      for (let prev; i2 && !(prev = this.children[i2 - 1]).size && prev instanceof WidgetViewDesc && prev.side >= 0; i2--) {
       }
       if (side <= 0) {
         let prev, enter = true;
-        for (; ; i--, enter = false) {
-          prev = i ? this.children[i - 1] : null;
+        for (; ; i2--, enter = false) {
+          prev = i2 ? this.children[i2 - 1] : null;
           if (!prev || prev.dom.parentNode == this.contentDOM)
             break;
         }
@@ -6975,8 +6986,8 @@ var DWEditor = (() => {
         return { node: this.contentDOM, offset: prev ? domIndex(prev.dom) + 1 : 0 };
       } else {
         let next, enter = true;
-        for (; ; i++, enter = false) {
-          next = i < this.children.length ? this.children[i] : null;
+        for (; ; i2++, enter = false) {
+          next = i2 < this.children.length ? this.children[i2] : null;
           if (!next || next.dom.parentNode == this.contentDOM)
             break;
         }
@@ -6991,14 +7002,14 @@ var DWEditor = (() => {
       if (this.children.length == 0)
         return { node: this.contentDOM, from: from2, to, fromOffset: 0, toOffset: this.contentDOM.childNodes.length };
       let fromOffset = -1, toOffset = -1;
-      for (let offset = base2, i = 0; ; i++) {
-        let child = this.children[i], end = offset + child.size;
+      for (let offset = base2, i2 = 0; ; i2++) {
+        let child = this.children[i2], end = offset + child.size;
         if (fromOffset == -1 && from2 <= end) {
           let childBase = offset + child.border;
           if (from2 >= childBase && to <= end - child.border && child.node && child.contentDOM && this.contentDOM.contains(child.contentDOM))
             return child.parseRange(from2, to, childBase);
           from2 = offset;
-          for (let j = i; j > 0; j--) {
+          for (let j = i2; j > 0; j--) {
             let prev = this.children[j - 1];
             if (prev.size && prev.dom.parentNode == this.contentDOM && !prev.emptyChildAt(1)) {
               fromOffset = domIndex(prev.dom) + 1;
@@ -7009,9 +7020,9 @@ var DWEditor = (() => {
           if (fromOffset == -1)
             fromOffset = 0;
         }
-        if (fromOffset > -1 && (end > to || i == this.children.length - 1)) {
+        if (fromOffset > -1 && (end > to || i2 == this.children.length - 1)) {
           to = end;
-          for (let j = i + 1; j < this.children.length; j++) {
+          for (let j = i2 + 1; j < this.children.length; j++) {
             let next = this.children[j];
             if (next.size && next.dom.parentNode == this.contentDOM && !next.emptyChildAt(-1)) {
               toOffset = domIndex(next.dom);
@@ -7046,8 +7057,8 @@ var DWEditor = (() => {
     // case we just use whatever domFromPos produces as a best effort.
     setSelection(anchor, head, view, force = false) {
       let from2 = Math.min(anchor, head), to = Math.max(anchor, head);
-      for (let i = 0, offset = 0; i < this.children.length; i++) {
-        let child = this.children[i], end = offset + child.size;
+      for (let i2 = 0, offset = 0; i2 < this.children.length; i2++) {
+        let child = this.children[i2], end = offset + child.size;
         if (from2 > offset && to < end)
           return child.setSelection(anchor - offset - child.border, head - offset - child.border, view, force);
         offset = end;
@@ -7117,8 +7128,8 @@ var DWEditor = (() => {
     // Remove a subtree of the element tree that has been touched
     // by a DOM change, so that the next update will redraw it.
     markDirty(from2, to) {
-      for (let offset = 0, i = 0; i < this.children.length; i++) {
-        let child = this.children[i], end = offset + child.size;
+      for (let offset = 0, i2 = 0; i2 < this.children.length; i2++) {
+        let child = this.children[i2], end = offset + child.size;
         if (offset == end ? from2 <= end && to >= offset : from2 < end && to > offset) {
           let startInside = offset + child.border, endInside = end - child.border;
           if (from2 >= startInside && to <= endInside) {
@@ -7268,8 +7279,8 @@ var DWEditor = (() => {
         nodes2 = replaceNodes(nodes2, to, size, view);
       if (from2 > 0)
         nodes2 = replaceNodes(nodes2, 0, from2, view);
-      for (let i = 0; i < nodes2.length; i++)
-        nodes2[i].parent = copy2;
+      for (let i2 = 0; i2 < nodes2.length; i2++)
+        nodes2[i2].parent = copy2;
       copy2.children = nodes2;
       return copy2;
     }
@@ -7343,8 +7354,8 @@ var DWEditor = (() => {
       } else if (!this.contentLost) {
         rule.contentElement = this.contentDOM;
       } else {
-        for (let i = this.children.length - 1; i >= 0; i--) {
-          let child = this.children[i];
+        for (let i2 = this.children.length - 1; i2 >= 0; i2--) {
+          let child = this.children[i2];
           if (this.dom.contains(child.dom.parentNode)) {
             rule.contentElement = child.dom.parentNode;
             break;
@@ -7374,21 +7385,18 @@ var DWEditor = (() => {
       let localComposition = composition && composition.pos > -1 ? composition : null;
       let compositionInChild = composition && composition.pos < 0;
       let updater = new ViewTreeUpdater(this, localComposition && localComposition.node, view);
-      iterDeco(this.node, this.innerDeco, (widget, i, insideNode) => {
+      iterDeco(this.node, this.innerDeco, (widget, i2, insideNode) => {
         if (widget.spec.marks)
-          updater.syncToMarks(widget.spec.marks, inline, view, i);
+          updater.syncToMarks(widget.spec.marks, inline, view, i2);
         else if (widget.type.side >= 0 && !insideNode)
-          updater.syncToMarks(i == this.node.childCount ? Mark.none : this.node.child(i).marks, inline, view, i);
+          updater.syncToMarks(i2 == this.node.childCount ? Mark.none : this.node.child(i2).marks, inline, view, i2);
         updater.placeWidget(widget, view, off);
-      }, (child, outerDeco, innerDeco, i) => {
-        updater.syncToMarks(child.marks, inline, view, i);
+      }, (child, outerDeco, innerDeco, i2) => {
+        updater.syncToMarks(child.marks, inline, view, i2);
         let compIndex;
-        if (updater.findNodeMatch(child, outerDeco, innerDeco, i))
-          ;
-        else if (compositionInChild && view.state.selection.from > off && view.state.selection.to < off + child.nodeSize && (compIndex = updater.findIndexWithChild(composition.node)) > -1 && updater.updateNodeAt(child, outerDeco, innerDeco, compIndex, view))
-          ;
-        else if (updater.updateNextNode(child, outerDeco, innerDeco, view, i, off))
-          ;
+        if (updater.findNodeMatch(child, outerDeco, innerDeco, i2)) ;
+        else if (compositionInChild && view.state.selection.from > off && view.state.selection.to < off + child.nodeSize && (compIndex = updater.findIndexWithChild(composition.node)) > -1 && updater.updateNodeAt(child, outerDeco, innerDeco, compIndex, view)) ;
+        else if (updater.updateNextNode(child, outerDeco, innerDeco, view, i2, off)) ;
         else {
           updater.addNode(child, outerDeco, innerDeco, view, off);
         }
@@ -7610,8 +7618,8 @@ var DWEditor = (() => {
   };
   function renderDescs(parentDOM, descs, view) {
     let dom = parentDOM.firstChild, written = false;
-    for (let i = 0; i < descs.length; i++) {
-      let desc = descs[i], childDOM = desc.dom;
+    for (let i2 = 0; i2 < descs.length; i2++) {
+      let desc = descs[i2], childDOM = desc.dom;
       if (childDOM.parentNode == parentDOM) {
         while (childDOM != dom) {
           dom = rm(dom);
@@ -7645,8 +7653,8 @@ var DWEditor = (() => {
     if (outerDeco.length == 0)
       return noDeco;
     let top = needsWrap ? noDeco[0] : new OuterDecoLevel(), result = [top];
-    for (let i = 0; i < outerDeco.length; i++) {
-      let attrs = outerDeco[i].type.attrs;
+    for (let i2 = 0; i2 < outerDeco.length; i2++) {
+      let attrs = outerDeco[i2].type.attrs;
       if (!attrs)
         continue;
       if (attrs.nodeName)
@@ -7671,9 +7679,9 @@ var DWEditor = (() => {
     if (prevComputed == noDeco && curComputed == noDeco)
       return nodeDOM;
     let curDOM = nodeDOM;
-    for (let i = 0; i < curComputed.length; i++) {
-      let deco = curComputed[i], prev = prevComputed[i];
-      if (i) {
+    for (let i2 = 0; i2 < curComputed.length; i2++) {
+      let deco = curComputed[i2], prev = prevComputed[i2];
+      if (i2) {
         let parent;
         if (prev && prev.nodeName == deco.nodeName && curDOM != outerDOM && (parent = curDOM.parentNode) && parent.nodeName.toLowerCase() == deco.nodeName) {
           curDOM = parent;
@@ -7699,12 +7707,12 @@ var DWEditor = (() => {
     if (prev.class != cur.class) {
       let prevList = prev.class ? prev.class.split(" ").filter(Boolean) : [];
       let curList = cur.class ? cur.class.split(" ").filter(Boolean) : [];
-      for (let i = 0; i < prevList.length; i++)
-        if (curList.indexOf(prevList[i]) == -1)
-          dom.classList.remove(prevList[i]);
-      for (let i = 0; i < curList.length; i++)
-        if (prevList.indexOf(curList[i]) == -1)
-          dom.classList.add(curList[i]);
+      for (let i2 = 0; i2 < prevList.length; i2++)
+        if (curList.indexOf(prevList[i2]) == -1)
+          dom.classList.remove(prevList[i2]);
+      for (let i2 = 0; i2 < curList.length; i2++)
+        if (prevList.indexOf(curList[i2]) == -1)
+          dom.classList.add(curList[i2]);
       if (dom.classList.length == 0)
         dom.removeAttribute("class");
     }
@@ -7724,8 +7732,8 @@ var DWEditor = (() => {
   function sameOuterDeco(a, b) {
     if (a.length != b.length)
       return false;
-    for (let i = 0; i < a.length; i++)
-      if (!a[i].type.eq(b[i].type))
+    for (let i2 = 0; i2 < a.length; i2++)
+      if (!a[i2].type.eq(b[i2].type))
         return false;
     return true;
   }
@@ -7749,8 +7757,8 @@ var DWEditor = (() => {
     destroyBetween(start, end) {
       if (start == end)
         return;
-      for (let i = start; i < end; i++)
-        this.top.children[i].destroy();
+      for (let i2 = start; i2 < end; i2++)
+        this.top.children[i2].destroy();
       this.top.children.splice(start, end - start);
       this.changed = true;
     }
@@ -7777,10 +7785,10 @@ var DWEditor = (() => {
         let found2 = -1, scanTo = this.top.children.length;
         if (parentIndex < this.preMatch.index)
           scanTo = Math.min(this.index + 3, scanTo);
-        for (let i = this.index; i < scanTo; i++) {
-          let next = this.top.children[i];
+        for (let i2 = this.index; i2 < scanTo; i2++) {
+          let next = this.top.children[i2];
           if (next.matchesMark(marks2[depth]) && !this.isLocked(next.dom)) {
-            found2 = i;
+            found2 = i2;
             break;
           }
         }
@@ -7807,10 +7815,10 @@ var DWEditor = (() => {
       if (index >= this.preMatch.index && (targetDesc = this.preMatch.matches[index - this.preMatch.index]).parent == this.top && targetDesc.matchesNode(node, outerDeco, innerDeco)) {
         found2 = this.top.children.indexOf(targetDesc, this.index);
       } else {
-        for (let i = this.index, e = Math.min(this.top.children.length, i + 5); i < e; i++) {
-          let child = this.top.children[i];
+        for (let i2 = this.index, e = Math.min(this.top.children.length, i2 + 5); i2 < e; i2++) {
+          let child = this.top.children[i2];
           if (child.matchesNode(node, outerDeco, innerDeco) && !this.preMatch.matched.has(child)) {
-            found2 = i;
+            found2 = i2;
             break;
           }
         }
@@ -7839,9 +7847,9 @@ var DWEditor = (() => {
         if (parent == this.top.contentDOM) {
           let desc = domNode.pmViewDesc;
           if (desc)
-            for (let i = this.index; i < this.top.children.length; i++) {
-              if (this.top.children[i] == desc)
-                return i;
+            for (let i2 = this.index; i2 < this.top.children.length; i2++) {
+              if (this.top.children[i2] == desc)
+                return i2;
             }
           return -1;
         }
@@ -7851,8 +7859,8 @@ var DWEditor = (() => {
     // Try to update the next node, if any, to the given data. Checks
     // pre-matches to avoid overwriting nodes that could still be used.
     updateNextNode(node, outerDeco, innerDeco, view, index, pos) {
-      for (let i = this.index; i < this.top.children.length; i++) {
-        let next = this.top.children[i];
+      for (let i2 = this.index; i2 < this.top.children.length; i2++) {
+        let next = this.top.children[i2];
         if (next instanceof NodeViewDesc) {
           let preMatch2 = this.preMatch.matched.get(next);
           if (preMatch2 != null && preMatch2 != index)
@@ -7860,13 +7868,13 @@ var DWEditor = (() => {
           let nextDOM = next.dom, updated;
           let locked = this.isLocked(nextDOM) && !(node.isText && next.node && next.node.isText && next.nodeDOM.nodeValue == node.text && next.dirty != NODE_DIRTY && sameOuterDeco(outerDeco, next.outerDeco));
           if (!locked && next.update(node, outerDeco, innerDeco, view)) {
-            this.destroyBetween(this.index, i);
+            this.destroyBetween(this.index, i2);
             if (next.dom != nextDOM)
               this.changed = true;
             this.index++;
             return true;
           } else if (!locked && (updated = this.recreateWrapper(next, node, outerDeco, innerDeco, view, pos))) {
-            this.destroyBetween(this.index, i);
+            this.destroyBetween(this.index, i2);
             this.top.children[this.index] = updated;
             if (updated.contentDOM) {
               updated.dirty = CONTENT_DIRTY;
@@ -7956,36 +7964,35 @@ var DWEditor = (() => {
   function preMatch(frag, parentDesc) {
     let curDesc = parentDesc, descI = curDesc.children.length;
     let fI = frag.childCount, matched = /* @__PURE__ */ new Map(), matches2 = [];
-    outer:
-      while (fI > 0) {
-        let desc;
-        for (; ; ) {
-          if (descI) {
-            let next = curDesc.children[descI - 1];
-            if (next instanceof MarkViewDesc) {
-              curDesc = next;
-              descI = next.children.length;
-            } else {
-              desc = next;
-              descI--;
-              break;
-            }
-          } else if (curDesc == parentDesc) {
-            break outer;
+    outer: while (fI > 0) {
+      let desc;
+      for (; ; ) {
+        if (descI) {
+          let next = curDesc.children[descI - 1];
+          if (next instanceof MarkViewDesc) {
+            curDesc = next;
+            descI = next.children.length;
           } else {
-            descI = curDesc.parent.children.indexOf(curDesc);
-            curDesc = curDesc.parent;
+            desc = next;
+            descI--;
+            break;
           }
+        } else if (curDesc == parentDesc) {
+          break outer;
+        } else {
+          descI = curDesc.parent.children.indexOf(curDesc);
+          curDesc = curDesc.parent;
         }
-        let node = desc.node;
-        if (!node)
-          continue;
-        if (node != frag.child(fI - 1))
-          break;
-        --fI;
-        matched.set(desc, fI);
-        matches2.push(desc);
       }
+      let node = desc.node;
+      if (!node)
+        continue;
+      if (node != frag.child(fI - 1))
+        break;
+      --fI;
+      matched.set(desc, fI);
+      matches2.push(desc);
+    }
     return { index: fI, matched, matches: matches2.reverse() };
   }
   function compareSide(a, b) {
@@ -7994,9 +8001,9 @@ var DWEditor = (() => {
   function iterDeco(parent, deco, onWidget, onNode) {
     let locals = deco.locals(parent), offset = 0;
     if (locals.length == 0) {
-      for (let i = 0; i < parent.childCount; i++) {
-        let child = parent.child(i);
-        onNode(child, locals, deco.forChild(offset, child), i);
+      for (let i2 = 0; i2 < parent.childCount; i2++) {
+        let child = parent.child(i2);
+        onNode(child, locals, deco.forChild(offset, child), i2);
         offset += child.nodeSize;
       }
       return;
@@ -8016,8 +8023,8 @@ var DWEditor = (() => {
       if (widget) {
         if (widgets) {
           widgets.sort(compareSide);
-          for (let i = 0; i < widgets.length; i++)
-            onWidget(widgets[i], parentIndex, !!restNode);
+          for (let i2 = 0; i2 < widgets.length; i2++)
+            onWidget(widgets[i2], parentIndex, !!restNode);
         } else {
           onWidget(widget, parentIndex, !!restNode);
         }
@@ -8033,9 +8040,9 @@ var DWEditor = (() => {
       } else {
         break;
       }
-      for (let i = 0; i < active.length; i++)
-        if (active[i].to <= offset)
-          active.splice(i--, 1);
+      for (let i2 = 0; i2 < active.length; i2++)
+        if (active[i2].to <= offset)
+          active.splice(i2--, 1);
       while (decoIndex < locals.length && locals[decoIndex].from <= offset && locals[decoIndex].to > offset)
         active.push(locals[decoIndex++]);
       let end = offset + child.nodeSize;
@@ -8043,9 +8050,9 @@ var DWEditor = (() => {
         let cutAt = end;
         if (decoIndex < locals.length && locals[decoIndex].from < cutAt)
           cutAt = locals[decoIndex].from;
-        for (let i = 0; i < active.length; i++)
-          if (active[i].to < cutAt)
-            cutAt = active[i].to;
+        for (let i2 = 0; i2 < active.length; i2++)
+          if (active[i2].to < cutAt)
+            cutAt = active[i2].to;
         if (cutAt < end) {
           restNode = child.cut(cutAt - offset);
           child = child.cut(0, cutAt - offset);
@@ -8070,14 +8077,14 @@ var DWEditor = (() => {
     }
   }
   function findTextInFragment(frag, text, from2, to) {
-    for (let i = 0, pos = 0; i < frag.childCount && pos <= to; ) {
-      let child = frag.child(i++), childStart = pos;
+    for (let i2 = 0, pos = 0; i2 < frag.childCount && pos <= to; ) {
+      let child = frag.child(i2++), childStart = pos;
       pos += child.nodeSize;
       if (!child.isText)
         continue;
       let str = child.text;
-      while (i < frag.childCount) {
-        let next = frag.child(i++);
+      while (i2 < frag.childCount) {
+        let next = frag.child(i2++);
         pos += next.nodeSize;
         if (!next.isText)
           break;
@@ -8097,8 +8104,8 @@ var DWEditor = (() => {
   }
   function replaceNodes(nodes2, from2, to, view, replacement) {
     let result = [];
-    for (let i = 0, off = 0; i < nodes2.length; i++) {
-      let child = nodes2[i], start = off, end = off += child.size;
+    for (let i2 = 0, off = 0; i2 < nodes2.length; i2++) {
+      let child = nodes2[i2], start = off, end = off += child.size;
       if (start >= to || end <= from2) {
         result.push(child);
       } else {
@@ -8135,8 +8142,8 @@ var DWEditor = (() => {
     } else {
       if (domSel instanceof view.dom.ownerDocument.defaultView.Selection && domSel.rangeCount > 1) {
         let min = head, max = head;
-        for (let i = 0; i < domSel.rangeCount; i++) {
-          let range = domSel.getRangeAt(i);
+        for (let i2 = 0; i2 < domSel.rangeCount; i2++) {
+          let range = domSel.getRangeAt(i2);
           min = Math.min(min, view.docView.posFromDOM(range.startContainer, range.startOffset, 1));
           max = Math.max(max, view.docView.posFromDOM(range.endContainer, range.endOffset, -1));
         }
@@ -8606,24 +8613,24 @@ var DWEditor = (() => {
     return result;
   }
   function captureKeyDown(view, event) {
-    let code = event.keyCode, mods = getMods(event);
-    if (code == 8 || mac && code == 72 && mods == "c") {
+    let code2 = event.keyCode, mods = getMods(event);
+    if (code2 == 8 || mac && code2 == 72 && mods == "c") {
       return stopNativeHorizontalDelete(view, -1) || skipIgnoredNodes(view, -1);
-    } else if (code == 46 && !event.shiftKey || mac && code == 68 && mods == "c") {
+    } else if (code2 == 46 && !event.shiftKey || mac && code2 == 68 && mods == "c") {
       return stopNativeHorizontalDelete(view, 1) || skipIgnoredNodes(view, 1);
-    } else if (code == 13 || code == 27) {
+    } else if (code2 == 13 || code2 == 27) {
       return true;
-    } else if (code == 37 || mac && code == 66 && mods == "c") {
-      let dir = code == 37 ? findDirection(view, view.state.selection.from) == "ltr" ? -1 : 1 : -1;
+    } else if (code2 == 37 || mac && code2 == 66 && mods == "c") {
+      let dir = code2 == 37 ? findDirection(view, view.state.selection.from) == "ltr" ? -1 : 1 : -1;
       return selectHorizontally(view, dir, mods) || skipIgnoredNodes(view, dir);
-    } else if (code == 39 || mac && code == 70 && mods == "c") {
-      let dir = code == 39 ? findDirection(view, view.state.selection.from) == "ltr" ? 1 : -1 : 1;
+    } else if (code2 == 39 || mac && code2 == 70 && mods == "c") {
+      let dir = code2 == 39 ? findDirection(view, view.state.selection.from) == "ltr" ? 1 : -1 : 1;
       return selectHorizontally(view, dir, mods) || skipIgnoredNodes(view, dir);
-    } else if (code == 38 || mac && code == 80 && mods == "c") {
+    } else if (code2 == 38 || mac && code2 == 80 && mods == "c") {
       return selectVertically(view, -1, mods) || skipIgnoredNodes(view, -1);
-    } else if (code == 40 || mac && code == 78 && mods == "c") {
+    } else if (code2 == 40 || mac && code2 == 78 && mods == "c") {
       return safariDownArrowBug(view) || selectVertically(view, 1, mods) || skipIgnoredNodes(view, 1);
-    } else if (mods == (mac ? "m" : "c") && (code == 66 || code == 73 || code == 89 || code == 90)) {
+    } else if (mods == (mac ? "m" : "c") && (code2 == 66 || code2 == 73 || code2 == 89 || code2 == 90)) {
       return true;
     }
     return false;
@@ -8645,8 +8652,8 @@ var DWEditor = (() => {
     wrap2.appendChild(serializer.serializeFragment(content, { document: doc3 }));
     let firstChild = wrap2.firstChild, needsWrap, wrappers = 0;
     while (firstChild && firstChild.nodeType == 1 && (needsWrap = wrapMap[firstChild.nodeName.toLowerCase()])) {
-      for (let i = needsWrap.length - 1; i >= 0; i--) {
-        let wrapper = doc3.createElement(needsWrap[i]);
+      for (let i2 = needsWrap.length - 1; i2 >= 0; i2--) {
+        let wrapper = doc3.createElement(needsWrap[i2]);
         while (wrap2.firstChild)
           wrapper.appendChild(wrap2.firstChild);
         wrap2.appendChild(wrapper);
@@ -8700,7 +8707,7 @@ var DWEditor = (() => {
     let contextNode = dom && dom.querySelector("[data-pm-slice]");
     let sliceData = contextNode && /^(\d+) (\d+)(?: -(\d+))? (.*)/.exec(contextNode.getAttribute("data-pm-slice") || "");
     if (sliceData && sliceData[3])
-      for (let i = +sliceData[3]; i > 0; i--) {
+      for (let i2 = +sliceData[3]; i2 > 0; i2--) {
         let child = dom.firstChild;
         while (child && child.nodeType != 1)
           child = child.nextSibling;
@@ -8769,8 +8776,8 @@ var DWEditor = (() => {
     return fragment;
   }
   function withWrappers(node, wrap2, from2 = 0) {
-    for (let i = wrap2.length - 1; i >= from2; i--)
-      node = wrap2[i].create(null, Fragment.from(node));
+    for (let i2 = wrap2.length - 1; i2 >= from2; i2--)
+      node = wrap2[i2].create(null, Fragment.from(node));
     return node;
   }
   function addToSibling(wrap2, lastWrap, node, sibling, depth) {
@@ -8841,14 +8848,14 @@ var DWEditor = (() => {
       html = wrap2.map((n) => "<" + n + ">").join("") + html + wrap2.map((n) => "</" + n + ">").reverse().join("");
     elt.innerHTML = maybeWrapTrusted(html);
     if (wrap2)
-      for (let i = 0; i < wrap2.length; i++)
-        elt = elt.querySelector(wrap2[i]) || elt;
+      for (let i2 = 0; i2 < wrap2.length; i2++)
+        elt = elt.querySelector(wrap2[i2]) || elt;
     return elt;
   }
   function restoreReplacedSpaces(dom) {
     let nodes2 = dom.querySelectorAll(chrome ? "span:not([class]):not([style])" : "span.Apple-converted-space");
-    for (let i = 0; i < nodes2.length; i++) {
-      let node = nodes2[i];
+    for (let i2 = 0; i2 < nodes2.length; i2++) {
+      let node = nodes2[i2];
       if (node.childNodes.length == 1 && node.textContent == "\xA0" && node.parentNode)
         node.parentNode.replaceChild(dom.ownerDocument.createTextNode(" "), node);
     }
@@ -8863,11 +8870,11 @@ var DWEditor = (() => {
       return slice2;
     }
     let { content, openStart, openEnd } = slice2;
-    for (let i = array.length - 2; i >= 0; i -= 2) {
-      let type = schema2.nodes[array[i]];
+    for (let i2 = array.length - 2; i2 >= 0; i2 -= 2) {
+      let type = schema2.nodes[array[i2]];
       if (!type || type.hasRequiredAttrs())
         break;
-      content = Fragment.from(type.create(array[i + 1], content));
+      content = Fragment.from(type.create(array[i2 + 1], content));
       openStart++;
       openEnd++;
     }
@@ -9013,8 +9020,8 @@ var DWEditor = (() => {
     if (inside == -1)
       return false;
     let $pos = view.state.doc.resolve(inside);
-    for (let i = $pos.depth + 1; i > 0; i--) {
-      if (view.someProp(propName, (f) => i > $pos.depth ? f(view, pos, $pos.nodeAfter, $pos.before(i), event, true) : f(view, pos, $pos.node(i), $pos.before(i), event, false)))
+    for (let i2 = $pos.depth + 1; i2 > 0; i2--) {
+      if (view.someProp(propName, (f) => i2 > $pos.depth ? f(view, pos, $pos.nodeAfter, $pos.before(i2), event, true) : f(view, pos, $pos.node(i2), $pos.before(i2), event, false)))
         return true;
     }
     return false;
@@ -9046,13 +9053,13 @@ var DWEditor = (() => {
     if (sel instanceof NodeSelection)
       selectedNode = sel.node;
     let $pos = view.state.doc.resolve(inside);
-    for (let i = $pos.depth + 1; i > 0; i--) {
-      let node = i > $pos.depth ? $pos.nodeAfter : $pos.node(i);
+    for (let i2 = $pos.depth + 1; i2 > 0; i2--) {
+      let node = i2 > $pos.depth ? $pos.nodeAfter : $pos.node(i2);
       if (NodeSelection.isSelectable(node)) {
-        if (selectedNode && sel.$from.depth > 0 && i >= sel.$from.depth && $pos.before(sel.$from.depth + 1) == sel.$from.pos)
+        if (selectedNode && sel.$from.depth > 0 && i2 >= sel.$from.depth && $pos.before(sel.$from.depth + 1) == sel.$from.pos)
           selectAt = $pos.before(sel.$from.depth);
         else
-          selectAt = $pos.before(i);
+          selectAt = $pos.before(i2);
         break;
       }
     }
@@ -9088,9 +9095,9 @@ var DWEditor = (() => {
     if (inside == -1)
       return doc3.inlineContent ? TextSelection.create(doc3, 0, doc3.content.size) : null;
     let $pos = doc3.resolve(inside);
-    for (let i = $pos.depth + 1; i > 0; i--) {
-      let node = i > $pos.depth ? $pos.nodeAfter : $pos.node(i);
-      let nodePos = $pos.before(i);
+    for (let i2 = $pos.depth + 1; i2 > 0; i2--) {
+      let node = i2 > $pos.depth ? $pos.nodeAfter : $pos.node(i2);
+      let nodePos = $pos.before(i2);
       if (node.inlineContent)
         return TextSelection.create(doc3, nodePos + 1, nodePos + 1 + node.content.size);
       else if (selectNodes && NodeSelection.isSelectable(node))
@@ -9511,8 +9518,7 @@ var DWEditor = (() => {
     let sel = view.state.selection;
     let pos = sel.empty ? null : view.posAtCoords(eventCoords(event));
     let node;
-    if (pos && pos.pos >= sel.from && pos.pos <= (sel instanceof NodeSelection ? sel.to - 1 : sel.to))
-      ;
+    if (pos && pos.pos >= sel.from && pos.pos <= (sel instanceof NodeSelection ? sel.to - 1 : sel.to)) ;
     else if (mouseDown && mouseDown.mightDrag) {
       node = NodeSelection.create(view.state.doc, mouseDown.mightDrag.pos);
     } else if (event.target && event.target.nodeType == 1) {
@@ -9826,15 +9832,15 @@ var DWEditor = (() => {
       return result;
     }
     findInner(start, end, result, offset, predicate) {
-      for (let i = 0; i < this.local.length; i++) {
-        let span = this.local[i];
+      for (let i2 = 0; i2 < this.local.length; i2++) {
+        let span = this.local[i2];
         if (span.from <= end && span.to >= start && (!predicate || predicate(span.spec)))
           result.push(span.copy(span.from + offset, span.to + offset));
       }
-      for (let i = 0; i < this.children.length; i += 3) {
-        if (this.children[i] < end && this.children[i + 1] > start) {
-          let childOff = this.children[i] + 1;
-          this.children[i + 2].findInner(start - childOff, end - childOff, result, offset + childOff, predicate);
+      for (let i2 = 0; i2 < this.children.length; i2 += 3) {
+        if (this.children[i2] < end && this.children[i2 + 1] > start) {
+          let childOff = this.children[i2] + 1;
+          this.children[i2 + 2].findInner(start - childOff, end - childOff, result, offset + childOff, predicate);
         }
       }
     }
@@ -9852,12 +9858,12 @@ var DWEditor = (() => {
     */
     mapInner(mapping, node, offset, oldOffset, options) {
       let newLocal;
-      for (let i = 0; i < this.local.length; i++) {
-        let mapped = this.local[i].map(mapping, offset, oldOffset);
+      for (let i2 = 0; i2 < this.local.length; i2++) {
+        let mapped = this.local[i2].map(mapping, offset, oldOffset);
         if (mapped && mapped.type.valid(node, mapped))
           (newLocal || (newLocal = [])).push(mapped);
         else if (options.onRemove)
-          options.onRemove(this.local[i].spec);
+          options.onRemove(this.local[i2].spec);
       }
       if (this.children.length)
         return mapChildren(this.children, newLocal || [], mapping, node, offset, oldOffset, options);
@@ -9894,9 +9900,9 @@ var DWEditor = (() => {
         childIndex += 3;
       });
       let local = moveSpans(childIndex ? withoutNulls(decorations) : decorations, -offset);
-      for (let i = 0; i < local.length; i++)
-        if (!local[i].type.valid(doc3, local[i]))
-          local.splice(i--, 1);
+      for (let i2 = 0; i2 < local.length; i2++)
+        if (!local[i2].type.valid(doc3, local[i2]))
+          local.splice(i2--, 1);
       return new _DecorationSet(local.length ? this.local.concat(local).sort(byPos) : this.local, children || this.children);
     }
     /**
@@ -9910,9 +9916,9 @@ var DWEditor = (() => {
     }
     removeInner(decorations, offset) {
       let children = this.children, local = this.local;
-      for (let i = 0; i < children.length; i += 3) {
+      for (let i2 = 0; i2 < children.length; i2 += 3) {
         let found2;
-        let from2 = children[i] + offset, to = children[i + 1] + offset;
+        let from2 = children[i2] + offset, to = children[i2 + 1] + offset;
         for (let j = 0, span; j < decorations.length; j++)
           if (span = decorations[j]) {
             if (span.from > from2 && span.to < to) {
@@ -9924,17 +9930,17 @@ var DWEditor = (() => {
           continue;
         if (children == this.children)
           children = this.children.slice();
-        let removed = children[i + 2].removeInner(found2, from2 + 1);
+        let removed = children[i2 + 2].removeInner(found2, from2 + 1);
         if (removed != empty) {
-          children[i + 2] = removed;
+          children[i2 + 2] = removed;
         } else {
-          children.splice(i, 3);
-          i -= 3;
+          children.splice(i2, 3);
+          i2 -= 3;
         }
       }
       if (local.length) {
-        for (let i = 0, span; i < decorations.length; i++)
-          if (span = decorations[i]) {
+        for (let i2 = 0, span; i2 < decorations.length; i2++)
+          if (span = decorations[i2]) {
             for (let j = 0; j < local.length; j++)
               if (local[j].eq(span, offset)) {
                 if (local == this.local)
@@ -9953,15 +9959,15 @@ var DWEditor = (() => {
       if (node.isLeaf)
         return _DecorationSet.empty;
       let child, local;
-      for (let i = 0; i < this.children.length; i += 3)
-        if (this.children[i] >= offset) {
-          if (this.children[i] == offset)
-            child = this.children[i + 2];
+      for (let i2 = 0; i2 < this.children.length; i2 += 3)
+        if (this.children[i2] >= offset) {
+          if (this.children[i2] == offset)
+            child = this.children[i2 + 2];
           break;
         }
       let start = offset + 1, end = start + node.content.size;
-      for (let i = 0; i < this.local.length; i++) {
-        let dec = this.local[i];
+      for (let i2 = 0; i2 < this.local.length; i2++) {
+        let dec = this.local[i2];
         if (dec.from < end && dec.to > start && dec.type instanceof InlineType) {
           let from2 = Math.max(start, dec.from) - start, to = Math.min(end, dec.to) - start;
           if (from2 < to)
@@ -9982,11 +9988,11 @@ var DWEditor = (() => {
         return true;
       if (!(other instanceof _DecorationSet) || this.local.length != other.local.length || this.children.length != other.children.length)
         return false;
-      for (let i = 0; i < this.local.length; i++)
-        if (!this.local[i].eq(other.local[i]))
+      for (let i2 = 0; i2 < this.local.length; i2++)
+        if (!this.local[i2].eq(other.local[i2]))
           return false;
-      for (let i = 0; i < this.children.length; i += 3)
-        if (this.children[i] != other.children[i] || this.children[i + 1] != other.children[i + 1] || !this.children[i + 2].eq(other.children[i + 2]))
+      for (let i2 = 0; i2 < this.children.length; i2 += 3)
+        if (this.children[i2] != other.children[i2] || this.children[i2 + 1] != other.children[i2 + 1] || !this.children[i2 + 2].eq(other.children[i2 + 2]))
           return false;
       return true;
     }
@@ -10005,9 +10011,9 @@ var DWEditor = (() => {
       if (node.inlineContent || !this.local.some(InlineType.is))
         return this.local;
       let result = [];
-      for (let i = 0; i < this.local.length; i++) {
-        if (!(this.local[i].type instanceof InlineType))
-          result.push(this.local[i]);
+      for (let i2 = 0; i2 < this.local.length; i2++) {
+        if (!(this.local[i2].type instanceof InlineType))
+          result.push(this.local[i2]);
       }
       return result;
     }
@@ -10030,8 +10036,8 @@ var DWEditor = (() => {
       if (child.isLeaf)
         return DecorationSet.empty;
       let found2 = [];
-      for (let i = 0; i < this.members.length; i++) {
-        let result = this.members[i].forChild(offset, child);
+      for (let i2 = 0; i2 < this.members.length; i2++) {
+        let result = this.members[i2].forChild(offset, child);
         if (result == empty)
           continue;
         if (result instanceof _DecorationGroup)
@@ -10044,15 +10050,15 @@ var DWEditor = (() => {
     eq(other) {
       if (!(other instanceof _DecorationGroup) || other.members.length != this.members.length)
         return false;
-      for (let i = 0; i < this.members.length; i++)
-        if (!this.members[i].eq(other.members[i]))
+      for (let i2 = 0; i2 < this.members.length; i2++)
+        if (!this.members[i2].eq(other.members[i2]))
           return false;
       return true;
     }
     locals(node) {
       let result, sorted = true;
-      for (let i = 0; i < this.members.length; i++) {
-        let locals = this.members[i].localsInner(node);
+      for (let i2 = 0; i2 < this.members.length; i2++) {
+        let locals = this.members[i2].localsInner(node);
         if (!locals.length)
           continue;
         if (!result) {
@@ -10081,56 +10087,56 @@ var DWEditor = (() => {
       }
     }
     forEachSet(f) {
-      for (let i = 0; i < this.members.length; i++)
-        this.members[i].forEachSet(f);
+      for (let i2 = 0; i2 < this.members.length; i2++)
+        this.members[i2].forEachSet(f);
     }
   };
   function mapChildren(oldChildren, newLocal, mapping, node, offset, oldOffset, options) {
     let children = oldChildren.slice();
-    for (let i = 0, baseOffset = oldOffset; i < mapping.maps.length; i++) {
+    for (let i2 = 0, baseOffset = oldOffset; i2 < mapping.maps.length; i2++) {
       let moved = 0;
-      mapping.maps[i].forEach((oldStart, oldEnd, newStart, newEnd) => {
+      mapping.maps[i2].forEach((oldStart, oldEnd, newStart, newEnd) => {
         let dSize = newEnd - newStart - (oldEnd - oldStart);
-        for (let i2 = 0; i2 < children.length; i2 += 3) {
-          let end = children[i2 + 1];
+        for (let i3 = 0; i3 < children.length; i3 += 3) {
+          let end = children[i3 + 1];
           if (end < 0 || oldStart > end + baseOffset - moved)
             continue;
-          let start = children[i2] + baseOffset - moved;
+          let start = children[i3] + baseOffset - moved;
           if (oldEnd >= start) {
-            children[i2 + 1] = oldStart <= start ? -2 : -1;
+            children[i3 + 1] = oldStart <= start ? -2 : -1;
           } else if (oldStart >= baseOffset && dSize) {
-            children[i2] += dSize;
-            children[i2 + 1] += dSize;
+            children[i3] += dSize;
+            children[i3 + 1] += dSize;
           }
         }
         moved += dSize;
       });
-      baseOffset = mapping.maps[i].map(baseOffset, -1);
+      baseOffset = mapping.maps[i2].map(baseOffset, -1);
     }
     let mustRebuild = false;
-    for (let i = 0; i < children.length; i += 3)
-      if (children[i + 1] < 0) {
-        if (children[i + 1] == -2) {
+    for (let i2 = 0; i2 < children.length; i2 += 3)
+      if (children[i2 + 1] < 0) {
+        if (children[i2 + 1] == -2) {
           mustRebuild = true;
-          children[i + 1] = -1;
+          children[i2 + 1] = -1;
           continue;
         }
-        let from2 = mapping.map(oldChildren[i] + oldOffset), fromLocal = from2 - offset;
+        let from2 = mapping.map(oldChildren[i2] + oldOffset), fromLocal = from2 - offset;
         if (fromLocal < 0 || fromLocal >= node.content.size) {
           mustRebuild = true;
           continue;
         }
-        let to = mapping.map(oldChildren[i + 1] + oldOffset, -1), toLocal = to - offset;
+        let to = mapping.map(oldChildren[i2 + 1] + oldOffset, -1), toLocal = to - offset;
         let { index, offset: childOffset } = node.content.findIndex(fromLocal);
         let childNode = node.maybeChild(index);
         if (childNode && childOffset == fromLocal && childOffset + childNode.nodeSize == toLocal) {
-          let mapped = children[i + 2].mapInner(mapping, childNode, from2 + 1, oldChildren[i] + oldOffset + 1, options);
+          let mapped = children[i2 + 2].mapInner(mapping, childNode, from2 + 1, oldChildren[i2] + oldOffset + 1, options);
           if (mapped != empty) {
-            children[i] = fromLocal;
-            children[i + 1] = toLocal;
-            children[i + 2] = mapped;
+            children[i2] = fromLocal;
+            children[i2 + 1] = toLocal;
+            children[i2 + 2] = mapped;
           } else {
-            children[i + 1] = -2;
+            children[i2 + 1] = -2;
             mustRebuild = true;
           }
         } else {
@@ -10141,16 +10147,16 @@ var DWEditor = (() => {
       let decorations = mapAndGatherRemainingDecorations(children, oldChildren, newLocal, mapping, offset, oldOffset, options);
       let built = buildTree(decorations, node, 0, options);
       newLocal = built.local;
-      for (let i = 0; i < children.length; i += 3)
-        if (children[i + 1] < 0) {
-          children.splice(i, 3);
-          i -= 3;
+      for (let i2 = 0; i2 < children.length; i2 += 3)
+        if (children[i2 + 1] < 0) {
+          children.splice(i2, 3);
+          i2 -= 3;
         }
-      for (let i = 0, j = 0; i < built.children.length; i += 3) {
-        let from2 = built.children[i];
+      for (let i2 = 0, j = 0; i2 < built.children.length; i2 += 3) {
+        let from2 = built.children[i2];
         while (j < children.length && children[j] < from2)
           j += 3;
-        children.splice(j, 0, built.children[i], built.children[i + 1], built.children[i + 2]);
+        children.splice(j, 0, built.children[i2], built.children[i2 + 1], built.children[i2 + 2]);
       }
     }
     return new DecorationSet(newLocal.sort(byPos), children);
@@ -10159,46 +10165,46 @@ var DWEditor = (() => {
     if (!offset || !spans.length)
       return spans;
     let result = [];
-    for (let i = 0; i < spans.length; i++) {
-      let span = spans[i];
+    for (let i2 = 0; i2 < spans.length; i2++) {
+      let span = spans[i2];
       result.push(new Decoration(span.from + offset, span.to + offset, span.type));
     }
     return result;
   }
   function mapAndGatherRemainingDecorations(children, oldChildren, decorations, mapping, offset, oldOffset, options) {
     function gather(set, oldOffset2) {
-      for (let i = 0; i < set.local.length; i++) {
-        let mapped = set.local[i].map(mapping, offset, oldOffset2);
+      for (let i2 = 0; i2 < set.local.length; i2++) {
+        let mapped = set.local[i2].map(mapping, offset, oldOffset2);
         if (mapped)
           decorations.push(mapped);
         else if (options.onRemove)
-          options.onRemove(set.local[i].spec);
+          options.onRemove(set.local[i2].spec);
       }
-      for (let i = 0; i < set.children.length; i += 3)
-        gather(set.children[i + 2], set.children[i] + oldOffset2 + 1);
+      for (let i2 = 0; i2 < set.children.length; i2 += 3)
+        gather(set.children[i2 + 2], set.children[i2] + oldOffset2 + 1);
     }
-    for (let i = 0; i < children.length; i += 3)
-      if (children[i + 1] == -1)
-        gather(children[i + 2], oldChildren[i] + oldOffset + 1);
+    for (let i2 = 0; i2 < children.length; i2 += 3)
+      if (children[i2 + 1] == -1)
+        gather(children[i2 + 2], oldChildren[i2] + oldOffset + 1);
     return decorations;
   }
   function takeSpansForNode(spans, node, offset) {
     if (node.isLeaf)
       return null;
     let end = offset + node.nodeSize, found2 = null;
-    for (let i = 0, span; i < spans.length; i++) {
-      if ((span = spans[i]) && span.from > offset && span.to < end) {
+    for (let i2 = 0, span; i2 < spans.length; i2++) {
+      if ((span = spans[i2]) && span.from > offset && span.to < end) {
         (found2 || (found2 = [])).push(span);
-        spans[i] = null;
+        spans[i2] = null;
       }
     }
     return found2;
   }
   function withoutNulls(array) {
     let result = [];
-    for (let i = 0; i < array.length; i++)
-      if (array[i] != null)
-        result.push(array[i]);
+    for (let i2 = 0; i2 < array.length; i2++)
+      if (array[i2] != null)
+        result.push(array[i2]);
     return result;
   }
   function buildTree(spans, node, offset, options) {
@@ -10213,11 +10219,11 @@ var DWEditor = (() => {
       }
     });
     let locals = moveSpans(hasNulls ? withoutNulls(spans) : spans, -offset).sort(byPos);
-    for (let i = 0; i < locals.length; i++)
-      if (!locals[i].type.valid(node, locals[i])) {
+    for (let i2 = 0; i2 < locals.length; i2++)
+      if (!locals[i2].type.valid(node, locals[i2])) {
         if (options.onRemove)
-          options.onRemove(locals[i].spec);
-        locals.splice(i--, 1);
+          options.onRemove(locals[i2].spec);
+        locals.splice(i2--, 1);
       }
     return locals.length || children.length ? new DecorationSet(locals, children) : empty;
   }
@@ -10226,10 +10232,10 @@ var DWEditor = (() => {
   }
   function removeOverlap(spans) {
     let working = spans;
-    for (let i = 0; i < working.length - 1; i++) {
-      let span = working[i];
+    for (let i2 = 0; i2 < working.length - 1; i2++) {
+      let span = working[i2];
       if (span.from != span.to)
-        for (let j = i + 1; j < working.length; j++) {
+        for (let j = i2 + 1; j < working.length; j++) {
           let next = working[j];
           if (next.from == span.from) {
             if (next.to != span.to) {
@@ -10243,7 +10249,7 @@ var DWEditor = (() => {
             if (next.from < span.to) {
               if (working == spans)
                 working = spans.slice();
-              working[i] = span.copy(span.from, next.from);
+              working[i2] = span.copy(span.from, next.from);
               insertAhead(working, j, span.copy(next.from, span.to));
             }
             break;
@@ -10252,10 +10258,10 @@ var DWEditor = (() => {
     }
     return working;
   }
-  function insertAhead(array, i, deco) {
-    while (i < array.length && byPos(deco, array[i]) > 0)
-      i++;
-    array.splice(i, 0, deco);
+  function insertAhead(array, i2, deco) {
+    while (i2 < array.length && byPos(deco, array[i2]) > 0)
+      i2++;
+    array.splice(i2, 0, deco);
   }
   function viewDecorations(view) {
     let found2 = [];
@@ -10309,8 +10315,8 @@ var DWEditor = (() => {
       this.suppressingSelectionUpdates = false;
       this.lastChangedTextNode = null;
       this.observer = window.MutationObserver && new window.MutationObserver((mutations) => {
-        for (let i = 0; i < mutations.length; i++)
-          this.queue.push(mutations[i]);
+        for (let i2 = 0; i2 < mutations.length; i2++)
+          this.queue.push(mutations[i2]);
         if (ie && ie_version <= 11 && mutations.some((m) => m.type == "childList" && m.removedNodes.length || m.type == "characterData" && m.oldValue.length > m.target.nodeValue.length)) {
           this.flushSoon();
         } else if (safari && view.composing && mutations.some((m) => m.type == "childList" && m.target.nodeName == "TR")) {
@@ -10355,8 +10361,8 @@ var DWEditor = (() => {
       if (this.observer) {
         let take = this.observer.takeRecords();
         if (take.length) {
-          for (let i = 0; i < take.length; i++)
-            this.queue.push(take[i]);
+          for (let i2 = 0; i2 < take.length; i2++)
+            this.queue.push(take[i2]);
           window.setTimeout(() => this.flush(), 20);
         }
         this.observer.disconnect();
@@ -10427,8 +10433,8 @@ var DWEditor = (() => {
       let newSel = !this.suppressingSelectionUpdates && !this.currentSelection.eq(sel) && hasFocusAndSelection(view) && !this.ignoreSelectionChange(sel);
       let from2 = -1, to = -1, typeOver = false, added = [];
       if (view.editable) {
-        for (let i = 0; i < mutations.length; i++) {
-          let result = this.registerMutation(mutations[i], added);
+        for (let i2 = 0; i2 < mutations.length; i2++) {
+          let result = this.registerMutation(mutations[i2], added);
           if (result) {
             from2 = from2 < 0 ? result.from : Math.min(result.from, from2);
             to = to < 0 ? result.to : Math.max(result.to, to);
@@ -10499,8 +10505,8 @@ var DWEditor = (() => {
       if (!desc || desc.ignoreMutation(mut))
         return null;
       if (mut.type == "childList") {
-        for (let i = 0; i < mut.addedNodes.length; i++) {
-          let node = mut.addedNodes[i];
+        for (let i2 = 0; i2 < mut.addedNodes.length; i2++) {
+          let node = mut.addedNodes[i2];
           added.push(node);
           if (node.nodeType == 3)
             this.lastChangedTextNode = node;
@@ -10509,8 +10515,8 @@ var DWEditor = (() => {
           return { from: desc.posBefore, to: desc.posAfter };
         let prev = mut.previousSibling, next = mut.nextSibling;
         if (ie && ie_version <= 11 && mut.addedNodes.length) {
-          for (let i = 0; i < mut.addedNodes.length; i++) {
-            let { previousSibling, nextSibling } = mut.addedNodes[i];
+          for (let i2 = 0; i2 < mut.addedNodes.length; i2++) {
+            let { previousSibling, nextSibling } = mut.addedNodes[i2];
             if (!previousSibling || Array.prototype.indexOf.call(mut.addedNodes, previousSibling) < 0)
               prev = previousSibling;
             if (!nextSibling || Array.prototype.indexOf.call(mut.addedNodes, nextSibling) < 0)
@@ -10821,10 +10827,10 @@ var DWEditor = (() => {
   function isMarkChange(cur, prev) {
     let curMarks = cur.firstChild.marks, prevMarks = prev.firstChild.marks;
     let added = curMarks, removed = prevMarks, type, mark, update;
-    for (let i = 0; i < prevMarks.length; i++)
-      added = prevMarks[i].removeFromSet(added);
-    for (let i = 0; i < curMarks.length; i++)
-      removed = curMarks[i].removeFromSet(removed);
+    for (let i2 = 0; i2 < prevMarks.length; i2++)
+      added = prevMarks[i2].removeFromSet(added);
+    for (let i2 = 0; i2 < curMarks.length; i2++)
+      removed = curMarks[i2].removeFromSet(removed);
     if (added.length == 1 && removed.length == 0) {
       mark = added[0];
       type = "add";
@@ -10837,8 +10843,8 @@ var DWEditor = (() => {
       return null;
     }
     let updated = [];
-    for (let i = 0; i < prev.childCount; i++)
-      updated.push(update(prev.child(i)));
+    for (let i2 = 0; i2 < prev.childCount; i2++)
+      updated.push(update(prev.child(i2)));
     if (Fragment.from(updated).eq(cur))
       return { mark, type };
   }
@@ -11067,10 +11073,8 @@ var DWEditor = (() => {
     */
     scrollToSelection() {
       let startDOM = this.domSelectionRange().focusNode;
-      if (!startDOM || !this.dom.contains(startDOM.nodeType == 1 ? startDOM : startDOM.parentNode))
-        ;
-      else if (this.someProp("handleScrollToSelection", (f) => f(this)))
-        ;
+      if (!startDOM || !this.dom.contains(startDOM.nodeType == 1 ? startDOM : startDOM.parentNode)) ;
+      else if (this.someProp("handleScrollToSelection", (f) => f(this))) ;
       else if (this.state.selection instanceof NodeSelection) {
         let target = this.docView.domAfterPos(this.state.selection.from);
         if (target.nodeType == 1)
@@ -11089,19 +11093,19 @@ var DWEditor = (() => {
       if (!prevState || prevState.plugins != this.state.plugins || this.directPlugins != this.prevDirectPlugins) {
         this.prevDirectPlugins = this.directPlugins;
         this.destroyPluginViews();
-        for (let i = 0; i < this.directPlugins.length; i++) {
-          let plugin = this.directPlugins[i];
+        for (let i2 = 0; i2 < this.directPlugins.length; i2++) {
+          let plugin = this.directPlugins[i2];
           if (plugin.spec.view)
             this.pluginViews.push(plugin.spec.view(this));
         }
-        for (let i = 0; i < this.state.plugins.length; i++) {
-          let plugin = this.state.plugins[i];
+        for (let i2 = 0; i2 < this.state.plugins.length; i2++) {
+          let plugin = this.state.plugins[i2];
           if (plugin.spec.view)
             this.pluginViews.push(plugin.spec.view(this));
         }
       } else {
-        for (let i = 0; i < this.pluginViews.length; i++) {
-          let pluginView = this.pluginViews[i];
+        for (let i2 = 0; i2 < this.pluginViews.length; i2++) {
+          let pluginView = this.pluginViews[i2];
           if (pluginView.update)
             pluginView.update(this, prevState);
         }
@@ -11123,15 +11127,15 @@ var DWEditor = (() => {
       let prop = this._props && this._props[propName], value;
       if (prop != null && (value = f ? f(prop) : prop))
         return value;
-      for (let i = 0; i < this.directPlugins.length; i++) {
-        let prop2 = this.directPlugins[i].props[propName];
+      for (let i2 = 0; i2 < this.directPlugins.length; i2++) {
+        let prop2 = this.directPlugins[i2].props[propName];
         if (prop2 != null && (value = f ? f(prop2) : prop2))
           return value;
       }
       let plugins = this.state.plugins;
       if (plugins)
-        for (let i = 0; i < plugins.length; i++) {
-          let prop2 = plugins[i].props[propName];
+        for (let i2 = 0; i2 < plugins.length; i2++) {
+          let prop2 = plugins[i2].props[propName];
           if (prop2 != null && (value = f ? f(prop2) : prop2))
             return value;
         }
@@ -11435,26 +11439,22 @@ var DWEditor = (() => {
     return new Append(this, other);
   };
   RopeSequence.prototype.slice = function slice(from2, to) {
-    if (from2 === void 0)
-      from2 = 0;
-    if (to === void 0)
-      to = this.length;
+    if (from2 === void 0) from2 = 0;
+    if (to === void 0) to = this.length;
     if (from2 >= to) {
       return RopeSequence.empty;
     }
     return this.sliceInner(Math.max(0, from2), Math.min(this.length, to));
   };
-  RopeSequence.prototype.get = function get(i) {
-    if (i < 0 || i >= this.length) {
+  RopeSequence.prototype.get = function get(i2) {
+    if (i2 < 0 || i2 >= this.length) {
       return void 0;
     }
-    return this.getInner(i);
+    return this.getInner(i2);
   };
   RopeSequence.prototype.forEach = function forEach(f, from2, to) {
-    if (from2 === void 0)
-      from2 = 0;
-    if (to === void 0)
-      to = this.length;
+    if (from2 === void 0) from2 = 0;
+    if (to === void 0) to = this.length;
     if (from2 <= to) {
       this.forEachInner(f, from2, to, 0);
     } else {
@@ -11462,13 +11462,11 @@ var DWEditor = (() => {
     }
   };
   RopeSequence.prototype.map = function map(f, from2, to) {
-    if (from2 === void 0)
-      from2 = 0;
-    if (to === void 0)
-      to = this.length;
+    if (from2 === void 0) from2 = 0;
+    if (to === void 0) to = this.length;
     var result = [];
-    this.forEach(function(elt, i) {
-      return result.push(f(elt, i));
+    this.forEach(function(elt, i2) {
+      return result.push(f(elt, i2));
     }, from2, to);
     return result;
   };
@@ -11478,13 +11476,12 @@ var DWEditor = (() => {
     }
     return values && values.length ? new Leaf(values) : RopeSequence.empty;
   };
-  var Leaf = /* @__PURE__ */ function(RopeSequence3) {
+  var Leaf = /* @__PURE__ */ (function(RopeSequence3) {
     function Leaf2(values) {
       RopeSequence3.call(this);
       this.values = values;
     }
-    if (RopeSequence3)
-      Leaf2.__proto__ = RopeSequence3;
+    if (RopeSequence3) Leaf2.__proto__ = RopeSequence3;
     Leaf2.prototype = Object.create(RopeSequence3 && RopeSequence3.prototype);
     Leaf2.prototype.constructor = Leaf2;
     var prototypeAccessors = { length: { configurable: true }, depth: { configurable: true } };
@@ -11497,19 +11494,19 @@ var DWEditor = (() => {
       }
       return new Leaf2(this.values.slice(from2, to));
     };
-    Leaf2.prototype.getInner = function getInner(i) {
-      return this.values[i];
+    Leaf2.prototype.getInner = function getInner(i2) {
+      return this.values[i2];
     };
     Leaf2.prototype.forEachInner = function forEachInner(f, from2, to, start) {
-      for (var i = from2; i < to; i++) {
-        if (f(this.values[i], start + i) === false) {
+      for (var i2 = from2; i2 < to; i2++) {
+        if (f(this.values[i2], start + i2) === false) {
           return false;
         }
       }
     };
     Leaf2.prototype.forEachInvertedInner = function forEachInvertedInner(f, from2, to, start) {
-      for (var i = from2 - 1; i >= to; i--) {
-        if (f(this.values[i], start + i) === false) {
+      for (var i2 = from2 - 1; i2 >= to; i2--) {
+        if (f(this.values[i2], start + i2) === false) {
           return false;
         }
       }
@@ -11532,9 +11529,9 @@ var DWEditor = (() => {
     };
     Object.defineProperties(Leaf2.prototype, prototypeAccessors);
     return Leaf2;
-  }(RopeSequence);
+  })(RopeSequence);
   RopeSequence.empty = new Leaf([]);
-  var Append = /* @__PURE__ */ function(RopeSequence3) {
+  var Append = /* @__PURE__ */ (function(RopeSequence3) {
     function Append2(left, right) {
       RopeSequence3.call(this);
       this.left = left;
@@ -11542,15 +11539,14 @@ var DWEditor = (() => {
       this.length = left.length + right.length;
       this.depth = Math.max(left.depth, right.depth) + 1;
     }
-    if (RopeSequence3)
-      Append2.__proto__ = RopeSequence3;
+    if (RopeSequence3) Append2.__proto__ = RopeSequence3;
     Append2.prototype = Object.create(RopeSequence3 && RopeSequence3.prototype);
     Append2.prototype.constructor = Append2;
     Append2.prototype.flatten = function flatten() {
       return this.left.flatten().concat(this.right.flatten());
     };
-    Append2.prototype.getInner = function getInner(i) {
-      return i < this.left.length ? this.left.get(i) : this.right.get(i - this.left.length);
+    Append2.prototype.getInner = function getInner(i2) {
+      return i2 < this.left.length ? this.left.get(i2) : this.right.get(i2 - this.left.length);
     };
     Append2.prototype.forEachInner = function forEachInner(f, from2, to, start) {
       var leftLen = this.left.length;
@@ -11602,7 +11598,7 @@ var DWEditor = (() => {
       return new Append2(this, other);
     };
     return Append2;
-  }(RopeSequence);
+  })(RopeSequence);
   var dist_default2 = RopeSequence;
 
   // node_modules/prosemirror-history/dist/index.js
@@ -11633,10 +11629,10 @@ var DWEditor = (() => {
       let transform = state.tr;
       let selection, remaining;
       let addAfter = [], addBefore = [];
-      this.items.forEach((item, i) => {
+      this.items.forEach((item, i2) => {
         if (!item.step) {
           if (!remap) {
-            remap = this.remapping(end, i + 1);
+            remap = this.remapping(end, i2 + 1);
             mapFrom = remap.maps.length;
           }
           mapFrom--;
@@ -11668,12 +11664,12 @@ var DWEditor = (() => {
     addTransform(transform, selection, histOptions, preserveItems) {
       let newItems = [], eventCount = this.eventCount;
       let oldItems = this.items, lastItem = !preserveItems && oldItems.length ? oldItems.get(oldItems.length - 1) : null;
-      for (let i = 0; i < transform.steps.length; i++) {
-        let step = transform.steps[i].invert(transform.docs[i]);
-        let item = new Item(transform.mapping.maps[i], step, selection), merged;
+      for (let i2 = 0; i2 < transform.steps.length; i2++) {
+        let step = transform.steps[i2].invert(transform.docs[i2]);
+        let item = new Item(transform.mapping.maps[i2], step, selection), merged;
         if (merged = lastItem && lastItem.merge(item)) {
           item = merged;
-          if (i)
+          if (i2)
             newItems.pop();
           else
             oldItems = oldItems.slice(0, oldItems.length - 1);
@@ -11695,8 +11691,8 @@ var DWEditor = (() => {
     }
     remapping(from2, to) {
       let maps = new Mapping();
-      this.items.forEach((item, i) => {
-        let mirrorPos = item.mirrorOffset != null && i - item.mirrorOffset >= from2 ? maps.maps.length - item.mirrorOffset : void 0;
+      this.items.forEach((item, i2) => {
+        let mirrorPos = item.mirrorOffset != null && i2 - item.mirrorOffset >= from2 ? maps.maps.length - item.mirrorOffset : void 0;
         maps.appendMap(item.map, mirrorPos);
       }, from2, to);
       return maps;
@@ -11739,8 +11735,8 @@ var DWEditor = (() => {
         }
       }, start);
       let newMaps = [];
-      for (let i = rebasedCount; i < newUntil; i++)
-        newMaps.push(new Item(mapping.maps[i]));
+      for (let i2 = rebasedCount; i2 < newUntil; i2++)
+        newMaps.push(new Item(mapping.maps[i2]));
       let items = this.items.slice(0, start).append(newMaps).append(rebasedItems);
       let branch = new _Branch(items, eventCount);
       if (branch.emptyItemCount() > max_empty_items)
@@ -11764,8 +11760,8 @@ var DWEditor = (() => {
     compress(upto = this.items.length) {
       let remap = this.remapping(0, upto), mapFrom = remap.maps.length;
       let items = [], events = 0;
-      this.items.forEach((item, i) => {
-        if (i >= upto) {
+      this.items.forEach((item, i2) => {
+        if (i2 >= upto) {
           items.push(item);
           if (item.selection)
             events++;
@@ -11794,9 +11790,9 @@ var DWEditor = (() => {
   Branch.empty = new Branch(dist_default2.empty, 0);
   function cutOffEvents(items, n) {
     let cutPoint;
-    items.forEach((item, i) => {
+    items.forEach((item, i2) => {
       if (item.selection && n-- == 0) {
-        cutPoint = i;
+        cutPoint = i2;
         return false;
       }
     });
@@ -11859,24 +11855,24 @@ var DWEditor = (() => {
       return true;
     let adjacent = false;
     transform.mapping.maps[0].forEach((start, end) => {
-      for (let i = 0; i < prevRanges.length; i += 2)
-        if (start <= prevRanges[i + 1] && end >= prevRanges[i])
+      for (let i2 = 0; i2 < prevRanges.length; i2 += 2)
+        if (start <= prevRanges[i2 + 1] && end >= prevRanges[i2])
           adjacent = true;
     });
     return adjacent;
   }
   function rangesFor(maps) {
     let result = [];
-    for (let i = maps.length - 1; i >= 0 && result.length == 0; i--)
-      maps[i].forEach((_from, _to, from2, to) => result.push(from2, to));
+    for (let i2 = maps.length - 1; i2 >= 0 && result.length == 0; i2--)
+      maps[i2].forEach((_from, _to, from2, to) => result.push(from2, to));
     return result;
   }
   function mapRanges(ranges, mapping) {
     if (!ranges)
       return null;
     let result = [];
-    for (let i = 0; i < ranges.length; i += 2) {
-      let from2 = mapping.map(ranges[i], 1), to = mapping.map(ranges[i + 1], -1);
+    for (let i2 = 0; i2 < ranges.length; i2 += 2) {
+      let from2 = mapping.map(ranges[i2], 1), to = mapping.map(ranges[i2 + 1], -1);
       if (from2 <= to)
         result.push(from2, to);
     }
@@ -11900,13 +11896,16 @@ var DWEditor = (() => {
     if (cachedPreserveItemsPlugins != plugins) {
       cachedPreserveItems = false;
       cachedPreserveItemsPlugins = plugins;
-      for (let i = 0; i < plugins.length; i++)
-        if (plugins[i].spec.historyPreserveItems) {
+      for (let i2 = 0; i2 < plugins.length; i2++)
+        if (plugins[i2].spec.historyPreserveItems) {
           cachedPreserveItems = true;
           break;
         }
     }
     return cachedPreserveItems;
+  }
+  function closeHistory(tr) {
+    return tr.setMeta(closeHistoryKey, true);
   }
   var historyKey = new PluginKey("history");
   var closeHistoryKey = new PluginKey("closeHistory");
@@ -12174,36 +12173,26 @@ var DWEditor = (() => {
   };
   var mac2 = typeof navigator != "undefined" && /Mac/.test(navigator.platform);
   var ie2 = typeof navigator != "undefined" && /MSIE \d|Trident\/(?:[7-9]|\d{2,})\..*rv:(\d+)/.exec(navigator.userAgent);
-  for (i = 0; i < 10; i++)
-    base[48 + i] = base[96 + i] = String(i);
+  for (i = 0; i < 10; i++) base[48 + i] = base[96 + i] = String(i);
   var i;
-  for (i = 1; i <= 24; i++)
-    base[i + 111] = "F" + i;
+  for (i = 1; i <= 24; i++) base[i + 111] = "F" + i;
   var i;
   for (i = 65; i <= 90; i++) {
     base[i] = String.fromCharCode(i + 32);
     shift[i] = String.fromCharCode(i);
   }
   var i;
-  for (code in base)
-    if (!shift.hasOwnProperty(code))
-      shift[code] = base[code];
+  for (code in base) if (!shift.hasOwnProperty(code)) shift[code] = base[code];
   var code;
   function keyName(event) {
     var ignoreKey = mac2 && event.metaKey && event.shiftKey && !event.ctrlKey && !event.altKey || ie2 && event.shiftKey && event.key && event.key.length == 1 || event.key == "Unidentified";
     var name = !ignoreKey && event.key || (event.shiftKey ? shift : base)[event.keyCode] || event.key || "Unidentified";
-    if (name == "Esc")
-      name = "Escape";
-    if (name == "Del")
-      name = "Delete";
-    if (name == "Left")
-      name = "ArrowLeft";
-    if (name == "Up")
-      name = "ArrowUp";
-    if (name == "Right")
-      name = "ArrowRight";
-    if (name == "Down")
-      name = "ArrowDown";
+    if (name == "Esc") name = "Escape";
+    if (name == "Del") name = "Delete";
+    if (name == "Left") name = "ArrowLeft";
+    if (name == "Up") name = "ArrowUp";
+    if (name == "Right") name = "ArrowRight";
+    if (name == "Down") name = "ArrowDown";
     return name;
   }
 
@@ -12215,8 +12204,8 @@ var DWEditor = (() => {
     if (result == "Space")
       result = " ";
     let alt, ctrl, shift2, meta;
-    for (let i = 0; i < parts.length - 1; i++) {
-      let mod = parts[i];
+    for (let i2 = 0; i2 < parts.length - 1; i2++) {
+      let mod = parts[i2];
       if (/^(cmd|meta|m)$/i.test(mod))
         meta = true;
       else if (/^a(lt)?$/i.test(mod))
@@ -12338,42 +12327,41 @@ var DWEditor = (() => {
     @internal
     */
     static findGapCursorFrom($pos, dir, mustMove = false) {
-      search:
-        for (; ; ) {
-          if (!mustMove && _GapCursor.valid($pos))
-            return $pos;
-          let pos = $pos.pos, next = null;
-          for (let d = $pos.depth; ; d--) {
-            let parent = $pos.node(d);
-            if (dir > 0 ? $pos.indexAfter(d) < parent.childCount : $pos.index(d) > 0) {
-              next = parent.child(dir > 0 ? $pos.indexAfter(d) : $pos.index(d) - 1);
-              break;
-            } else if (d == 0) {
-              return null;
-            }
-            pos += dir;
-            let $cur = $pos.doc.resolve(pos);
-            if (_GapCursor.valid($cur))
-              return $cur;
+      search: for (; ; ) {
+        if (!mustMove && _GapCursor.valid($pos))
+          return $pos;
+        let pos = $pos.pos, next = null;
+        for (let d = $pos.depth; ; d--) {
+          let parent = $pos.node(d);
+          if (dir > 0 ? $pos.indexAfter(d) < parent.childCount : $pos.index(d) > 0) {
+            next = parent.child(dir > 0 ? $pos.indexAfter(d) : $pos.index(d) - 1);
+            break;
+          } else if (d == 0) {
+            return null;
           }
-          for (; ; ) {
-            let inside = dir > 0 ? next.firstChild : next.lastChild;
-            if (!inside) {
-              if (next.isAtom && !next.isText && !NodeSelection.isSelectable(next)) {
-                $pos = $pos.doc.resolve(pos + next.nodeSize * dir);
-                mustMove = false;
-                continue search;
-              }
-              break;
-            }
-            next = inside;
-            pos += dir;
-            let $cur = $pos.doc.resolve(pos);
-            if (_GapCursor.valid($cur))
-              return $cur;
-          }
-          return null;
+          pos += dir;
+          let $cur = $pos.doc.resolve(pos);
+          if (_GapCursor.valid($cur))
+            return $cur;
         }
+        for (; ; ) {
+          let inside = dir > 0 ? next.firstChild : next.lastChild;
+          if (!inside) {
+            if (next.isAtom && !next.isText && !NodeSelection.isSelectable(next)) {
+              $pos = $pos.doc.resolve(pos + next.nodeSize * dir);
+              mustMove = false;
+              continue search;
+            }
+            break;
+          }
+          next = inside;
+          pos += dir;
+          let $cur = $pos.doc.resolve(pos);
+          if (_GapCursor.valid($cur))
+            return $cur;
+        }
+        return null;
+      }
     }
   };
   GapCursor.prototype.visible = false;
@@ -12486,8 +12474,8 @@ var DWEditor = (() => {
     if (!insert)
       return false;
     let frag = Fragment.empty;
-    for (let i = insert.length - 1; i >= 0; i--)
-      frag = Fragment.from(insert[i].createAndFill(null, frag));
+    for (let i2 = insert.length - 1; i2 >= 0; i2--)
+      frag = Fragment.from(insert[i2].createAndFill(null, frag));
     let tr = view.state.tr.replace($from.pos, $from.pos, new Slice(frag, 0, 0));
     tr.setSelection(TextSelection.near(tr.doc.resolve($from.pos + 1)));
     view.dispatch(tr);
@@ -12516,13 +12504,10 @@ var DWEditor = (() => {
     const cacheSize = 10;
     let cachePos = 0;
     readFromCache = (key2) => {
-      for (let i = 0; i < cache.length; i += 2)
-        if (cache[i] == key2)
-          return cache[i + 1];
+      for (let i2 = 0; i2 < cache.length; i2 += 2) if (cache[i2] == key2) return cache[i2 + 1];
     };
     addToCache = (key2, value) => {
-      if (cachePos == cacheSize)
-        cachePos = 0;
+      if (cachePos == cacheSize) cachePos = 0;
       cache[cachePos++] = key2;
       return cache[cachePos++] = value;
     };
@@ -12535,18 +12520,15 @@ var DWEditor = (() => {
       this.problems = problems;
     }
     findCell(pos) {
-      for (let i = 0; i < this.map.length; i++) {
-        const curPos = this.map[i];
-        if (curPos != pos)
-          continue;
-        const left = i % this.width;
-        const top = i / this.width | 0;
+      for (let i2 = 0; i2 < this.map.length; i2++) {
+        const curPos = this.map[i2];
+        if (curPos != pos) continue;
+        const left = i2 % this.width;
+        const top = i2 / this.width | 0;
         let right = left + 1;
         let bottom = top + 1;
-        for (let j = 1; right < this.width && this.map[i + j] == curPos; j++)
-          right++;
-        for (let j = 1; bottom < this.height && this.map[i + this.width * j] == curPos; j++)
-          bottom++;
+        for (let j = 1; right < this.width && this.map[i2 + j] == curPos; j++) right++;
+        for (let j = 1; bottom < this.height && this.map[i2 + this.width * j] == curPos; j++) bottom++;
         return {
           left,
           top,
@@ -12557,20 +12539,16 @@ var DWEditor = (() => {
       throw new RangeError(`No cell with offset ${pos} found`);
     }
     colCount(pos) {
-      for (let i = 0; i < this.map.length; i++)
-        if (this.map[i] == pos)
-          return i % this.width;
+      for (let i2 = 0; i2 < this.map.length; i2++) if (this.map[i2] == pos) return i2 % this.width;
       throw new RangeError(`No cell with offset ${pos} found`);
     }
     nextCell(pos, axis, dir) {
       const { left, right, top, bottom } = this.findCell(pos);
       if (axis == "horiz") {
-        if (dir < 0 ? left == 0 : right == this.width)
-          return null;
+        if (dir < 0 ? left == 0 : right == this.width) return null;
         return this.map[top * this.width + (dir < 0 ? left - 1 : right)];
       } else {
-        if (dir < 0 ? top == 0 : bottom == this.height)
-          return null;
+        if (dir < 0 ? top == 0 : bottom == this.height) return null;
         return this.map[left + this.width * (dir < 0 ? top - 1 : bottom)];
       }
     }
@@ -12587,27 +12565,23 @@ var DWEditor = (() => {
     cellsInRect(rect) {
       const result = [];
       const seen = {};
-      for (let row = rect.top; row < rect.bottom; row++)
-        for (let col = rect.left; col < rect.right; col++) {
-          const index = row * this.width + col;
-          const pos = this.map[index];
-          if (seen[pos])
-            continue;
-          seen[pos] = true;
-          if (col == rect.left && col && this.map[index - 1] == pos || row == rect.top && row && this.map[index - this.width] == pos)
-            continue;
-          result.push(pos);
-        }
+      for (let row = rect.top; row < rect.bottom; row++) for (let col = rect.left; col < rect.right; col++) {
+        const index = row * this.width + col;
+        const pos = this.map[index];
+        if (seen[pos]) continue;
+        seen[pos] = true;
+        if (col == rect.left && col && this.map[index - 1] == pos || row == rect.top && row && this.map[index - this.width] == pos) continue;
+        result.push(pos);
+      }
       return result;
     }
     positionAt(row, col, table) {
-      for (let i = 0, rowStart = 0; ; i++) {
-        const rowEnd = rowStart + table.child(i).nodeSize;
-        if (i == row) {
+      for (let i2 = 0, rowStart = 0; ; i2++) {
+        const rowEnd = rowStart + table.child(i2).nodeSize;
+        if (i2 == row) {
           let index = col + row * this.width;
           const rowEndIndex = (row + 1) * this.width;
-          while (index < rowEndIndex && this.map[index] < rowStart)
-            index++;
+          while (index < rowEndIndex && this.map[index] < rowStart) index++;
           return index == rowEndIndex ? rowEnd - 1 : this.map[index];
         }
         rowStart = rowEnd;
@@ -12618,24 +12592,20 @@ var DWEditor = (() => {
     }
   };
   function computeMap(table) {
-    if (table.type.spec.tableRole != "table")
-      throw new RangeError("Not a table node: " + table.type.name);
+    if (table.type.spec.tableRole != "table") throw new RangeError("Not a table node: " + table.type.name);
     const width = findWidth(table), height = table.childCount;
     const map2 = [];
     let mapPos = 0;
     let problems = null;
     const colWidths = [];
-    for (let i = 0, e = width * height; i < e; i++)
-      map2[i] = 0;
+    for (let i2 = 0, e = width * height; i2 < e; i2++) map2[i2] = 0;
     for (let row = 0, pos = 0; row < height; row++) {
       const rowNode = table.child(row);
       pos++;
-      for (let i = 0; ; i++) {
-        while (mapPos < map2.length && map2[mapPos] != 0)
-          mapPos++;
-        if (i == rowNode.childCount)
-          break;
-        const cellNode = rowNode.child(i);
+      for (let i2 = 0; ; i2++) {
+        while (mapPos < map2.length && map2[mapPos] != 0) mapPos++;
+        if (i2 == rowNode.childCount) break;
+        const cellNode = rowNode.child(i2);
         const { colspan, rowspan, colwidth } = cellNode.attrs;
         for (let h = 0; h < rowspan; h++) {
           if (h + row >= height) {
@@ -12648,23 +12618,20 @@ var DWEditor = (() => {
           }
           const start = mapPos + h * width;
           for (let w = 0; w < colspan; w++) {
-            if (map2[start + w] == 0)
-              map2[start + w] = pos;
-            else
-              (problems || (problems = [])).push({
-                type: "collision",
-                row,
-                pos,
-                n: colspan - w
-              });
+            if (map2[start + w] == 0) map2[start + w] = pos;
+            else (problems || (problems = [])).push({
+              type: "collision",
+              row,
+              pos,
+              n: colspan - w
+            });
             const colW = colwidth && colwidth[w];
             if (colW) {
               const widthIndex = (start + w) % width * 2, prev = colWidths[widthIndex];
               if (prev == null || prev != colW && colWidths[widthIndex + 1] == 1) {
                 colWidths[widthIndex] = colW;
                 colWidths[widthIndex + 1] = 1;
-              } else if (prev == colW)
-                colWidths[widthIndex + 1]++;
+              } else if (prev == colW) colWidths[widthIndex + 1]++;
             }
           }
         }
@@ -12673,26 +12640,19 @@ var DWEditor = (() => {
       }
       const expectedPos = (row + 1) * width;
       let missing = 0;
-      while (mapPos < expectedPos)
-        if (map2[mapPos++] == 0)
-          missing++;
-      if (missing)
-        (problems || (problems = [])).push({
-          type: "missing",
-          row,
-          n: missing
-        });
+      while (mapPos < expectedPos) if (map2[mapPos++] == 0) missing++;
+      if (missing) (problems || (problems = [])).push({
+        type: "missing",
+        row,
+        n: missing
+      });
       pos++;
     }
-    if (width === 0 || height === 0)
-      (problems || (problems = [])).push({ type: "zero_sized" });
+    if (width === 0 || height === 0) (problems || (problems = [])).push({ type: "zero_sized" });
     const tableMap = new TableMap(width, height, map2, problems);
     let badWidths = false;
-    for (let i = 0; !badWidths && i < colWidths.length; i += 2)
-      if (colWidths[i] != null && colWidths[i + 1] < height)
-        badWidths = true;
-    if (badWidths)
-      findBadColWidths(tableMap, colWidths, table);
+    for (let i2 = 0; !badWidths && i2 < colWidths.length; i2 += 2) if (colWidths[i2] != null && colWidths[i2 + 1] < height) badWidths = true;
+    if (badWidths) findBadColWidths(tableMap, colWidths, table);
     return tableMap;
   }
   function findWidth(table) {
@@ -12701,66 +12661,53 @@ var DWEditor = (() => {
     for (let row = 0; row < table.childCount; row++) {
       const rowNode = table.child(row);
       let rowWidth = 0;
-      if (hasRowSpan)
-        for (let j = 0; j < row; j++) {
-          const prevRow = table.child(j);
-          for (let i = 0; i < prevRow.childCount; i++) {
-            const cell = prevRow.child(i);
-            if (j + cell.attrs.rowspan > row)
-              rowWidth += cell.attrs.colspan;
-          }
+      if (hasRowSpan) for (let j = 0; j < row; j++) {
+        const prevRow = table.child(j);
+        for (let i2 = 0; i2 < prevRow.childCount; i2++) {
+          const cell = prevRow.child(i2);
+          if (j + cell.attrs.rowspan > row) rowWidth += cell.attrs.colspan;
         }
-      for (let i = 0; i < rowNode.childCount; i++) {
-        const cell = rowNode.child(i);
-        rowWidth += cell.attrs.colspan;
-        if (cell.attrs.rowspan > 1)
-          hasRowSpan = true;
       }
-      if (width == -1)
-        width = rowWidth;
-      else if (width != rowWidth)
-        width = Math.max(width, rowWidth);
+      for (let i2 = 0; i2 < rowNode.childCount; i2++) {
+        const cell = rowNode.child(i2);
+        rowWidth += cell.attrs.colspan;
+        if (cell.attrs.rowspan > 1) hasRowSpan = true;
+      }
+      if (width == -1) width = rowWidth;
+      else if (width != rowWidth) width = Math.max(width, rowWidth);
     }
     return width;
   }
   function findBadColWidths(map2, colWidths, table) {
-    if (!map2.problems)
-      map2.problems = [];
+    if (!map2.problems) map2.problems = [];
     const seen = {};
-    for (let i = 0; i < map2.map.length; i++) {
-      const pos = map2.map[i];
-      if (seen[pos])
-        continue;
+    for (let i2 = 0; i2 < map2.map.length; i2++) {
+      const pos = map2.map[i2];
+      if (seen[pos]) continue;
       seen[pos] = true;
       const node = table.nodeAt(pos);
-      if (!node)
-        throw new RangeError(`No cell with offset ${pos} found`);
+      if (!node) throw new RangeError(`No cell with offset ${pos} found`);
       let updated = null;
       const attrs = node.attrs;
       for (let j = 0; j < attrs.colspan; j++) {
-        const colWidth = colWidths[(i + j) % map2.width * 2];
-        if (colWidth != null && (!attrs.colwidth || attrs.colwidth[j] != colWidth))
-          (updated || (updated = freshColWidth(attrs)))[j] = colWidth;
+        const colWidth = colWidths[(i2 + j) % map2.width * 2];
+        if (colWidth != null && (!attrs.colwidth || attrs.colwidth[j] != colWidth)) (updated || (updated = freshColWidth(attrs)))[j] = colWidth;
       }
-      if (updated)
-        map2.problems.unshift({
-          type: "colwidth mismatch",
-          pos,
-          colwidth: updated
-        });
+      if (updated) map2.problems.unshift({
+        type: "colwidth mismatch",
+        pos,
+        colwidth: updated
+      });
     }
   }
   function freshColWidth(attrs) {
-    if (attrs.colwidth)
-      return attrs.colwidth.slice();
+    if (attrs.colwidth) return attrs.colwidth.slice();
     const result = [];
-    for (let i = 0; i < attrs.colspan; i++)
-      result.push(0);
+    for (let i2 = 0; i2 < attrs.colspan; i2++) result.push(0);
     return result;
   }
   function getCellAttrs(dom, extraAttrs) {
-    if (typeof dom === "string")
-      return {};
+    if (typeof dom === "string") return {};
     const widthAttr = dom.getAttribute("data-colwidth");
     const widths = widthAttr && /^\d+(,\d+)*$/.test(widthAttr) ? widthAttr.split(",").map((s) => Number(s)) : null;
     const colspan = Number(dom.getAttribute("colspan") || 1);
@@ -12772,34 +12719,25 @@ var DWEditor = (() => {
     for (const prop in extraAttrs) {
       const getter = extraAttrs[prop].getFromDOM;
       const value = getter && getter(dom);
-      if (value != null)
-        result[prop] = value;
+      if (value != null) result[prop] = value;
     }
     return result;
   }
   function setCellAttrs(node, extraAttrs) {
     const attrs = {};
-    if (node.attrs.colspan != 1)
-      attrs.colspan = node.attrs.colspan;
-    if (node.attrs.rowspan != 1)
-      attrs.rowspan = node.attrs.rowspan;
-    if (node.attrs.colwidth)
-      attrs["data-colwidth"] = node.attrs.colwidth.join(",");
+    if (node.attrs.colspan != 1) attrs.colspan = node.attrs.colspan;
+    if (node.attrs.rowspan != 1) attrs.rowspan = node.attrs.rowspan;
+    if (node.attrs.colwidth) attrs["data-colwidth"] = node.attrs.colwidth.join(",");
     for (const prop in extraAttrs) {
       const setter = extraAttrs[prop].setDOMAttr;
-      if (setter)
-        setter(node.attrs[prop], attrs);
+      if (setter) setter(node.attrs[prop], attrs);
     }
     return attrs;
   }
   function validateColwidth(value) {
-    if (value === null)
-      return;
-    if (!Array.isArray(value))
-      throw new TypeError("colwidth must be null or an array");
-    for (const item of value)
-      if (typeof item !== "number")
-        throw new TypeError("colwidth must be null or an array of numbers");
+    if (value === null) return;
+    if (!Array.isArray(value)) throw new TypeError("colwidth must be null or an array");
+    for (const item of value) if (typeof item !== "number") throw new TypeError("colwidth must be null or an array of numbers");
   }
   function tableNodes(options) {
     const extraAttrs = options.cellAttributes || {};
@@ -12817,11 +12755,10 @@ var DWEditor = (() => {
         validate: validateColwidth
       }
     };
-    for (const prop in extraAttrs)
-      cellAttrs[prop] = {
-        default: extraAttrs[prop].default,
-        validate: extraAttrs[prop].validate
-      };
+    for (const prop in extraAttrs) cellAttrs[prop] = {
+      default: extraAttrs[prop].default,
+      validate: extraAttrs[prop].validate
+    };
     return {
       table: {
         content: "table_row+",
@@ -12883,55 +12820,44 @@ var DWEditor = (() => {
       result = schema2.cached.tableNodeTypes = {};
       for (const name in schema2.nodes) {
         const type = schema2.nodes[name], role = type.spec.tableRole;
-        if (role)
-          result[role] = type;
+        if (role) result[role] = type;
       }
     }
     return result;
   }
   var tableEditingKey = new PluginKey("selectingCells");
   function cellAround($pos) {
-    for (let d = $pos.depth - 1; d > 0; d--)
-      if ($pos.node(d).type.spec.tableRole == "row")
-        return $pos.node(0).resolve($pos.before(d + 1));
+    for (let d = $pos.depth - 1; d > 0; d--) if ($pos.node(d).type.spec.tableRole == "row") return $pos.node(0).resolve($pos.before(d + 1));
     return null;
   }
   function cellWrapping($pos) {
     for (let d = $pos.depth; d > 0; d--) {
       const role = $pos.node(d).type.spec.tableRole;
-      if (role === "cell" || role === "header_cell")
-        return $pos.node(d);
+      if (role === "cell" || role === "header_cell") return $pos.node(d);
     }
     return null;
   }
   function isInTable(state) {
     const $head = state.selection.$head;
-    for (let d = $head.depth; d > 0; d--)
-      if ($head.node(d).type.spec.tableRole == "row")
-        return true;
+    for (let d = $head.depth; d > 0; d--) if ($head.node(d).type.spec.tableRole == "row") return true;
     return false;
   }
   function selectionCell(state) {
     const sel = state.selection;
-    if ("$anchorCell" in sel && sel.$anchorCell)
-      return sel.$anchorCell.pos > sel.$headCell.pos ? sel.$anchorCell : sel.$headCell;
-    else if ("node" in sel && sel.node && sel.node.type.spec.tableRole == "cell")
-      return sel.$anchor;
+    if ("$anchorCell" in sel && sel.$anchorCell) return sel.$anchorCell.pos > sel.$headCell.pos ? sel.$anchorCell : sel.$headCell;
+    else if ("node" in sel && sel.node && sel.node.type.spec.tableRole == "cell") return sel.$anchor;
     const $cell = cellAround(sel.$head) || cellNear(sel.$head);
-    if ($cell)
-      return $cell;
+    if ($cell) return $cell;
     throw new RangeError(`No cell found around position ${sel.head}`);
   }
   function cellNear($pos) {
     for (let after = $pos.nodeAfter, pos = $pos.pos; after; after = after.firstChild, pos++) {
       const role = after.type.spec.tableRole;
-      if (role == "cell" || role == "header_cell")
-        return $pos.doc.resolve(pos);
+      if (role == "cell" || role == "header_cell") return $pos.doc.resolve(pos);
     }
     for (let before = $pos.nodeBefore, pos = $pos.pos; before; before = before.lastChild, pos--) {
       const role = before.type.spec.tableRole;
-      if (role == "cell" || role == "header_cell")
-        return $pos.doc.resolve(pos - before.nodeSize);
+      if (role == "cell" || role == "header_cell") return $pos.doc.resolve(pos - before.nodeSize);
     }
   }
   function pointsAtCell($pos) {
@@ -12951,35 +12877,29 @@ var DWEditor = (() => {
     return moved == null ? null : $pos.node(0).resolve(tableStart + moved);
   }
   function removeColSpan(attrs, pos, n = 1) {
-    const result = {
-      ...attrs,
+    const result = __spreadProps(__spreadValues({}, attrs), {
       colspan: attrs.colspan - n
-    };
+    });
     if (result.colwidth) {
       result.colwidth = result.colwidth.slice();
       result.colwidth.splice(pos, n);
-      if (!result.colwidth.some((w) => w > 0))
-        result.colwidth = null;
+      if (!result.colwidth.some((w) => w > 0)) result.colwidth = null;
     }
     return result;
   }
   function addColSpan(attrs, pos, n = 1) {
-    const result = {
-      ...attrs,
+    const result = __spreadProps(__spreadValues({}, attrs), {
       colspan: attrs.colspan + n
-    };
+    });
     if (result.colwidth) {
       result.colwidth = result.colwidth.slice();
-      for (let i = 0; i < n; i++)
-        result.colwidth.splice(pos, 0, 0);
+      for (let i2 = 0; i2 < n; i2++) result.colwidth.splice(pos, 0, 0);
     }
     return result;
   }
   function columnIsHeader(map2, table, col) {
     const headerCell = tableNodeTypes(table.type.schema).header_cell;
-    for (let row = 0; row < map2.height; row++)
-      if (table.nodeAt(map2.map[col + row * map2.width]).type != headerCell)
-        return false;
+    for (let row = 0; row < map2.height; row++) if (table.nodeAt(map2.map[col + row * map2.width]).type != headerCell) return false;
     return true;
   }
   var CellSelection = class CellSelection2 extends Selection {
@@ -12993,8 +12913,7 @@ var DWEditor = (() => {
       cells.unshift($headCell.pos - tableStart);
       const ranges = cells.map((pos) => {
         const cell = table.nodeAt(pos);
-        if (!cell)
-          throw new RangeError(`No cell with offset ${pos} found`);
+        if (!cell) throw new RangeError(`No cell with offset ${pos} found`);
         const from2 = tableStart + pos + 1;
         return new SelectionRange(doc3.resolve(from2), doc3.resolve(from2 + cell.content.size));
       });
@@ -13007,12 +12926,9 @@ var DWEditor = (() => {
       const $headCell = doc3.resolve(mapping.map(this.$headCell.pos));
       if (pointsAtCell($anchorCell) && pointsAtCell($headCell) && inSameTable($anchorCell, $headCell)) {
         const tableChanged = this.$anchorCell.node(-1) != $anchorCell.node(-1);
-        if (tableChanged && this.isRowSelection())
-          return CellSelection2.rowSelection($anchorCell, $headCell);
-        else if (tableChanged && this.isColSelection())
-          return CellSelection2.colSelection($anchorCell, $headCell);
-        else
-          return new CellSelection2($anchorCell, $headCell);
+        if (tableChanged && this.isRowSelection()) return CellSelection2.rowSelection($anchorCell, $headCell);
+        else if (tableChanged && this.isColSelection()) return CellSelection2.colSelection($anchorCell, $headCell);
+        else return new CellSelection2($anchorCell, $headCell);
       }
       return TextSelection.between($anchorCell, $headCell);
     }
@@ -13027,37 +12943,28 @@ var DWEditor = (() => {
         const rowContent = [];
         for (let index = row * map2.width + rect.left, col = rect.left; col < rect.right; col++, index++) {
           const pos = map2.map[index];
-          if (seen[pos])
-            continue;
+          if (seen[pos]) continue;
           seen[pos] = true;
           const cellRect = map2.findCell(pos);
           let cell = table.nodeAt(pos);
-          if (!cell)
-            throw new RangeError(`No cell with offset ${pos} found`);
+          if (!cell) throw new RangeError(`No cell with offset ${pos} found`);
           const extraLeft = rect.left - cellRect.left;
           const extraRight = cellRect.right - rect.right;
           if (extraLeft > 0 || extraRight > 0) {
             let attrs = cell.attrs;
-            if (extraLeft > 0)
-              attrs = removeColSpan(attrs, 0, extraLeft);
-            if (extraRight > 0)
-              attrs = removeColSpan(attrs, attrs.colspan - extraRight, extraRight);
+            if (extraLeft > 0) attrs = removeColSpan(attrs, 0, extraLeft);
+            if (extraRight > 0) attrs = removeColSpan(attrs, attrs.colspan - extraRight, extraRight);
             if (cellRect.left < rect.left) {
               cell = cell.type.createAndFill(attrs);
-              if (!cell)
-                throw new RangeError(`Could not create cell with attrs ${JSON.stringify(attrs)}`);
-            } else
-              cell = cell.type.create(attrs, cell.content);
+              if (!cell) throw new RangeError(`Could not create cell with attrs ${JSON.stringify(attrs)}`);
+            } else cell = cell.type.create(attrs, cell.content);
           }
           if (cellRect.top < rect.top || cellRect.bottom > rect.bottom) {
-            const attrs = {
-              ...cell.attrs,
+            const attrs = __spreadProps(__spreadValues({}, cell.attrs), {
               rowspan: Math.min(cellRect.bottom, rect.bottom) - Math.max(cellRect.top, rect.top)
-            };
-            if (cellRect.top < rect.top)
-              cell = cell.type.createAndFill(attrs);
-            else
-              cell = cell.type.create(attrs, cell.content);
+            });
+            if (cellRect.top < rect.top) cell = cell.type.createAndFill(attrs);
+            else cell = cell.type.create(attrs, cell.content);
           }
           rowContent.push(cell);
         }
@@ -13068,13 +12975,12 @@ var DWEditor = (() => {
     }
     replace(tr, content = Slice.empty) {
       const mapFrom = tr.steps.length, ranges = this.ranges;
-      for (let i = 0; i < ranges.length; i++) {
-        const { $from, $to } = ranges[i], mapping = tr.mapping.slice(mapFrom);
-        tr.replace(mapping.map($from.pos), mapping.map($to.pos), i ? Slice.empty : content);
+      for (let i2 = 0; i2 < ranges.length; i2++) {
+        const { $from, $to } = ranges[i2], mapping = tr.mapping.slice(mapFrom);
+        tr.replace(mapping.map($from.pos), mapping.map($to.pos), i2 ? Slice.empty : content);
       }
       const sel = Selection.findFrom(tr.doc.resolve(tr.mapping.slice(mapFrom).map(this.to)), -1);
-      if (sel)
-        tr.setSelection(sel);
+      if (sel) tr.setSelection(sel);
     }
     replaceWith(tr, node) {
       this.replace(tr, new Slice(Fragment.from(node), 0, 0));
@@ -13084,14 +12990,12 @@ var DWEditor = (() => {
       const map2 = TableMap.get(table);
       const tableStart = this.$anchorCell.start(-1);
       const cells = map2.cellsInRect(map2.rectBetween(this.$anchorCell.pos - tableStart, this.$headCell.pos - tableStart));
-      for (let i = 0; i < cells.length; i++)
-        f(table.nodeAt(cells[i]), tableStart + cells[i]);
+      for (let i2 = 0; i2 < cells.length; i2++) f(table.nodeAt(cells[i2]), tableStart + cells[i2]);
     }
     isColSelection() {
       const anchorTop = this.$anchorCell.index(-1);
       const headTop = this.$headCell.index(-1);
-      if (Math.min(anchorTop, headTop) > 0)
-        return false;
+      if (Math.min(anchorTop, headTop) > 0) return false;
       const anchorBottom = anchorTop + this.$anchorCell.nodeAfter.attrs.rowspan;
       const headBottom = headTop + this.$headCell.nodeAfter.attrs.rowspan;
       return Math.max(anchorBottom, headBottom) == this.$headCell.node(-1).childCount;
@@ -13104,15 +13008,11 @@ var DWEditor = (() => {
       const headRect = map2.findCell($headCell.pos - tableStart);
       const doc3 = $anchorCell.node(0);
       if (anchorRect.top <= headRect.top) {
-        if (anchorRect.top > 0)
-          $anchorCell = doc3.resolve(tableStart + map2.map[anchorRect.left]);
-        if (headRect.bottom < map2.height)
-          $headCell = doc3.resolve(tableStart + map2.map[map2.width * (map2.height - 1) + headRect.right - 1]);
+        if (anchorRect.top > 0) $anchorCell = doc3.resolve(tableStart + map2.map[anchorRect.left]);
+        if (headRect.bottom < map2.height) $headCell = doc3.resolve(tableStart + map2.map[map2.width * (map2.height - 1) + headRect.right - 1]);
       } else {
-        if (headRect.top > 0)
-          $headCell = doc3.resolve(tableStart + map2.map[headRect.left]);
-        if (anchorRect.bottom < map2.height)
-          $anchorCell = doc3.resolve(tableStart + map2.map[map2.width * (map2.height - 1) + anchorRect.right - 1]);
+        if (headRect.top > 0) $headCell = doc3.resolve(tableStart + map2.map[headRect.left]);
+        if (anchorRect.bottom < map2.height) $anchorCell = doc3.resolve(tableStart + map2.map[map2.width * (map2.height - 1) + anchorRect.right - 1]);
       }
       return new CellSelection2($anchorCell, $headCell);
     }
@@ -13122,8 +13022,7 @@ var DWEditor = (() => {
       const tableStart = this.$anchorCell.start(-1);
       const anchorLeft = map2.colCount(this.$anchorCell.pos - tableStart);
       const headLeft = map2.colCount(this.$headCell.pos - tableStart);
-      if (Math.min(anchorLeft, headLeft) > 0)
-        return false;
+      if (Math.min(anchorLeft, headLeft) > 0) return false;
       const anchorRight = anchorLeft + this.$anchorCell.nodeAfter.attrs.colspan;
       const headRight = headLeft + this.$headCell.nodeAfter.attrs.colspan;
       return Math.max(anchorRight, headRight) == map2.width;
@@ -13139,15 +13038,11 @@ var DWEditor = (() => {
       const headRect = map2.findCell($headCell.pos - tableStart);
       const doc3 = $anchorCell.node(0);
       if (anchorRect.left <= headRect.left) {
-        if (anchorRect.left > 0)
-          $anchorCell = doc3.resolve(tableStart + map2.map[anchorRect.top * map2.width]);
-        if (headRect.right < map2.width)
-          $headCell = doc3.resolve(tableStart + map2.map[map2.width * (headRect.top + 1) - 1]);
+        if (anchorRect.left > 0) $anchorCell = doc3.resolve(tableStart + map2.map[anchorRect.top * map2.width]);
+        if (headRect.right < map2.width) $headCell = doc3.resolve(tableStart + map2.map[map2.width * (headRect.top + 1) - 1]);
       } else {
-        if (headRect.left > 0)
-          $headCell = doc3.resolve(tableStart + map2.map[headRect.top * map2.width]);
-        if (anchorRect.right < map2.width)
-          $anchorCell = doc3.resolve(tableStart + map2.map[map2.width * (anchorRect.top + 1) - 1]);
+        if (headRect.left > 0) $headCell = doc3.resolve(tableStart + map2.map[headRect.top * map2.width]);
+        if (anchorRect.right < map2.width) $anchorCell = doc3.resolve(tableStart + map2.map[map2.width * (anchorRect.top + 1) - 1]);
       }
       return new CellSelection2($anchorCell, $headCell);
     }
@@ -13180,15 +13075,12 @@ var DWEditor = (() => {
     }
     resolve(doc3) {
       const $anchorCell = doc3.resolve(this.anchor), $headCell = doc3.resolve(this.head);
-      if ($anchorCell.parent.type.spec.tableRole == "row" && $headCell.parent.type.spec.tableRole == "row" && $anchorCell.index() < $anchorCell.parent.childCount && $headCell.index() < $headCell.parent.childCount && inSameTable($anchorCell, $headCell))
-        return new CellSelection($anchorCell, $headCell);
-      else
-        return Selection.near($headCell, 1);
+      if ($anchorCell.parent.type.spec.tableRole == "row" && $headCell.parent.type.spec.tableRole == "row" && $anchorCell.index() < $anchorCell.parent.childCount && $headCell.index() < $headCell.parent.childCount && inSameTable($anchorCell, $headCell)) return new CellSelection($anchorCell, $headCell);
+      else return Selection.near($headCell, 1);
     }
   };
   function drawCellSelection(state) {
-    if (!(state.selection instanceof CellSelection))
-      return null;
+    if (!(state.selection instanceof CellSelection)) return null;
     const cells = [];
     state.selection.forEachCell((node, pos) => {
       cells.push(Decoration.node(pos, pos + node.nodeSize, { class: "selectedCell" }));
@@ -13196,31 +13088,26 @@ var DWEditor = (() => {
     return DecorationSet.create(state.doc, cells);
   }
   function isCellBoundarySelection({ $from, $to }) {
-    if ($from.pos == $to.pos || $from.pos < $to.pos - 6)
-      return false;
+    if ($from.pos == $to.pos || $from.pos < $to.pos - 6) return false;
     let afterFrom = $from.pos;
     let beforeTo = $to.pos;
     let depth = $from.depth;
-    for (; depth >= 0; depth--, afterFrom++)
-      if ($from.after(depth + 1) < $from.end(depth))
-        break;
-    for (let d = $to.depth; d >= 0; d--, beforeTo--)
-      if ($to.before(d + 1) > $to.start(d))
-        break;
+    for (; depth >= 0; depth--, afterFrom++) if ($from.after(depth + 1) < $from.end(depth)) break;
+    for (let d = $to.depth; d >= 0; d--, beforeTo--) if ($to.before(d + 1) > $to.start(d)) break;
     return afterFrom == beforeTo && /row|table/.test($from.node(depth).type.spec.tableRole);
   }
   function isTextSelectionAcrossCells({ $from, $to }) {
     let fromCellBoundaryNode;
     let toCellBoundaryNode;
-    for (let i = $from.depth; i > 0; i--) {
-      const node = $from.node(i);
+    for (let i2 = $from.depth; i2 > 0; i2--) {
+      const node = $from.node(i2);
       if (node.type.spec.tableRole === "cell" || node.type.spec.tableRole === "header_cell") {
         fromCellBoundaryNode = node;
         break;
       }
     }
-    for (let i = $to.depth; i > 0; i--) {
-      const node = $to.node(i);
+    for (let i2 = $to.depth; i2 > 0; i2--) {
+      const node = $to.node(i2);
       if (node.type.spec.tableRole === "cell" || node.type.spec.tableRole === "header_cell") {
         toCellBoundaryNode = node;
         break;
@@ -13234,8 +13121,7 @@ var DWEditor = (() => {
     let normalize2;
     let role;
     if (sel instanceof NodeSelection && (role = sel.node.type.spec.tableRole)) {
-      if (role == "cell" || role == "header_cell")
-        normalize2 = CellSelection.create(doc3, sel.from);
+      if (role == "cell" || role == "header_cell") normalize2 = CellSelection.create(doc3, sel.from);
       else if (role == "row") {
         const $cell = doc3.resolve(sel.from + 1);
         normalize2 = CellSelection.rowSelection($cell, $cell);
@@ -13245,110 +13131,86 @@ var DWEditor = (() => {
         const lastCell = start + map2.map[map2.width * map2.height - 1];
         normalize2 = CellSelection.create(doc3, start + 1, lastCell);
       }
-    } else if (sel instanceof TextSelection && isCellBoundarySelection(sel))
-      normalize2 = TextSelection.create(doc3, sel.from);
-    else if (sel instanceof TextSelection && isTextSelectionAcrossCells(sel))
-      normalize2 = TextSelection.create(doc3, sel.$from.start(), sel.$from.end());
-    if (normalize2)
-      (tr || (tr = state.tr)).setSelection(normalize2);
+    } else if (sel instanceof TextSelection && isCellBoundarySelection(sel)) normalize2 = TextSelection.create(doc3, sel.from);
+    else if (sel instanceof TextSelection && isTextSelectionAcrossCells(sel)) normalize2 = TextSelection.create(doc3, sel.$from.start(), sel.$from.end());
+    if (normalize2) (tr || (tr = state.tr)).setSelection(normalize2);
     return tr;
   }
   var fixTablesKey = new PluginKey("fix-tables");
   function changedDescendants(old, cur, offset, f) {
     const oldSize = old.childCount, curSize = cur.childCount;
-    outer:
-      for (let i = 0, j = 0; i < curSize; i++) {
-        const child = cur.child(i);
-        for (let scan = j, e = Math.min(oldSize, i + 3); scan < e; scan++)
-          if (old.child(scan) == child) {
-            j = scan + 1;
-            offset += child.nodeSize;
-            continue outer;
-          }
-        f(child, offset);
-        if (j < oldSize && old.child(j).sameMarkup(child))
-          changedDescendants(old.child(j), child, offset + 1, f);
-        else
-          child.nodesBetween(0, child.content.size, f, offset + 1);
+    outer: for (let i2 = 0, j = 0; i2 < curSize; i2++) {
+      const child = cur.child(i2);
+      for (let scan = j, e = Math.min(oldSize, i2 + 3); scan < e; scan++) if (old.child(scan) == child) {
+        j = scan + 1;
         offset += child.nodeSize;
+        continue outer;
       }
+      f(child, offset);
+      if (j < oldSize && old.child(j).sameMarkup(child)) changedDescendants(old.child(j), child, offset + 1, f);
+      else child.nodesBetween(0, child.content.size, f, offset + 1);
+      offset += child.nodeSize;
+    }
   }
   function fixTables(state, oldState) {
     let tr;
     const check = (node, pos) => {
-      if (node.type.spec.tableRole == "table")
-        tr = fixTable(state, node, pos, tr);
+      if (node.type.spec.tableRole == "table") tr = fixTable(state, node, pos, tr);
     };
-    if (!oldState)
-      state.doc.descendants(check);
-    else if (oldState.doc != state.doc)
-      changedDescendants(oldState.doc, state.doc, 0, check);
+    if (!oldState) state.doc.descendants(check);
+    else if (oldState.doc != state.doc) changedDescendants(oldState.doc, state.doc, 0, check);
     return tr;
   }
   function fixTable(state, table, tablePos, tr) {
     const map2 = TableMap.get(table);
-    if (!map2.problems)
-      return tr;
-    if (!tr)
-      tr = state.tr;
+    if (!map2.problems) return tr;
+    if (!tr) tr = state.tr;
     const mustAdd = [];
-    for (let i = 0; i < map2.height; i++)
-      mustAdd.push(0);
-    for (let i = 0; i < map2.problems.length; i++) {
-      const prob = map2.problems[i];
+    for (let i2 = 0; i2 < map2.height; i2++) mustAdd.push(0);
+    for (let i2 = 0; i2 < map2.problems.length; i2++) {
+      const prob = map2.problems[i2];
       if (prob.type == "collision") {
         const cell = table.nodeAt(prob.pos);
-        if (!cell)
-          continue;
+        if (!cell) continue;
         const attrs = cell.attrs;
-        for (let j = 0; j < attrs.rowspan; j++)
-          mustAdd[prob.row + j] += prob.n;
+        for (let j = 0; j < attrs.rowspan; j++) mustAdd[prob.row + j] += prob.n;
         tr.setNodeMarkup(tr.mapping.map(tablePos + 1 + prob.pos), null, removeColSpan(attrs, attrs.colspan - prob.n, prob.n));
-      } else if (prob.type == "missing")
-        mustAdd[prob.row] += prob.n;
+      } else if (prob.type == "missing") mustAdd[prob.row] += prob.n;
       else if (prob.type == "overlong_rowspan") {
         const cell = table.nodeAt(prob.pos);
-        if (!cell)
-          continue;
-        tr.setNodeMarkup(tr.mapping.map(tablePos + 1 + prob.pos), null, {
-          ...cell.attrs,
+        if (!cell) continue;
+        tr.setNodeMarkup(tr.mapping.map(tablePos + 1 + prob.pos), null, __spreadProps(__spreadValues({}, cell.attrs), {
           rowspan: cell.attrs.rowspan - prob.n
-        });
+        }));
       } else if (prob.type == "colwidth mismatch") {
         const cell = table.nodeAt(prob.pos);
-        if (!cell)
-          continue;
-        tr.setNodeMarkup(tr.mapping.map(tablePos + 1 + prob.pos), null, {
-          ...cell.attrs,
+        if (!cell) continue;
+        tr.setNodeMarkup(tr.mapping.map(tablePos + 1 + prob.pos), null, __spreadProps(__spreadValues({}, cell.attrs), {
           colwidth: prob.colwidth
-        });
+        }));
       } else if (prob.type == "zero_sized") {
         const pos = tr.mapping.map(tablePos);
         tr.delete(pos, pos + table.nodeSize);
       }
     }
     let first, last;
-    for (let i = 0; i < mustAdd.length; i++)
-      if (mustAdd[i]) {
-        if (first == null)
-          first = i;
-        last = i;
-      }
-    for (let i = 0, pos = tablePos + 1; i < map2.height; i++) {
-      const row = table.child(i);
+    for (let i2 = 0; i2 < mustAdd.length; i2++) if (mustAdd[i2]) {
+      if (first == null) first = i2;
+      last = i2;
+    }
+    for (let i2 = 0, pos = tablePos + 1; i2 < map2.height; i2++) {
+      const row = table.child(i2);
       const end = pos + row.nodeSize;
-      const add = mustAdd[i];
+      const add = mustAdd[i2];
       if (add > 0) {
         let role = "cell";
-        if (row.firstChild)
-          role = row.firstChild.type.spec.tableRole;
+        if (row.firstChild) role = row.firstChild.type.spec.tableRole;
         const nodes2 = [];
         for (let j = 0; j < add; j++) {
           const node = tableNodeTypes(state.schema)[role].createAndFill();
-          if (node)
-            nodes2.push(node);
+          if (node) nodes2.push(node);
         }
-        const side = (i == 0 || first == i - 1) && last == i ? pos + 1 : end - 1;
+        const side = (i2 == 0 || first == i2 - 1) && last == i2 ? pos + 1 : end - 1;
         tr.insert(tr.mapping.map(side), nodes2);
       }
       pos = end;
@@ -13361,17 +13223,15 @@ var DWEditor = (() => {
     const table = $pos.node(-1);
     const tableStart = $pos.start(-1);
     const map2 = TableMap.get(table);
-    return {
-      ...sel instanceof CellSelection ? map2.rectBetween(sel.$anchorCell.pos - tableStart, sel.$headCell.pos - tableStart) : map2.findCell($pos.pos - tableStart),
+    return __spreadProps(__spreadValues({}, sel instanceof CellSelection ? map2.rectBetween(sel.$anchorCell.pos - tableStart, sel.$headCell.pos - tableStart) : map2.findCell($pos.pos - tableStart)), {
       tableStart,
       map: map2,
       table
-    };
+    });
   }
   function addColumn(tr, { map: map2, tableStart, table }, col) {
     let refColumn = col > 0 ? -1 : 0;
-    if (columnIsHeader(map2, table, col + refColumn))
-      refColumn = col == 0 || col == map2.width ? null : 0;
+    if (columnIsHeader(map2, table, col + refColumn)) refColumn = col == 0 || col == map2.width ? null : 0;
     for (let row = 0; row < map2.height; row++) {
       const index = row * map2.width + col;
       if (col > 0 && col < map2.width && map2.map[index - 1] == map2.map[index]) {
@@ -13388,8 +13248,7 @@ var DWEditor = (() => {
     return tr;
   }
   function addColumnBefore(state, dispatch) {
-    if (!isInTable(state))
-      return false;
+    if (!isInTable(state)) return false;
     if (dispatch) {
       const rect = selectedRect(state);
       dispatch(addColumn(state.tr, rect, rect.left));
@@ -13397,8 +13256,7 @@ var DWEditor = (() => {
     return true;
   }
   function addColumnAfter(state, dispatch) {
-    if (!isInTable(state))
-      return false;
+    if (!isInTable(state)) return false;
     if (dispatch) {
       const rect = selectedRect(state);
       dispatch(addColumn(state.tr, rect, rect.right));
@@ -13412,8 +13270,7 @@ var DWEditor = (() => {
       const pos = map2.map[index];
       const cell = table.nodeAt(pos);
       const attrs = cell.attrs;
-      if (col > 0 && map2.map[index - 1] == pos || col < map2.width - 1 && map2.map[index + 1] == pos)
-        tr.setNodeMarkup(tr.mapping.slice(mapStart).map(tableStart + pos), null, removeColSpan(attrs, col - map2.colCount(pos)));
+      if (col > 0 && map2.map[index - 1] == pos || col < map2.width - 1 && map2.map[index + 1] == pos) tr.setNodeMarkup(tr.mapping.slice(mapStart).map(tableStart + pos), null, removeColSpan(attrs, col - map2.colCount(pos)));
       else {
         const start = tr.mapping.slice(mapStart).map(tableStart + pos);
         tr.delete(start, start + cell.nodeSize);
@@ -13422,20 +13279,16 @@ var DWEditor = (() => {
     }
   }
   function deleteColumn(state, dispatch) {
-    if (!isInTable(state))
-      return false;
+    if (!isInTable(state)) return false;
     if (dispatch) {
       const rect = selectedRect(state);
       const tr = state.tr;
-      if (rect.left == 0 && rect.right == rect.map.width)
-        return false;
-      for (let i = rect.right - 1; ; i--) {
-        removeColumn(tr, rect, i);
-        if (i == rect.left)
-          break;
+      if (rect.left == 0 && rect.right == rect.map.width) return false;
+      for (let i2 = rect.right - 1; ; i2--) {
+        removeColumn(tr, rect, i2);
+        if (i2 == rect.left) break;
         const table = rect.tableStart ? tr.doc.nodeAt(rect.tableStart - 1) : tr.doc;
-        if (!table)
-          throw new RangeError("No table found");
+        if (!table) throw new RangeError("No table found");
         rect.table = table;
         rect.map = TableMap.get(table);
       }
@@ -13446,41 +13299,33 @@ var DWEditor = (() => {
   function rowIsHeader(map2, table, row) {
     var _table$nodeAt;
     const headerCell = tableNodeTypes(table.type.schema).header_cell;
-    for (let col = 0; col < map2.width; col++)
-      if (((_table$nodeAt = table.nodeAt(map2.map[col + row * map2.width])) === null || _table$nodeAt === void 0 ? void 0 : _table$nodeAt.type) != headerCell)
-        return false;
+    for (let col = 0; col < map2.width; col++) if (((_table$nodeAt = table.nodeAt(map2.map[col + row * map2.width])) === null || _table$nodeAt === void 0 ? void 0 : _table$nodeAt.type) != headerCell) return false;
     return true;
   }
   function addRow(tr, { map: map2, tableStart, table }, row) {
     let rowPos = tableStart;
-    for (let i = 0; i < row; i++)
-      rowPos += table.child(i).nodeSize;
+    for (let i2 = 0; i2 < row; i2++) rowPos += table.child(i2).nodeSize;
     const cells = [];
     let refRow = row > 0 ? -1 : 0;
-    if (rowIsHeader(map2, table, row + refRow))
-      refRow = row == 0 || row == map2.height ? null : 0;
-    for (let col = 0, index = map2.width * row; col < map2.width; col++, index++)
-      if (row > 0 && row < map2.height && map2.map[index] == map2.map[index - map2.width]) {
-        const pos = map2.map[index];
-        const attrs = table.nodeAt(pos).attrs;
-        tr.setNodeMarkup(tableStart + pos, null, {
-          ...attrs,
-          rowspan: attrs.rowspan + 1
-        });
-        col += attrs.colspan - 1;
-      } else {
-        var _table$nodeAt2;
-        const type = refRow == null ? tableNodeTypes(table.type.schema).cell : (_table$nodeAt2 = table.nodeAt(map2.map[index + refRow * map2.width])) === null || _table$nodeAt2 === void 0 ? void 0 : _table$nodeAt2.type;
-        const node = type === null || type === void 0 ? void 0 : type.createAndFill();
-        if (node)
-          cells.push(node);
-      }
+    if (rowIsHeader(map2, table, row + refRow)) refRow = row == 0 || row == map2.height ? null : 0;
+    for (let col = 0, index = map2.width * row; col < map2.width; col++, index++) if (row > 0 && row < map2.height && map2.map[index] == map2.map[index - map2.width]) {
+      const pos = map2.map[index];
+      const attrs = table.nodeAt(pos).attrs;
+      tr.setNodeMarkup(tableStart + pos, null, __spreadProps(__spreadValues({}, attrs), {
+        rowspan: attrs.rowspan + 1
+      }));
+      col += attrs.colspan - 1;
+    } else {
+      var _table$nodeAt2;
+      const type = refRow == null ? tableNodeTypes(table.type.schema).cell : (_table$nodeAt2 = table.nodeAt(map2.map[index + refRow * map2.width])) === null || _table$nodeAt2 === void 0 ? void 0 : _table$nodeAt2.type;
+      const node = type === null || type === void 0 ? void 0 : type.createAndFill();
+      if (node) cells.push(node);
+    }
     tr.insert(rowPos, tableNodeTypes(table.type.schema).row.create(null, cells));
     return tr;
   }
   function addRowBefore(state, dispatch) {
-    if (!isInTable(state))
-      return false;
+    if (!isInTable(state)) return false;
     if (dispatch) {
       const rect = selectedRect(state);
       dispatch(addRow(state.tr, rect, rect.top));
@@ -13488,8 +13333,7 @@ var DWEditor = (() => {
     return true;
   }
   function addRowAfter(state, dispatch) {
-    if (!isInTable(state))
-      return false;
+    if (!isInTable(state)) return false;
     if (dispatch) {
       const rect = selectedRect(state);
       dispatch(addRow(state.tr, rect, rect.bottom));
@@ -13498,31 +13342,27 @@ var DWEditor = (() => {
   }
   function removeRow(tr, { map: map2, table, tableStart }, row) {
     let rowPos = 0;
-    for (let i = 0; i < row; i++)
-      rowPos += table.child(i).nodeSize;
+    for (let i2 = 0; i2 < row; i2++) rowPos += table.child(i2).nodeSize;
     const nextRow = rowPos + table.child(row).nodeSize;
     const mapFrom = tr.mapping.maps.length;
     tr.delete(rowPos + tableStart, nextRow + tableStart);
     const seen = /* @__PURE__ */ new Set();
     for (let col = 0, index = row * map2.width; col < map2.width; col++, index++) {
       const pos = map2.map[index];
-      if (seen.has(pos))
-        continue;
+      if (seen.has(pos)) continue;
       seen.add(pos);
       if (row > 0 && pos == map2.map[index - map2.width]) {
         const attrs = table.nodeAt(pos).attrs;
-        tr.setNodeMarkup(tr.mapping.slice(mapFrom).map(pos + tableStart), null, {
-          ...attrs,
+        tr.setNodeMarkup(tr.mapping.slice(mapFrom).map(pos + tableStart), null, __spreadProps(__spreadValues({}, attrs), {
           rowspan: attrs.rowspan - 1
-        });
+        }));
         col += attrs.colspan - 1;
       } else if (row < map2.height && pos == map2.map[index + map2.width]) {
         const cell = table.nodeAt(pos);
         const attrs = cell.attrs;
-        const copy2 = cell.type.create({
-          ...attrs,
+        const copy2 = cell.type.create(__spreadProps(__spreadValues({}, attrs), {
           rowspan: cell.attrs.rowspan - 1
-        }, cell.content);
+        }), cell.content);
         const newPos = map2.positionAt(row + 1, col, table);
         tr.insert(tr.mapping.slice(mapFrom).map(tableStart + newPos), copy2);
         col += attrs.colspan - 1;
@@ -13530,19 +13370,15 @@ var DWEditor = (() => {
     }
   }
   function deleteRow(state, dispatch) {
-    if (!isInTable(state))
-      return false;
+    if (!isInTable(state)) return false;
     if (dispatch) {
       const rect = selectedRect(state), tr = state.tr;
-      if (rect.top == 0 && rect.bottom == rect.map.height)
-        return false;
-      for (let i = rect.bottom - 1; ; i--) {
-        removeRow(tr, rect, i);
-        if (i == rect.top)
-          break;
+      if (rect.top == 0 && rect.bottom == rect.map.height) return false;
+      for (let i2 = rect.bottom - 1; ; i2--) {
+        removeRow(tr, rect, i2);
+        if (i2 == rect.top) break;
         const table = rect.tableStart ? tr.doc.nodeAt(rect.tableStart - 1) : tr.doc;
-        if (!table)
-          throw new RangeError("No table found");
+        if (!table) throw new RangeError("No table found");
         rect.table = table;
         rect.map = TableMap.get(rect.table);
       }
@@ -13557,15 +13393,13 @@ var DWEditor = (() => {
   function cellsOverlapRectangle({ width, height, map: map2 }, rect) {
     let indexTop = rect.top * width + rect.left, indexLeft = indexTop;
     let indexBottom = (rect.bottom - 1) * width + rect.left, indexRight = indexTop + (rect.right - rect.left - 1);
-    for (let i = rect.top; i < rect.bottom; i++) {
-      if (rect.left > 0 && map2[indexLeft] == map2[indexLeft - 1] || rect.right < width && map2[indexRight] == map2[indexRight + 1])
-        return true;
+    for (let i2 = rect.top; i2 < rect.bottom; i2++) {
+      if (rect.left > 0 && map2[indexLeft] == map2[indexLeft - 1] || rect.right < width && map2[indexRight] == map2[indexRight + 1]) return true;
       indexLeft += width;
       indexRight += width;
     }
-    for (let i = rect.left; i < rect.right; i++) {
-      if (rect.top > 0 && map2[indexTop] == map2[indexTop - width] || rect.bottom < height && map2[indexBottom] == map2[indexBottom + width])
-        return true;
+    for (let i2 = rect.left; i2 < rect.right; i2++) {
+      if (rect.top > 0 && map2[indexTop] == map2[indexTop - width] || rect.bottom < height && map2[indexBottom] == map2[indexBottom + width]) return true;
       indexTop++;
       indexBottom++;
     }
@@ -13573,40 +13407,33 @@ var DWEditor = (() => {
   }
   function mergeCells(state, dispatch) {
     const sel = state.selection;
-    if (!(sel instanceof CellSelection) || sel.$anchorCell.pos == sel.$headCell.pos)
-      return false;
+    if (!(sel instanceof CellSelection) || sel.$anchorCell.pos == sel.$headCell.pos) return false;
     const rect = selectedRect(state), { map: map2 } = rect;
-    if (cellsOverlapRectangle(map2, rect))
-      return false;
+    if (cellsOverlapRectangle(map2, rect)) return false;
     if (dispatch) {
       const tr = state.tr;
       const seen = {};
       let content = Fragment.empty;
       let mergedPos;
       let mergedCell;
-      for (let row = rect.top; row < rect.bottom; row++)
-        for (let col = rect.left; col < rect.right; col++) {
-          const cellPos = map2.map[row * map2.width + col];
-          const cell = rect.table.nodeAt(cellPos);
-          if (seen[cellPos] || !cell)
-            continue;
-          seen[cellPos] = true;
-          if (mergedPos == null) {
-            mergedPos = cellPos;
-            mergedCell = cell;
-          } else {
-            if (!isEmpty(cell))
-              content = content.append(cell.content);
-            const mapped = tr.mapping.map(cellPos + rect.tableStart);
-            tr.delete(mapped, mapped + cell.nodeSize);
-          }
+      for (let row = rect.top; row < rect.bottom; row++) for (let col = rect.left; col < rect.right; col++) {
+        const cellPos = map2.map[row * map2.width + col];
+        const cell = rect.table.nodeAt(cellPos);
+        if (seen[cellPos] || !cell) continue;
+        seen[cellPos] = true;
+        if (mergedPos == null) {
+          mergedPos = cellPos;
+          mergedCell = cell;
+        } else {
+          if (!isEmpty(cell)) content = content.append(cell.content);
+          const mapped = tr.mapping.map(cellPos + rect.tableStart);
+          tr.delete(mapped, mapped + cell.nodeSize);
         }
-      if (mergedPos == null || mergedCell == null)
-        return true;
-      tr.setNodeMarkup(mergedPos + rect.tableStart, null, {
-        ...addColSpan(mergedCell.attrs, mergedCell.attrs.colspan, rect.right - rect.left - mergedCell.attrs.colspan),
+      }
+      if (mergedPos == null || mergedCell == null) return true;
+      tr.setNodeMarkup(mergedPos + rect.tableStart, null, __spreadProps(__spreadValues({}, addColSpan(mergedCell.attrs, mergedCell.attrs.colspan, rect.right - rect.left - mergedCell.attrs.colspan)), {
         rowspan: rect.bottom - rect.top
-      });
+      }));
       if (content.size > 0) {
         const end = mergedPos + 1 + mergedCell.content.size;
         const start = isEmpty(mergedCell) ? mergedPos + 1 : end;
@@ -13631,52 +13458,40 @@ var DWEditor = (() => {
       if (!(sel instanceof CellSelection)) {
         var _cellAround;
         cellNode = cellWrapping(sel.$from);
-        if (!cellNode)
-          return false;
+        if (!cellNode) return false;
         cellPos = (_cellAround = cellAround(sel.$from)) === null || _cellAround === void 0 ? void 0 : _cellAround.pos;
       } else {
-        if (sel.$anchorCell.pos != sel.$headCell.pos)
-          return false;
+        if (sel.$anchorCell.pos != sel.$headCell.pos) return false;
         cellNode = sel.$anchorCell.nodeAfter;
         cellPos = sel.$anchorCell.pos;
       }
-      if (cellNode == null || cellPos == null)
-        return false;
-      if (cellNode.attrs.colspan == 1 && cellNode.attrs.rowspan == 1)
-        return false;
+      if (cellNode == null || cellPos == null) return false;
+      if (cellNode.attrs.colspan == 1 && cellNode.attrs.rowspan == 1) return false;
       if (dispatch) {
         let baseAttrs = cellNode.attrs;
         const attrs = [];
         const colwidth = baseAttrs.colwidth;
-        if (baseAttrs.rowspan > 1)
-          baseAttrs = {
-            ...baseAttrs,
-            rowspan: 1
-          };
-        if (baseAttrs.colspan > 1)
-          baseAttrs = {
-            ...baseAttrs,
-            colspan: 1
-          };
+        if (baseAttrs.rowspan > 1) baseAttrs = __spreadProps(__spreadValues({}, baseAttrs), {
+          rowspan: 1
+        });
+        if (baseAttrs.colspan > 1) baseAttrs = __spreadProps(__spreadValues({}, baseAttrs), {
+          colspan: 1
+        });
         const rect = selectedRect(state), tr = state.tr;
-        for (let i = 0; i < rect.right - rect.left; i++)
-          attrs.push(colwidth ? {
-            ...baseAttrs,
-            colwidth: colwidth && colwidth[i] ? [colwidth[i]] : null
-          } : baseAttrs);
+        for (let i2 = 0; i2 < rect.right - rect.left; i2++) attrs.push(colwidth ? __spreadProps(__spreadValues({}, baseAttrs), {
+          colwidth: colwidth && colwidth[i2] ? [colwidth[i2]] : null
+        }) : baseAttrs);
         let lastCell;
         for (let row = rect.top; row < rect.bottom; row++) {
           let pos = rect.map.positionAt(row, rect.left, rect.table);
-          if (row == rect.top)
-            pos += cellNode.nodeSize;
-          for (let col = rect.left, i = 0; col < rect.right; col++, i++) {
-            if (col == rect.left && row == rect.top)
-              continue;
+          if (row == rect.top) pos += cellNode.nodeSize;
+          for (let col = rect.left, i2 = 0; col < rect.right; col++, i2++) {
+            if (col == rect.left && row == rect.top) continue;
             tr.insert(lastCell = tr.mapping.map(pos + rect.tableStart, 1), getCellType({
               node: cellNode,
               row,
               col
-            }).createAndFill(attrs[i]));
+            }).createAndFill(attrs[i2]));
           }
         }
         tr.setNodeMarkup(cellPos, getCellType({
@@ -13684,8 +13499,7 @@ var DWEditor = (() => {
           row: rect.top,
           col: rect.left
         }), attrs[0]);
-        if (sel instanceof CellSelection)
-          tr.setSelection(new CellSelection(tr.doc.resolve(sel.$anchorCell.pos), lastCell ? tr.doc.resolve(lastCell) : void 0));
+        if (sel instanceof CellSelection) tr.setSelection(new CellSelection(tr.doc.resolve(sel.$anchorCell.pos), lastCell ? tr.doc.resolve(lastCell) : void 0));
         dispatch(tr);
       }
       return true;
@@ -13693,8 +13507,7 @@ var DWEditor = (() => {
   }
   function deprecated_toggleHeader(type) {
     return function(state, dispatch) {
-      if (!isInTable(state))
-        return false;
+      if (!isInTable(state)) return false;
       if (dispatch) {
         const types = tableNodeTypes(state.schema);
         const rect = selectedRect(state), tr = state.tr;
@@ -13710,12 +13523,8 @@ var DWEditor = (() => {
           bottom: rect.bottom
         } : rect);
         const nodes2 = cells.map((pos) => rect.table.nodeAt(pos));
-        for (let i = 0; i < cells.length; i++)
-          if (nodes2[i].type == types.header_cell)
-            tr.setNodeMarkup(rect.tableStart + cells[i], types.cell, nodes2[i].attrs);
-        if (tr.steps.length === 0)
-          for (let i = 0; i < cells.length; i++)
-            tr.setNodeMarkup(rect.tableStart + cells[i], types.header_cell, nodes2[i].attrs);
+        for (let i2 = 0; i2 < cells.length; i2++) if (nodes2[i2].type == types.header_cell) tr.setNodeMarkup(rect.tableStart + cells[i2], types.cell, nodes2[i2].attrs);
+        if (tr.steps.length === 0) for (let i2 = 0; i2 < cells.length; i2++) tr.setNodeMarkup(rect.tableStart + cells[i2], types.header_cell, nodes2[i2].attrs);
         dispatch(tr);
       }
       return true;
@@ -13728,20 +13537,17 @@ var DWEditor = (() => {
       right: type == "row" ? rect.map.width : 1,
       bottom: type == "column" ? rect.map.height : 1
     });
-    for (let i = 0; i < cellPositions.length; i++) {
-      const cell = rect.table.nodeAt(cellPositions[i]);
-      if (cell && cell.type !== types.header_cell)
-        return false;
+    for (let i2 = 0; i2 < cellPositions.length; i2++) {
+      const cell = rect.table.nodeAt(cellPositions[i2]);
+      if (cell && cell.type !== types.header_cell) return false;
     }
     return true;
   }
   function toggleHeader(type, options) {
     options = options || { useDeprecatedLogic: false };
-    if (options.useDeprecatedLogic)
-      return deprecated_toggleHeader(type);
+    if (options.useDeprecatedLogic) return deprecated_toggleHeader(type);
     return function(state, dispatch) {
-      if (!isInTable(state))
-        return false;
+      if (!isInTable(state)) return false;
       if (dispatch) {
         const types = tableNodeTypes(state.schema);
         const rect = selectedRect(state), tr = state.tr;
@@ -13763,8 +13569,7 @@ var DWEditor = (() => {
         rect.map.cellsInRect(cellsRect).forEach((relativeCellPos) => {
           const cellPos = relativeCellPos + rect.tableStart;
           const cell = tr.doc.nodeAt(cellPos);
-          if (cell)
-            tr.setNodeMarkup(cellPos, newType, cell.attrs);
+          if (cell) tr.setNodeMarkup(cellPos, newType, cell.attrs);
         });
         dispatch(tr);
       }
@@ -13777,23 +13582,19 @@ var DWEditor = (() => {
   function findNextCell($cell, dir) {
     if (dir < 0) {
       const before = $cell.nodeBefore;
-      if (before)
-        return $cell.pos - before.nodeSize;
+      if (before) return $cell.pos - before.nodeSize;
       for (let row = $cell.index(-1) - 1, rowEnd = $cell.before(); row >= 0; row--) {
         const rowNode = $cell.node(-1).child(row);
         const lastChild = rowNode.lastChild;
-        if (lastChild)
-          return rowEnd - 1 - lastChild.nodeSize;
+        if (lastChild) return rowEnd - 1 - lastChild.nodeSize;
         rowEnd -= rowNode.nodeSize;
       }
     } else {
-      if ($cell.index() < $cell.parent.childCount - 1)
-        return $cell.pos + $cell.nodeAfter.nodeSize;
+      if ($cell.index() < $cell.parent.childCount - 1) return $cell.pos + $cell.nodeAfter.nodeSize;
       const table = $cell.node(-1);
       for (let row = $cell.indexAfter(-1), rowStart = $cell.after(); row < table.childCount; row++) {
         const rowNode = table.child(row);
-        if (rowNode.childCount)
-          return rowStart + 1;
+        if (rowNode.childCount) return rowStart + 1;
         rowStart += rowNode.nodeSize;
       }
     }
@@ -13801,11 +13602,9 @@ var DWEditor = (() => {
   }
   function goToNextCell(direction) {
     return function(state, dispatch) {
-      if (!isInTable(state))
-        return false;
+      if (!isInTable(state)) return false;
       const cell = findNextCell(selectionCell(state), direction);
-      if (cell == null)
-        return false;
+      if (cell == null) return false;
       if (dispatch) {
         const $cell = state.doc.resolve(cell);
         dispatch(state.tr.setSelection(TextSelection.between($cell, moveCellForward($cell))).scrollIntoView());
@@ -13815,33 +13614,27 @@ var DWEditor = (() => {
   }
   function deleteTable(state, dispatch) {
     const $pos = state.selection.$anchor;
-    for (let d = $pos.depth; d > 0; d--)
-      if ($pos.node(d).type.spec.tableRole == "table") {
-        if (dispatch)
-          dispatch(state.tr.delete($pos.before(d), $pos.after(d)).scrollIntoView());
-        return true;
-      }
+    for (let d = $pos.depth; d > 0; d--) if ($pos.node(d).type.spec.tableRole == "table") {
+      if (dispatch) dispatch(state.tr.delete($pos.before(d), $pos.after(d)).scrollIntoView());
+      return true;
+    }
     return false;
   }
   function deleteCellSelection(state, dispatch) {
     const sel = state.selection;
-    if (!(sel instanceof CellSelection))
-      return false;
+    if (!(sel instanceof CellSelection)) return false;
     if (dispatch) {
       const tr = state.tr;
       const baseContent = tableNodeTypes(state.schema).cell.createAndFill().content;
       sel.forEachCell((cell, pos) => {
-        if (!cell.content.eq(baseContent))
-          tr.replace(tr.mapping.map(pos + 1), tr.mapping.map(pos + cell.nodeSize - 1), new Slice(baseContent, 0, 0));
+        if (!cell.content.eq(baseContent)) tr.replace(tr.mapping.map(pos + 1), tr.mapping.map(pos + cell.nodeSize - 1), new Slice(baseContent, 0, 0));
       });
-      if (tr.docChanged)
-        dispatch(tr);
+      if (tr.docChanged) dispatch(tr);
     }
     return true;
   }
   function pastedCells(slice2) {
-    if (slice2.size === 0)
-      return null;
+    if (slice2.size === 0) return null;
     let { content, openStart, openEnd } = slice2;
     while (content.childCount == 1 && (openStart > 0 && openEnd > 0 || content.child(0).type.spec.tableRole == "table")) {
       openStart--;
@@ -13851,42 +13644,34 @@ var DWEditor = (() => {
     const first = content.child(0);
     const role = first.type.spec.tableRole;
     const schema2 = first.type.schema, rows = [];
-    if (role == "row")
-      for (let i = 0; i < content.childCount; i++) {
-        let cells = content.child(i).content;
-        const left = i ? 0 : Math.max(0, openStart - 1);
-        const right = i < content.childCount - 1 ? 0 : Math.max(0, openEnd - 1);
-        if (left || right)
-          cells = fitSlice(tableNodeTypes(schema2).row, new Slice(cells, left, right)).content;
-        rows.push(cells);
-      }
-    else if (role == "cell" || role == "header_cell")
-      rows.push(openStart || openEnd ? fitSlice(tableNodeTypes(schema2).row, new Slice(content, openStart, openEnd)).content : content);
-    else
-      return null;
+    if (role == "row") for (let i2 = 0; i2 < content.childCount; i2++) {
+      let cells = content.child(i2).content;
+      const left = i2 ? 0 : Math.max(0, openStart - 1);
+      const right = i2 < content.childCount - 1 ? 0 : Math.max(0, openEnd - 1);
+      if (left || right) cells = fitSlice(tableNodeTypes(schema2).row, new Slice(cells, left, right)).content;
+      rows.push(cells);
+    }
+    else if (role == "cell" || role == "header_cell") rows.push(openStart || openEnd ? fitSlice(tableNodeTypes(schema2).row, new Slice(content, openStart, openEnd)).content : content);
+    else return null;
     return ensureRectangular(schema2, rows);
   }
   function ensureRectangular(schema2, rows) {
     const widths = [];
-    for (let i = 0; i < rows.length; i++) {
-      const row = rows[i];
+    for (let i2 = 0; i2 < rows.length; i2++) {
+      const row = rows[i2];
       for (let j = row.childCount - 1; j >= 0; j--) {
         const { rowspan, colspan } = row.child(j).attrs;
-        for (let r = i; r < i + rowspan; r++)
-          widths[r] = (widths[r] || 0) + colspan;
+        for (let r = i2; r < i2 + rowspan; r++) widths[r] = (widths[r] || 0) + colspan;
       }
     }
     let width = 0;
-    for (let r = 0; r < widths.length; r++)
-      width = Math.max(width, widths[r]);
+    for (let r = 0; r < widths.length; r++) width = Math.max(width, widths[r]);
     for (let r = 0; r < widths.length; r++) {
-      if (r >= rows.length)
-        rows.push(Fragment.empty);
+      if (r >= rows.length) rows.push(Fragment.empty);
       if (widths[r] < width) {
         const empty2 = tableNodeTypes(schema2).cell.createAndFill();
         const cells = [];
-        for (let i = widths[r]; i < width; i++)
-          cells.push(empty2);
+        for (let i2 = widths[r]; i2 < width; i2++) cells.push(empty2);
         rows[r] = rows[r].append(Fragment.from(cells));
       }
     }
@@ -13906,14 +13691,12 @@ var DWEditor = (() => {
       const newRows = [];
       for (let row = 0; row < rows.length; row++) {
         const frag = rows[row], cells = [];
-        for (let col = added[row] || 0, i = 0; col < newWidth; i++) {
-          let cell = frag.child(i % frag.childCount);
-          if (col + cell.attrs.colspan > newWidth)
-            cell = cell.type.createChecked(removeColSpan(cell.attrs, cell.attrs.colspan, col + cell.attrs.colspan - newWidth), cell.content);
+        for (let col = added[row] || 0, i2 = 0; col < newWidth; i2++) {
+          let cell = frag.child(i2 % frag.childCount);
+          if (col + cell.attrs.colspan > newWidth) cell = cell.type.createChecked(removeColSpan(cell.attrs, cell.attrs.colspan, col + cell.attrs.colspan - newWidth), cell.content);
           cells.push(cell);
           col += cell.attrs.colspan;
-          for (let j = 1; j < cell.attrs.rowspan; j++)
-            added[row + j] = (added[row + j] || 0) + cell.attrs.colspan;
+          for (let j = 1; j < cell.attrs.rowspan; j++) added[row + j] = (added[row + j] || 0) + cell.attrs.colspan;
         }
         newRows.push(Fragment.from(cells));
       }
@@ -13922,15 +13705,13 @@ var DWEditor = (() => {
     }
     if (height != newHeight) {
       const newRows = [];
-      for (let row = 0, i = 0; row < newHeight; row++, i++) {
-        const cells = [], source = rows[i % height];
+      for (let row = 0, i2 = 0; row < newHeight; row++, i2++) {
+        const cells = [], source = rows[i2 % height];
         for (let j = 0; j < source.childCount; j++) {
           let cell = source.child(j);
-          if (row + cell.attrs.rowspan > newHeight)
-            cell = cell.type.create({
-              ...cell.attrs,
-              rowspan: Math.max(1, newHeight - cell.attrs.rowspan)
-            }, cell.content);
+          if (row + cell.attrs.rowspan > newHeight) cell = cell.type.create(__spreadProps(__spreadValues({}, cell.attrs), {
+            rowspan: Math.max(1, newHeight - cell.attrs.rowspan)
+          }), cell.content);
           cells.push(cell);
         }
         newRows.push(Fragment.from(cells));
@@ -13949,36 +13730,30 @@ var DWEditor = (() => {
     const types = tableNodeTypes(schema2);
     let empty2;
     let emptyHead;
-    if (width > map2.width)
-      for (let row = 0, rowEnd = 0; row < map2.height; row++) {
-        const rowNode = table.child(row);
-        rowEnd += rowNode.nodeSize;
-        const cells = [];
-        let add;
-        if (rowNode.lastChild == null || rowNode.lastChild.type == types.cell)
-          add = empty2 || (empty2 = types.cell.createAndFill());
-        else
-          add = emptyHead || (emptyHead = types.header_cell.createAndFill());
-        for (let i = map2.width; i < width; i++)
-          cells.push(add);
-        tr.insert(tr.mapping.slice(mapFrom).map(rowEnd - 1 + start), cells);
-      }
+    if (width > map2.width) for (let row = 0, rowEnd = 0; row < map2.height; row++) {
+      const rowNode = table.child(row);
+      rowEnd += rowNode.nodeSize;
+      const cells = [];
+      let add;
+      if (rowNode.lastChild == null || rowNode.lastChild.type == types.cell) add = empty2 || (empty2 = types.cell.createAndFill());
+      else add = emptyHead || (emptyHead = types.header_cell.createAndFill());
+      for (let i2 = map2.width; i2 < width; i2++) cells.push(add);
+      tr.insert(tr.mapping.slice(mapFrom).map(rowEnd - 1 + start), cells);
+    }
     if (height > map2.height) {
       const cells = [];
-      for (let i = 0, start$1 = (map2.height - 1) * map2.width; i < Math.max(map2.width, width); i++) {
-        const header = i >= map2.width ? false : table.nodeAt(map2.map[start$1 + i]).type == types.header_cell;
+      for (let i2 = 0, start$1 = (map2.height - 1) * map2.width; i2 < Math.max(map2.width, width); i2++) {
+        const header = i2 >= map2.width ? false : table.nodeAt(map2.map[start$1 + i2]).type == types.header_cell;
         cells.push(header ? emptyHead || (emptyHead = types.header_cell.createAndFill()) : empty2 || (empty2 = types.cell.createAndFill()));
       }
       const emptyRow = types.row.create(null, Fragment.from(cells)), rows = [];
-      for (let i = map2.height; i < height; i++)
-        rows.push(emptyRow);
+      for (let i2 = map2.height; i2 < height; i2++) rows.push(emptyRow);
       tr.insert(tr.mapping.slice(mapFrom).map(start + table.nodeSize - 2), rows);
     }
     return !!(empty2 || emptyHead);
   }
   function isolateHorizontal(tr, map2, table, start, left, right, top, mapFrom) {
-    if (top == 0 || top == map2.height)
-      return false;
+    if (top == 0 || top == map2.height) return false;
     let found2 = false;
     for (let col = left; col < right; col++) {
       const index = top * map2.width + col, pos = map2.map[index];
@@ -13986,22 +13761,19 @@ var DWEditor = (() => {
         found2 = true;
         const cell = table.nodeAt(pos);
         const { top: cellTop, left: cellLeft } = map2.findCell(pos);
-        tr.setNodeMarkup(tr.mapping.slice(mapFrom).map(pos + start), null, {
-          ...cell.attrs,
+        tr.setNodeMarkup(tr.mapping.slice(mapFrom).map(pos + start), null, __spreadProps(__spreadValues({}, cell.attrs), {
           rowspan: top - cellTop
-        });
-        tr.insert(tr.mapping.slice(mapFrom).map(map2.positionAt(top, cellLeft, table)), cell.type.createAndFill({
-          ...cell.attrs,
-          rowspan: cellTop + cell.attrs.rowspan - top
         }));
+        tr.insert(tr.mapping.slice(mapFrom).map(map2.positionAt(top, cellLeft, table)), cell.type.createAndFill(__spreadProps(__spreadValues({}, cell.attrs), {
+          rowspan: cellTop + cell.attrs.rowspan - top
+        })));
         col += cell.attrs.colspan - 1;
       }
     }
     return found2;
   }
   function isolateVertical(tr, map2, table, start, top, bottom, left, mapFrom) {
-    if (left == 0 || left == map2.width)
-      return false;
+    if (left == 0 || left == map2.width) return false;
     let found2 = false;
     for (let row = top; row < bottom; row++) {
       const index = row * map2.width + left, pos = map2.map[index];
@@ -14019,8 +13791,7 @@ var DWEditor = (() => {
   }
   function insertCells(state, dispatch, tableStart, rect, cells) {
     let table = tableStart ? state.doc.nodeAt(tableStart - 1) : state.doc;
-    if (!table)
-      throw new Error("No table found");
+    if (!table) throw new Error("No table found");
     let map2 = TableMap.get(table);
     const { top, left } = rect;
     const right = left + cells.width, bottom = top + cells.height;
@@ -14028,21 +13799,15 @@ var DWEditor = (() => {
     let mapFrom = 0;
     function recomp() {
       table = tableStart ? tr.doc.nodeAt(tableStart - 1) : tr.doc;
-      if (!table)
-        throw new Error("No table found");
+      if (!table) throw new Error("No table found");
       map2 = TableMap.get(table);
       mapFrom = tr.mapping.maps.length;
     }
-    if (growTable(tr, map2, table, tableStart, right, bottom, mapFrom))
-      recomp();
-    if (isolateHorizontal(tr, map2, table, tableStart, left, right, top, mapFrom))
-      recomp();
-    if (isolateHorizontal(tr, map2, table, tableStart, left, right, bottom, mapFrom))
-      recomp();
-    if (isolateVertical(tr, map2, table, tableStart, top, bottom, left, mapFrom))
-      recomp();
-    if (isolateVertical(tr, map2, table, tableStart, top, bottom, right, mapFrom))
-      recomp();
+    if (growTable(tr, map2, table, tableStart, right, bottom, mapFrom)) recomp();
+    if (isolateHorizontal(tr, map2, table, tableStart, left, right, top, mapFrom)) recomp();
+    if (isolateHorizontal(tr, map2, table, tableStart, left, right, bottom, mapFrom)) recomp();
+    if (isolateVertical(tr, map2, table, tableStart, top, bottom, left, mapFrom)) recomp();
+    if (isolateVertical(tr, map2, table, tableStart, top, bottom, right, mapFrom)) recomp();
     for (let row = top; row < bottom; row++) {
       const from2 = map2.positionAt(row, left, table), to = map2.positionAt(row, right, table);
       tr.replace(tr.mapping.slice(mapFrom).map(from2 + tableStart), tr.mapping.slice(mapFrom).map(to + tableStart), new Slice(cells.rows[row - top], 0, 0));
@@ -14066,79 +13831,62 @@ var DWEditor = (() => {
     "Mod-Delete": deleteCellSelection
   });
   function maybeSetSelection(state, dispatch, selection) {
-    if (selection.eq(state.selection))
-      return false;
-    if (dispatch)
-      dispatch(state.tr.setSelection(selection).scrollIntoView());
+    if (selection.eq(state.selection)) return false;
+    if (dispatch) dispatch(state.tr.setSelection(selection).scrollIntoView());
     return true;
   }
   function arrow2(axis, dir) {
     return (state, dispatch, view) => {
-      if (!view)
-        return false;
+      if (!view) return false;
       const sel = state.selection;
-      if (sel instanceof CellSelection)
-        return maybeSetSelection(state, dispatch, Selection.near(sel.$headCell, dir));
-      if (axis != "horiz" && !sel.empty)
-        return false;
+      if (sel instanceof CellSelection) return maybeSetSelection(state, dispatch, Selection.near(sel.$headCell, dir));
+      if (axis != "horiz" && !sel.empty) return false;
       const end = atEndOfCell(view, axis, dir);
-      if (end == null)
-        return false;
-      if (axis == "horiz")
-        return maybeSetSelection(state, dispatch, Selection.near(state.doc.resolve(sel.head + dir), dir));
+      if (end == null) return false;
+      if (axis == "horiz") return maybeSetSelection(state, dispatch, Selection.near(state.doc.resolve(sel.head + dir), dir));
       else {
         const $cell = state.doc.resolve(end);
         const $next = nextCell($cell, axis, dir);
         let newSel;
-        if ($next)
-          newSel = Selection.near($next, 1);
-        else if (dir < 0)
-          newSel = Selection.near(state.doc.resolve($cell.before(-1)), -1);
-        else
-          newSel = Selection.near(state.doc.resolve($cell.after(-1)), 1);
+        if ($next) newSel = Selection.near($next, 1);
+        else if (dir < 0) newSel = Selection.near(state.doc.resolve($cell.before(-1)), -1);
+        else newSel = Selection.near(state.doc.resolve($cell.after(-1)), 1);
         return maybeSetSelection(state, dispatch, newSel);
       }
     };
   }
   function shiftArrow(axis, dir) {
     return (state, dispatch, view) => {
-      if (!view)
-        return false;
+      if (!view) return false;
       const sel = state.selection;
       let cellSel;
-      if (sel instanceof CellSelection)
-        cellSel = sel;
+      if (sel instanceof CellSelection) cellSel = sel;
       else {
         const end = atEndOfCell(view, axis, dir);
-        if (end == null)
-          return false;
+        if (end == null) return false;
         cellSel = new CellSelection(state.doc.resolve(end));
       }
       const $head = nextCell(cellSel.$headCell, axis, dir);
-      if (!$head)
-        return false;
+      if (!$head) return false;
       return maybeSetSelection(state, dispatch, new CellSelection(cellSel.$anchorCell, $head));
     };
   }
   function handleTripleClick2(view, pos) {
     const doc3 = view.state.doc, $cell = cellAround(doc3.resolve(pos));
-    if (!$cell)
-      return false;
+    if (!$cell) return false;
     view.dispatch(view.state.tr.setSelection(new CellSelection($cell)));
     return true;
   }
   function handlePaste(view, _, slice2) {
-    if (!isInTable(view.state))
-      return false;
+    if (!isInTable(view.state)) return false;
     let cells = pastedCells(slice2);
     const sel = view.state.selection;
     if (sel instanceof CellSelection) {
-      if (!cells)
-        cells = {
-          width: 1,
-          height: 1,
-          rows: [Fragment.from(fitSlice(tableNodeTypes(view.state.schema).cell, slice2))]
-        };
+      if (!cells) cells = {
+        width: 1,
+        height: 1,
+        rows: [Fragment.from(fitSlice(tableNodeTypes(view.state.schema).cell, slice2))]
+      };
       const table = sel.$anchorCell.node(-1);
       const start = sel.$anchorCell.start(-1);
       const rect = TableMap.get(table).rectBetween(sel.$anchorCell.pos - start, sel.$headCell.pos - start);
@@ -14150,15 +13898,12 @@ var DWEditor = (() => {
       const start = $cell.start(-1);
       insertCells(view.state, view.dispatch, start, TableMap.get($cell.node(-1)).findCell($cell.pos - start), cells);
       return true;
-    } else
-      return false;
+    } else return false;
   }
   function handleMouseDown$1(view, startEvent) {
     var _cellUnderMouse;
-    if (startEvent.button != 0)
-      return;
-    if (startEvent.ctrlKey || startEvent.metaKey)
-      return;
+    if (startEvent.button != 0) return;
+    if (startEvent.ctrlKey || startEvent.metaKey) return;
     const startDOMCell = domInCell(view, startEvent.target);
     let $anchor;
     if (startEvent.shiftKey && view.state.selection instanceof CellSelection) {
@@ -14167,21 +13912,16 @@ var DWEditor = (() => {
     } else if (startEvent.shiftKey && startDOMCell && ($anchor = cellAround(view.state.selection.$anchor)) != null && ((_cellUnderMouse = cellUnderMouse(view, startEvent)) === null || _cellUnderMouse === void 0 ? void 0 : _cellUnderMouse.pos) != $anchor.pos) {
       setCellSelection($anchor, startEvent);
       startEvent.preventDefault();
-    } else if (!startDOMCell)
-      return;
+    } else if (!startDOMCell) return;
     function setCellSelection($anchor$1, event) {
       let $head = cellUnderMouse(view, event);
       const starting = tableEditingKey.getState(view.state) == null;
-      if (!$head || !inSameTable($anchor$1, $head))
-        if (starting)
-          $head = $anchor$1;
-        else
-          return;
+      if (!$head || !inSameTable($anchor$1, $head)) if (starting) $head = $anchor$1;
+      else return;
       const selection = new CellSelection($anchor$1, $head);
       if (starting || !view.state.selection.eq(selection)) {
         const tr = view.state.tr.setSelection(selection);
-        if (starting)
-          tr.setMeta(tableEditingKey, $anchor$1.pos);
+        if (starting) tr.setMeta(tableEditingKey, $anchor$1.pos);
         view.dispatch(tr);
       }
     }
@@ -14189,35 +13929,29 @@ var DWEditor = (() => {
       view.root.removeEventListener("mouseup", stop);
       view.root.removeEventListener("dragstart", stop);
       view.root.removeEventListener("mousemove", move);
-      if (tableEditingKey.getState(view.state) != null)
-        view.dispatch(view.state.tr.setMeta(tableEditingKey, -1));
+      if (tableEditingKey.getState(view.state) != null) view.dispatch(view.state.tr.setMeta(tableEditingKey, -1));
     }
     function move(_event) {
       const event = _event;
       const anchor = tableEditingKey.getState(view.state);
       let $anchor$1;
-      if (anchor != null)
-        $anchor$1 = view.state.doc.resolve(anchor);
+      if (anchor != null) $anchor$1 = view.state.doc.resolve(anchor);
       else if (domInCell(view, event.target) != startDOMCell) {
         $anchor$1 = cellUnderMouse(view, startEvent);
-        if (!$anchor$1)
-          return stop();
+        if (!$anchor$1) return stop();
       }
-      if ($anchor$1)
-        setCellSelection($anchor$1, event);
+      if ($anchor$1) setCellSelection($anchor$1, event);
     }
     view.root.addEventListener("mouseup", stop);
     view.root.addEventListener("dragstart", stop);
     view.root.addEventListener("mousemove", move);
   }
   function atEndOfCell(view, axis, dir) {
-    if (!(view.state.selection instanceof TextSelection))
-      return null;
+    if (!(view.state.selection instanceof TextSelection)) return null;
     const { $head } = view.state.selection;
     for (let d = $head.depth - 1; d >= 0; d--) {
       const parent = $head.node(d);
-      if ((dir < 0 ? $head.index(d) : $head.indexAfter(d)) != (dir < 0 ? 0 : parent.childCount))
-        return null;
+      if ((dir < 0 ? $head.index(d) : $head.indexAfter(d)) != (dir < 0 ? 0 : parent.childCount)) return null;
       if (parent.type.spec.tableRole == "cell" || parent.type.spec.tableRole == "header_cell") {
         const cellPos = $head.before(d);
         const dirStr = axis == "vert" ? dir > 0 ? "down" : "up" : dir > 0 ? "right" : "left";
@@ -14227,9 +13961,7 @@ var DWEditor = (() => {
     return null;
   }
   function domInCell(view, dom) {
-    for (; dom && dom != view.dom; dom = dom.parentNode)
-      if (dom.nodeName == "TD" || dom.nodeName == "TH")
-        return dom;
+    for (; dom && dom != view.dom; dom = dom.parentNode) if (dom.nodeName == "TD" || dom.nodeName == "TH") return dom;
     return null;
   }
   function cellUnderMouse(view, event) {
@@ -14237,8 +13969,7 @@ var DWEditor = (() => {
       left: event.clientX,
       top: event.clientY
     });
-    if (!mousePos)
-      return null;
+    if (!mousePos) return null;
     let { inside, pos } = mousePos;
     return inside >= 0 && cellAround(view.state.doc.resolve(inside)) || cellAround(view.state.doc.resolve(pos));
   }
@@ -14252,10 +13983,8 @@ var DWEditor = (() => {
         },
         apply(tr, cur) {
           const set = tr.getMeta(tableEditingKey);
-          if (set != null)
-            return set == -1 ? null : set;
-          if (cur == null || !tr.docChanged)
-            return cur;
+          if (set != null) return set == -1 ? null : set;
+          if (cur == null || !tr.docChanged) return cur;
           const { deleted, pos } = tr.mapping.mapResult(cur);
           return deleted ? null : pos;
         }
@@ -14285,77 +14014,61 @@ var DWEditor = (() => {
     const flush2 = () => {
       const part = current.trim();
       current = "";
-      if (!part)
-        return true;
+      if (!part) return true;
       const colon = part.indexOf(":");
-      if (colon <= 0)
-        return false;
+      if (colon <= 0) return false;
       const prop = part.slice(0, colon).trim().toLowerCase();
       const value = part.slice(colon + 1).trim();
-      if (!/^-?[a-z][a-z-]*$/.test(prop) || !value)
-        return false;
+      if (!/^-?[a-z][a-z-]*$/.test(prop) || !value) return false;
       decls.push([prop, value]);
       return true;
     };
     const src = String(text || "");
-    for (let i = 0; i < src.length; i++) {
-      const ch = src[i];
+    for (let i2 = 0; i2 < src.length; i2++) {
+      const ch = src[i2];
       if (quote) {
-        if (ch == quote)
-          quote = null;
+        if (ch == quote) quote = null;
       } else if (ch == '"' || ch == "'") {
         quote = ch;
       } else if (ch == "(") {
         depth++;
       } else if (ch == ")") {
-        if (depth)
-          depth--;
+        if (depth) depth--;
       } else if (ch == ";" && !depth) {
-        if (!flush2())
-          return null;
+        if (!flush2()) return null;
         continue;
       }
       current += ch;
     }
-    if (quote || depth)
-      return null;
-    if (!flush2())
-      return null;
+    if (quote || depth) return null;
+    if (!flush2()) return null;
     return decls;
   }
   function formatStyle(decls) {
     return decls.map(([prop, value]) => prop + ": " + value + ";").join(" ");
   }
   function getStyleProp(decls, prop) {
-    for (let i = decls.length - 1; i >= 0; i--)
-      if (decls[i][0] == prop)
-        return decls[i][1];
+    for (let i2 = decls.length - 1; i2 >= 0; i2--) if (decls[i2][0] == prop) return decls[i2][1];
     return null;
   }
   function setStyleProp(decls, prop, value) {
     const out = [];
     let placed = false;
     decls.forEach((decl) => {
-      if (decl[0] != prop)
-        return out.push(decl);
-      if (!placed && value != null)
-        out.push([prop, value]);
+      if (decl[0] != prop) return out.push(decl);
+      if (!placed && value != null) out.push([prop, value]);
       placed = true;
     });
-    if (!placed && value != null)
-      out.push([prop, value]);
+    if (!placed && value != null) out.push([prop, value]);
     return out;
   }
   function extraWithStyle(extra, prop, value, alsoRemove) {
     const attrs = Object.assign({}, extra || {});
     const decls = parseStyle(attrs.style);
-    if (!decls)
-      return void 0;
+    if (!decls) return void 0;
     const next = setStyleProp(decls, prop, value);
-    if (next.length)
-      attrs.style = formatStyle(next);
-    else
-      delete attrs.style;
+    if (next.length) attrs.style = formatStyle(next);
+    else delete attrs.style;
     (alsoRemove || []).forEach((name) => delete attrs[name]);
     return Object.keys(attrs).length ? attrs : null;
   }
@@ -14367,15 +14080,58 @@ var DWEditor = (() => {
     "background-color": "background",
     "font-size": "fontSize"
   };
+  var BLOCK_STYLE_PROPS = ["text-align", "margin-left"];
+  var FORMAT_PROPS = [...Object.keys(TEXT_STYLE_PROPS), ...BLOCK_STYLE_PROPS];
+  var WRAPPER_PROPS = [...FORMAT_PROPS, "font-family", "font-weight", "font-style"];
+  function appliedStyle(text) {
+    const inert = document.createElement("template").content.ownerDocument;
+    const probe = inert.createElement("div");
+    probe.style.cssText = text || "";
+    return Array.from(probe.style, (prop) => [prop, probe.style.getPropertyValue(prop)]);
+  }
+  function appliesOnly(text, props) {
+    return appliedStyle(text).every(([prop]) => props.includes(prop));
+  }
+  var ALIGNMENTS = ["left", "center", "right", "justify"];
+  var ATTR_NAME = /^[a-zA-Z_:][-a-zA-Z0-9_:.]*$/;
+  function wrapperAttrs(extra) {
+    const attrs = /* @__PURE__ */ Object.create(null);
+    if (!extra || typeof extra != "object" || Array.isArray(extra)) return attrs;
+    for (const name of Object.keys(extra)) {
+      const value = extra[name];
+      if (ATTR_NAME.test(name) && typeof value == "string") attrs[name] = value;
+    }
+    return attrs;
+  }
+  function wrapperDirection(extra) {
+    const dir = String(extra && extra.dir || "").toLowerCase();
+    return dir == "rtl" || dir == "ltr" ? dir : null;
+  }
+  function wrapperStyle(extra) {
+    const decls = appliedStyle(extra && extra.style).filter(
+      ([prop]) => WRAPPER_PROPS.includes(prop)
+    );
+    if (!extra || getStyleProp(decls, "text-align")) return decls;
+    const align = String(extra.align || "").toLowerCase();
+    if (ALIGNMENTS.includes(align)) decls.push(["text-align", align]);
+    else if (wrapperDirection(extra) == "rtl") decls.push(["text-align", "right"]);
+    return decls;
+  }
+  var FROM_START = ["start", "initial", "inherit", "unset", "revert", "revert-layer"];
+  function wrapperAlignment(extra) {
+    const rtl = wrapperDirection(extra) == "rtl";
+    let align = getStyleProp(wrapperStyle(extra), "text-align");
+    if (FROM_START.includes(align)) align = rtl ? "right" : "left";
+    else if (align == "end") align = rtl ? "left" : "right";
+    return ALIGNMENTS.includes(align) ? align : null;
+  }
   function textStyleFromCSS(text) {
     const decls = parseStyle(text);
-    if (!decls || !decls.length)
-      return null;
+    if (!decls || !decls.length) return null;
     const attrs = { color: null, background: null, fontSize: null };
     for (const [prop, value] of decls) {
       const name = TEXT_STYLE_PROPS[prop];
-      if (!name || attrs[name] != null || /!\s*important/i.test(value))
-        return null;
+      if (!name || attrs[name] != null || /!\s*important/i.test(value)) return null;
       attrs[name] = value;
     }
     return attrs;
@@ -14393,11 +14149,9 @@ var DWEditor = (() => {
   ];
   function normalizeFontSize(text) {
     const value = String(text || "").trim().toLowerCase();
-    if (SIZE_KEYWORDS.indexOf(value) >= 0)
-      return value;
+    if (SIZE_KEYWORDS.indexOf(value) >= 0) return value;
     const m = /^(\d{1,4}(?:\.\d{1,3})?)\s*(px|pt|em|rem|%)?$/.exec(value);
-    if (!m || +m[1] == 0)
-      return null;
+    if (!m || +m[1] == 0) return null;
     return m[1] + (m[2] || "px");
   }
   function normalizeColor(text) {
@@ -14464,25 +14218,28 @@ var DWEditor = (() => {
     return !UNSAFE_VALUE.test(String(value).replace(/[\s\x0b\x00]+/g, ""));
   }
   function viewAttr(attrs, name, value) {
-    if (render.raw || safeForView(value))
-      attrs[name] = value;
+    if (render.raw || safeForView(value)) attrs[name] = value;
     return attrs;
   }
   function withExtra(attrs, extra) {
     if (extra) {
       Object.keys(extra).forEach((name) => {
-        if (!render.raw && (EVENT_ATTR.test(name) || !safeForView(extra[name])))
-          return;
-        if (!(name in attrs))
-          attrs[name] = extra[name];
+        if (!render.raw && (EVENT_ATTR.test(name) || !safeForView(extra[name]))) return;
+        if (!Object.prototype.hasOwnProperty.call(attrs, name)) {
+          Object.defineProperty(attrs, name, {
+            value: extra[name],
+            enumerable: true,
+            configurable: true,
+            writable: true
+          });
+        }
       });
     }
     return attrs;
   }
   function readExtra(dom) {
     const raw = dom.getAttribute("data-dw-x");
-    if (!raw)
-      return null;
+    if (!raw) return null;
     try {
       const extra = JSON.parse(raw);
       return extra && typeof extra == "object" && Object.keys(extra).length ? extra : null;
@@ -14511,32 +14268,52 @@ var DWEditor = (() => {
     "align",
     "valign"
   ];
-  var PASTED_BLOCK_STYLES = ["text-align", "margin-left"];
   function tableExtra(dom) {
     const stashed = readExtra(dom);
-    if (stashed)
-      return stashed;
+    if (stashed) return stashed;
     const extra = {};
     PASTED_TABLE_ATTRS.forEach((name) => {
-      if (dom.hasAttribute(name))
-        extra[name] = dom.getAttribute(name);
+      if (dom.hasAttribute(name)) extra[name] = dom.getAttribute(name);
     });
     return Object.keys(extra).length ? extra : null;
   }
   function blockExtra(dom) {
     const stashed = readExtra(dom);
-    if (stashed)
-      return stashed;
+    if (stashed) return stashed;
     const decls = (parseStyle(dom.getAttribute("style")) || []).filter(
-      ([prop]) => PASTED_BLOCK_STYLES.indexOf(prop) >= 0
+      ([prop]) => BLOCK_STYLE_PROPS.includes(prop)
     );
+    const align = (dom.getAttribute("align") || "").trim().toLowerCase();
+    if (ALIGNMENTS.includes(align) && !decls.some(([prop]) => prop == "text-align")) {
+      decls.push(["text-align", align]);
+    }
     return decls.length ? { style: formatStyle(decls) } : null;
   }
   var EXTRA = { extra: { default: null } };
+  var BLOCK_CHILDREN = "address,article,aside,blockquote,center,details,div,dl,fieldset,figure,footer,form,h1,h2,h3,h4,h5,h6,header,hr,li,main,nav,ol,p,pre,section,table,ul";
+  function alignedDivAttrs(dom) {
+    if (!ALIGNMENTS.includes((dom.getAttribute("align") || "").trim().toLowerCase()))
+      return false;
+    if (Array.from(dom.attributes).some((a) => a.name.indexOf("data-dw-") == 0)) return false;
+    if (dom.querySelector(BLOCK_CHILDREN)) return false;
+    return { extra: blockExtra(dom) };
+  }
+  var SUMMARY_BLOCKS = "address,blockquote,center,div,h1,h2,h3,h4,h5,h6,li,ol,p,pre,ul";
+  function withSummary(dom) {
+    const copy2 = dom.cloneNode(true);
+    const summary = Array.from(copy2.children).find((child) => child.localName == "summary") || copy2.ownerDocument.createElement("summary");
+    summary.querySelectorAll(SUMMARY_BLOCKS).forEach((block) => block.replaceWith(...block.childNodes));
+    copy2.insertBefore(summary, copy2.firstChild);
+    return copy2;
+  }
+  var linkIdentities = 0;
+  function newLinkIdentity() {
+    return ++linkIdentities;
+  }
+  var drawnLinks = /* @__PURE__ */ new WeakMap();
   function userAttrs(dom) {
     const name = dom.getAttribute("name") || dom.getAttribute("user") || dom.getAttribute("comm");
-    if (!name)
-      return false;
+    if (!name) return false;
     const ctype = dom.getAttribute("comm") ? "C" : "P";
     return { name, site: dom.getAttribute("site") || "", ctype };
   }
@@ -14551,13 +14328,26 @@ var DWEditor = (() => {
   }
   var nodes = {
     doc: { content: "block+" },
+    // bare: a line of loose text in an html_mixed wrapper. The view keeps the
+    // marker so copying and pasting it within the editor does too.
     paragraph: {
-      attrs: EXTRA,
+      attrs: { extra: { default: null }, bare: { default: false } },
       content: "inline*",
       group: "block",
-      parseDOM: [{ tag: "p", getAttrs: (dom) => ({ extra: blockExtra(dom) }) }],
+      parseDOM: [
+        {
+          tag: "p[data-dw-bare]",
+          getAttrs: (dom) => ({ extra: blockExtra(dom), bare: true })
+        },
+        { tag: "p", getAttrs: (dom) => ({ extra: blockExtra(dom) }) },
+        { tag: "div[align]", getAttrs: alignedDivAttrs }
+      ],
       toDOM(node) {
-        return ["p", withExtra({}, node.attrs.extra), 0];
+        const attrs = withExtra({}, node.attrs.extra);
+        if (!node.attrs.bare) return ["p", attrs, 0];
+        if (render.raw) return ["dw-bare", attrs, 0];
+        attrs["data-dw-bare"] = "1";
+        return ["p", attrs, 0];
       }
     },
     blockquote: {
@@ -14637,13 +14427,44 @@ var DWEditor = (() => {
       ],
       toDOM(node) {
         const attrs = {};
-        if (node.attrs.text)
-          attrs.text = node.attrs.text;
-        if (node.attrs.lead)
-          attrs["data-dw-lead"] = node.attrs.leadSpace ? "space" : "1";
-        if (node.attrs.tail)
-          attrs["data-dw-tail"] = node.attrs.tailSpace ? "space" : "1";
+        if (node.attrs.text) attrs.text = node.attrs.text;
+        if (node.attrs.lead) attrs["data-dw-lead"] = node.attrs.leadSpace ? "space" : "1";
+        if (node.attrs.tail) attrs["data-dw-tail"] = node.attrs.tailSpace ? "space" : "1";
         return ["cut", attrs, 0];
+      }
+    },
+    // A collapsible section. loose: the body was stored as blocks; otherwise
+    // one plain paragraph is saved as the running text it was (serialize.js).
+    // Pasted markup has real attributes, of which `open` is worth keeping.
+    details: {
+      attrs: { extra: { default: null }, loose: { default: false } },
+      content: "details_summary block+",
+      group: "block",
+      definingForContent: true,
+      parseDOM: [
+        {
+          tag: "details",
+          contentElement: withSummary,
+          getAttrs: (dom) => ({
+            extra: readExtra(dom) || (dom.hasAttribute("open") ? { open: "" } : null),
+            loose: dom.hasAttribute("data-dw-loose")
+          })
+        }
+      ],
+      toDOM(node) {
+        const attrs = withExtra({}, node.attrs.extra);
+        if (node.attrs.loose) attrs["data-dw-loose"] = "1";
+        return ["details", attrs, 0];
+      }
+    },
+    details_summary: {
+      attrs: EXTRA,
+      content: "inline*",
+      defining: true,
+      isolating: true,
+      parseDOM: [{ tag: "summary", getAttrs: extraOf }],
+      toDOM(node) {
+        return ["summary", withExtra({}, node.attrs.extra), 0];
       }
     },
     // Dreamwidth user/journal link. serialize.js rewrites the conventionally
@@ -14661,8 +14482,7 @@ var DWEditor = (() => {
       ],
       toDOM(node) {
         const attrs = { name: node.attrs.name };
-        if (node.attrs.site)
-          attrs.site = node.attrs.site;
+        if (node.attrs.site) attrs.site = node.attrs.site;
         return ["user", attrs];
       }
     },
@@ -14702,6 +14522,44 @@ var DWEditor = (() => {
       parseDOM: [{ tag: "dw-block", getAttrs: genericAttrs(BLOCK_SET, "div") }],
       toDOM(node) {
         return [genericTag(node, BLOCK_SET, "div"), withExtra({}, node.attrs.extra), 0];
+      }
+    },
+    // A <div> with loose lines among its blocks (see serialize.js). Isolating,
+    // so editing at its edges can't split it in two or spill its lines out. It
+    // stays when its contents are replaced, but text copied out of it doesn't
+    // take it along.
+    html_mixed: {
+      attrs: { tag: { default: "div" }, extra: { default: null } },
+      content: "block+",
+      group: "block",
+      definingAsContext: true,
+      isolating: true,
+      parseDOM: [{
+        tag: "div[data-dw-mixed]",
+        getAttrs: (dom) => ({
+          tag: dom.getAttribute("data-dw-tag") == "center" ? "center" : "div",
+          extra: wrapperAttrs(readExtra(dom))
+        })
+      }],
+      // The live view and the clipboard; serialize.js draws it for export.
+      // The live element gets formatting and direction only: an imported
+      // class or attribute could hide it or stop it being edited. The rest
+      // rides in data-dw-x, which copy and paste read.
+      toDOM(node) {
+        const extra = wrapperAttrs(node.attrs.extra);
+        const attrs = { "data-dw-mixed": "1" };
+        const decls = wrapperStyle(extra);
+        if (node.attrs.tag == "center") {
+          attrs["data-dw-tag"] = "center";
+          if (!decls.some(([prop]) => prop == "text-align"))
+            decls.push(["text-align", "center"]);
+        }
+        const style = formatStyle(decls);
+        if (style) attrs.style = style;
+        const dir = wrapperDirection(extra);
+        if (dir) attrs.dir = dir;
+        if (Object.keys(extra).length) attrs["data-dw-x"] = JSON.stringify(extra);
+        return ["div", attrs, 0];
       }
     },
     // An empty inline element kept verbatim, e.g. <a name="top"></a>. Shown as
@@ -14748,14 +14606,10 @@ var DWEditor = (() => {
       ],
       toDOM(node) {
         const attrs = viewAttr({}, "src", node.attrs.src);
-        if (node.attrs.alt)
-          attrs.alt = node.attrs.alt;
-        if (node.attrs.title)
-          attrs.title = node.attrs.title;
-        if (node.attrs.width)
-          attrs.width = node.attrs.width;
-        if (node.attrs.height)
-          attrs.height = node.attrs.height;
+        if (node.attrs.alt) attrs.alt = node.attrs.alt;
+        if (node.attrs.title) attrs.title = node.attrs.title;
+        if (node.attrs.width) attrs.width = node.attrs.width;
+        if (node.attrs.height) attrs.height = node.attrs.height;
         return ["img", withExtra(attrs, node.attrs.extra)];
       }
     },
@@ -14786,8 +14640,7 @@ var DWEditor = (() => {
       ],
       toDOM(node) {
         const attrs = withExtra({}, node.attrs.extra);
-        if (node.attrs.start != 1)
-          attrs.start = node.attrs.start;
+        if (node.attrs.start != 1) attrs.start = node.attrs.start;
         return ["ol", attrs, 0];
       }
     },
@@ -14826,8 +14679,7 @@ var DWEditor = (() => {
         default: false,
         getFromDOM: (dom) => dom.hasAttribute("data-dw-loose") || null,
         setDOMAttr: (value, attrs) => {
-          if (value)
-            attrs["data-dw-loose"] = "1";
+          if (value) attrs["data-dw-loose"] = "1";
         }
       }
     }
@@ -14842,17 +14694,13 @@ var DWEditor = (() => {
   function textStyleAttrs(attr) {
     return (dom) => {
       const attrs = textStyleFromCSS(dom.getAttribute(attr));
-      if (!attrs || attr != "style")
-        return attrs || false;
+      if (!attrs || attr != "style") return attrs || false;
       for (let node = dom.parentNode; node && node.nodeType == 1; node = node.parentNode) {
-        if (node.localName != "span")
-          continue;
+        if (node.localName != "span") continue;
         const outer = textStyleFromCSS(node.getAttribute("style"));
-        if (!outer)
-          continue;
+        if (!outer) continue;
         Object.keys(attrs).forEach((name) => {
-          if (attrs[name] == null)
-            attrs[name] = outer[name];
+          if (attrs[name] == null) attrs[name] = outer[name];
         });
       }
       return attrs;
@@ -14862,8 +14710,7 @@ var DWEditor = (() => {
     const decls = [];
     Object.keys(TEXT_STYLE_PROPS).forEach((prop) => {
       const value = attrs[TEXT_STYLE_PROPS[prop]];
-      if (value)
-        decls.push([prop, value]);
+      if (value) decls.push([prop, value]);
     });
     return formatStyle(decls);
   }
@@ -14888,7 +14735,12 @@ var DWEditor = (() => {
       }
     },
     link: {
-      attrs: { href: {}, title: { default: null }, extra: { default: null } },
+      attrs: {
+        href: {},
+        title: { default: null },
+        extra: { default: null },
+        identity: { default: null }
+      },
       inclusive: false,
       parseDOM: [
         {
@@ -14897,16 +14749,20 @@ var DWEditor = (() => {
             return {
               href: dom.getAttribute("href"),
               title: dom.getAttribute("title"),
-              extra: readExtra(dom)
+              extra: readExtra(dom),
+              identity: drawnLinks.get(dom) || newLinkIdentity()
             };
           }
         }
       ],
       toDOM(mark) {
         const attrs = viewAttr({}, "href", mark.attrs.href);
-        if (mark.attrs.title)
-          attrs.title = mark.attrs.title;
-        return ["a", withExtra(attrs, mark.attrs.extra), 0];
+        if (mark.attrs.title) attrs.title = mark.attrs.title;
+        const spec = ["a", withExtra(attrs, mark.attrs.extra), 0];
+        if (render.raw) return spec;
+        const drawn = DOMSerializer.renderSpec(document, spec);
+        drawnLinks.set(drawn.dom, mark.attrs.identity);
+        return drawn;
       }
     },
     // Sits inside links, so a colour applied to linked text shows (a link's
@@ -14924,8 +14780,7 @@ var DWEditor = (() => {
       toDOM(mark) {
         const attrs = {};
         const css = textStyleCSS(mark.attrs);
-        if (css && (render.raw || safeForView(css)))
-          attrs.style = css;
+        if (css && (render.raw || safeForView(css))) attrs.style = css;
         return ["span", attrs, 0];
       }
     },
@@ -15013,7 +14868,6 @@ var DWEditor = (() => {
     "select",
     "input",
     "button",
-    "details",
     "audio",
     "video",
     "canvas",
@@ -15045,7 +14899,8 @@ var DWEditor = (() => {
     "ul",
     "li",
     "cut",
-    "lj-cut"
+    "lj-cut",
+    "details"
   ]);
   var GENERIC_BLOCK = new Set(GENERIC_BLOCK_TAGS);
   var MODELED_MARK_TAGS = /* @__PURE__ */ new Set([
@@ -15060,7 +14915,12 @@ var DWEditor = (() => {
     "sub",
     "sup"
   ]);
-  var BLOCKISH = /* @__PURE__ */ new Set([...KNOWN_BLOCK_TAGS, ...GENERIC_BLOCK_TAGS, ...RAW_BLOCK_TAGS]);
+  var BLOCKISH = /* @__PURE__ */ new Set([
+    ...KNOWN_BLOCK_TAGS,
+    ...GENERIC_BLOCK_TAGS,
+    ...RAW_BLOCK_TAGS,
+    "summary"
+  ]);
   var BLOCKISH_SELECTOR = Array.from(BLOCKISH).join(",");
   var INLINE_PARENTS = /* @__PURE__ */ new Set([
     ...GENERIC_INLINE_TAGS,
@@ -15072,18 +14932,49 @@ var DWEditor = (() => {
     "h5",
     "h6",
     "li",
+    "summary",
     "a",
     "dw-textblock",
     "dw-inline",
     "dw-style",
     "dw-user"
   ]);
-  var ATTR_NAME = /^[a-zA-Z_:][-a-zA-Z0-9_:.]*$/;
-  function balanceUserTags(html) {
-    return html.replace(/<\/(?:lj|user)>/gi, "").replace(
-      /<(user|lj)(?=[\s/>])([^>]*?)\/?>/gi,
-      (m, tag, attrs) => '<dw-user data-dw-tag="' + tag.toLowerCase() + '"' + attrs + "></dw-user>"
+  var madeHere = "data-dw-made";
+  function chooseMark(source) {
+    const taken = /* @__PURE__ */ new Set();
+    const marker = /data-dw-made(\d*)/gi;
+    let match;
+    while ((match = marker.exec(source)) !== null) taken.add(match[1]);
+    let number = "";
+    for (let i2 = 0; taken.has(number); i2++) number = String(i2);
+    return madeHere = "data-dw-made" + number;
+  }
+  var SP = " \\t\\n\\f\\r";
+  var ATTR_VALUE = `"[^"]*"|'[^']*'|[^${SP}>"'][^${SP}>]*(?![^${SP}>])|(?=>)`;
+  var TAG_BODY = `(?:[${SP}/]|[^${SP}/>][^${SP}/>=]*(?![^${SP}/>=])(?:[${SP}]*=[${SP}]*(?:${ATTR_VALUE})|(?![${SP}]*=)))*`;
+  function tagScan(...wanted) {
+    return new RegExp(
+      [
+        // Comments, and what the browser reads as one.
+        "<!--(?:-?>|[\\s\\S]*?(?:--!?>|$))",
+        "<(?:[!?]|/(?![a-z]))[^>]*(?:>|$)",
+        // Elements holding text rather than markup, closed or not.
+        `<(script|style|textarea|xmp|title|iframe|noembed|noframes)(?![^${SP}/>])${TAG_BODY}>[\\s\\S]*?(?:</\\1(?![^${SP}/>])(?:${TAG_BODY}>|[\\s\\S]*$)|$)`,
+        `<plaintext(?![^${SP}/>])[\\s\\S]*$`,
+        ...wanted,
+        // A tag never finished takes the rest.
+        "</?[a-z][\\s\\S]*$"
+      ].join("|"),
+      "gi"
     );
+  }
+  var ANY_TAG = `</?[a-z][^${SP}/>]*(?![^${SP}/>])${TAG_BODY}>`;
+  var USER_SCAN = tagScan(`<(user|lj)(?=[${SP}/>])(${TAG_BODY})>`, ANY_TAG);
+  function balanceUserTags(html) {
+    return html.replace(USER_SCAN, (m, raw, tag, attrs) => {
+      if (!tag) return /^<\/(?:lj|user)>$/i.test(m) ? "" : m;
+      return "<dw-user " + madeHere + '="' + tag.toLowerCase() + '"' + attrs.replace(/\/$/, "") + "></dw-user>";
+    });
   }
   function balancePollTags(html) {
     return html.replace(
@@ -15091,67 +14982,55 @@ var DWEditor = (() => {
       (m, tag) => '<dw-poll-ref data-dw-tag="' + tag + '"></dw-poll-ref>'
     );
   }
-  var ATTRS = `((?:\\s+[^\\s=>/]+(?:\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s>]+))?)*)\\s*\\/?>`;
-  var CUT_TAG = new RegExp(
-    "<!--[\\s\\S]*?-->|<(script|style|textarea|xmp|title)\\b[\\s\\S]*?<\\/\\1\\s*>|<(\\/?)(lj-)?cut(?![\\w-])" + ATTRS + "|<\\/?[a-zA-Z][\\w:-]*" + ATTRS.replace("((", "(?:("),
-    "gi"
-  );
-  var TABLE_SCAN = /<!--[\s\S]*?-->|<(script|style|textarea|xmp|title)\b[\s\S]*?<\/\1\s*>|<(\/?)([a-zA-Z][\w:-]*)(?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*\s*\/?>/g;
+  var CUT_TAG = tagScan(`<(/?)(lj-)?cut(?![^${SP}/>])(${TAG_BODY})>`, ANY_TAG);
+  var TABLE_SCAN = tagScan(`<(/?)([a-z][^${SP}/>]*)(?![^${SP}/>])${TAG_BODY}>`);
   var keptTables = [];
   function keepTablesWithStrayCuts(html) {
     const stack = [];
     const bad = [];
     const endCell = (t) => {
-      if (t.inCell && t.cuts != 0)
-        t.bad = true;
+      if (t.inCell && t.cuts != 0) t.bad = true;
       t.inCell = false;
       t.cuts = 0;
     };
     let m;
     TABLE_SCAN.lastIndex = 0;
     while (m = TABLE_SCAN.exec(html)) {
-      if (!m[3])
-        continue;
+      if (!m[3]) continue;
       const name = m[3].toLowerCase();
       const close2 = !!m[2];
       const t = stack[stack.length - 1];
       if (name == "table") {
-        if (!close2)
-          stack.push({ start: m.index, inCell: false, cuts: 0, bad: false });
+        if (!close2) stack.push({ start: m.index, inCell: false, cuts: 0, bad: false });
         else if (t) {
           endCell(t);
           stack.pop();
-          if (t.bad)
-            bad.push([t.start, m.index + m[0].length]);
+          if (t.bad) bad.push([t.start, m.index + m[0].length]);
         }
       } else if (!t) {
         continue;
       } else if (name == "td" || name == "th") {
         endCell(t);
-        if (!close2)
-          t.inCell = true;
+        if (!close2) t.inCell = true;
       } else if (name == "tr" || name == "tbody" || name == "thead" || name == "tfoot") {
         endCell(t);
       } else if (name == "cut" || name == "lj-cut") {
-        if (!t.inCell)
-          t.bad = true;
-        else if ((t.cuts += close2 ? -1 : 1) < 0)
-          t.bad = true;
+        if (!t.inCell) t.bad = true;
+        else if ((t.cuts += close2 ? -1 : 1) < 0) t.bad = true;
       }
     }
     stack.forEach((t) => {
       endCell(t);
-      if (t.bad)
-        bad.push([t.start, html.length]);
+      if (t.bad) bad.push([t.start, html.length]);
     });
     bad.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
     let out = "";
     let at = 0;
     bad.forEach(([start, end]) => {
-      if (start < at)
-        return;
+      if (start < at) return;
       out += html.slice(at, start);
-      out += '<dw-kept-table data-key="' + keptTables.length + '"></dw-kept-table>';
+      out += "<dw-kept-table " + madeHere + '="" data-key="' + keptTables.length + '">';
+      out += "</dw-kept-table>";
       keptTables.push(html.slice(start, end));
       at = end;
     });
@@ -15159,11 +15038,9 @@ var DWEditor = (() => {
   }
   function markCutTags(html) {
     return html.replace(CUT_TAG, (m, raw, close2, lj, attrs) => {
-      if (raw || attrs === void 0)
-        return m;
+      if (raw || attrs === void 0) return m;
       const tag = (lj || "") + "cut";
-      if (close2)
-        return '<dw-cut-close data-dw-tag="' + tag + '"></dw-cut-close>';
+      if (close2) return '<dw-cut-close data-dw-tag="' + tag + '"></dw-cut-close>';
       return '<dw-cut-open data-dw-tag="' + tag + '" data-dw-attrs="' + attrs.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"></dw-cut-open>';
     });
   }
@@ -15182,41 +15059,41 @@ var DWEditor = (() => {
     cut.setAttribute("data-dw-" + side, edgeSpace(para, side == "lead") ? "space" : "1");
   }
   function childOf(ancestor, node) {
-    while (node && node.parentNode != ancestor)
-      node = node.parentNode;
+    while (node && node.parentNode != ancestor) node = node.parentNode;
     return node;
   }
   function cutFromMarker(marker) {
     const tpl = document.createElement("template");
     tpl.innerHTML = "<" + marker.getAttribute("data-dw-tag") + marker.getAttribute("data-dw-attrs") + ">";
     const parsed = tpl.content.firstChild;
-    const cut = document.createElement("cut");
+    const cut = marker.ownerDocument.createElement("cut");
     if (parsed && parsed.nodeType == 1)
       Array.from(parsed.attributes).forEach((a) => {
-        if (a.name.indexOf("data-dw-") != 0)
+        if (a.name.indexOf("data-dw-") == 0) return;
+        try {
           cut.setAttribute(a.name, a.value);
+        } catch (e) {
+        }
       });
     return cut;
   }
+  var splitByCut = /* @__PURE__ */ new WeakSet();
   function pairCutMarkers(root) {
     const pairs = [];
     const stack = [];
     root.querySelectorAll("dw-cut-open, dw-cut-close").forEach((m) => {
-      if (m.localName == "dw-cut-open")
-        stack.push(m);
-      else if (stack.length)
-        pairs.push([stack.pop(), m]);
-      else
-        m.remove();
+      if (m.localName == "dw-cut-open") stack.push(m);
+      else if (stack.length) pairs.push([stack.pop(), m]);
+      else m.remove();
     });
     while (stack.length) {
-      const end = document.createElement("dw-cut-close");
+      const end = root.ownerDocument.createElement("dw-cut-close");
       root.appendChild(end);
       pairs.push([stack.pop(), end]);
     }
     pairs.forEach(([open, close2]) => {
       const cut = cutFromMarker(open);
-      const range = document.createRange();
+      const range = root.ownerDocument.createRange();
       range.setStartAfter(open);
       range.setEndBefore(close2);
       const ancestor = range.commonAncestorContainer;
@@ -15238,23 +15115,19 @@ var DWEditor = (() => {
       const before = childOf(ancestor, open);
       const after = childOf(ancestor, close2);
       ancestor.insertBefore(cut, before.nextSibling);
+      [cut, before, after].forEach((node) => node && splitByCut.add(node));
       open.remove();
       close2.remove();
       if (isParagraph(before)) {
-        if (hasContent(before))
-          setJoin(cut, "lead", before);
-        else
-          before.remove();
+        if (hasContent(before)) setJoin(cut, "lead", before);
+        else before.remove();
       }
       if (after && isParagraph(after)) {
-        if (hasContent(after))
-          setJoin(cut, "tail", after);
-        else
-          after.remove();
+        if (hasContent(after)) setJoin(cut, "tail", after);
+        else after.remove();
       }
       [cut.firstChild, cut.lastChild].forEach((piece) => {
-        if (isParagraph(piece) && !hasContent(piece) && cut.childNodes.length > 1)
-          piece.remove();
+        if (isParagraph(piece) && !hasContent(piece) && cut.childNodes.length > 1) piece.remove();
       });
     });
   }
@@ -15262,52 +15135,48 @@ var DWEditor = (() => {
     const parent = cut.parentNode;
     if (isParagraph(parent)) {
       const tail2 = parent.cloneNode(false);
-      while (cut.nextSibling)
-        tail2.appendChild(cut.nextSibling);
+      while (cut.nextSibling) tail2.appendChild(cut.nextSibling);
       parent.after(cut);
       cut.after(tail2);
-      if (hasContent(parent))
-        setJoin(cut, "lead", parent);
+      if (hasContent(parent)) setJoin(cut, "lead", parent);
       else {
         const prev = parent.previousElementSibling;
-        if (prev && prev.localName == "cut")
-          prev.removeAttribute("data-dw-tail");
+        if (prev && prev.localName == "cut") prev.removeAttribute("data-dw-tail");
         parent.remove();
       }
-      if (hasContent(tail2))
-        setJoin(cut, "tail", tail2);
-      else
-        tail2.remove();
+      if (hasContent(tail2)) setJoin(cut, "tail", tail2);
+      else tail2.remove();
       return;
     }
-    if (cut.hasAttribute("data-dw-lead") || cut.hasAttribute("data-dw-tail"))
-      return;
+    if (cut.hasAttribute("data-dw-lead") || cut.hasAttribute("data-dw-tail")) return;
     const run2 = (step) => {
       const nodes2 = [];
-      for (let n = cut[step]; n && !isBlockish(n); n = n[step])
-        nodes2.push(n);
+      for (let n = cut[step]; n && !isBlockish(n); n = n[step]) nodes2.push(n);
       return nodes2;
     };
     const before = run2("previousSibling").reverse();
     const after = run2("nextSibling");
     const wrap2 = (nodes2) => {
-      const p = document.createElement("p");
+      const p = cut.ownerDocument.createElement("p");
       nodes2[0].before(p);
       nodes2.forEach((n) => p.appendChild(n));
       return hasContent(p) ? p : (p.replaceWith(...p.childNodes), null);
     };
     const lead = before.length && wrap2(before);
     const tail = after.length && wrap2(after);
-    if (lead)
-      setJoin(cut, "lead", lead);
-    if (tail)
-      setJoin(cut, "tail", tail);
+    if (lead) setJoin(cut, "lead", lead);
+    if (tail) setJoin(cut, "tail", tail);
   }
   function restoreUserTags(html) {
-    return html.replace(
-      /<dw-user data-dw-tag="(user|lj)"([^>]*)><\/dw-user>/g,
-      (m, tag, attrs) => "<" + tag + attrs + ">"
-    ).replace(
+    const table = new RegExp(
+      "<dw-kept-table " + madeHere + '="" data-key="(\\d+)"></dw-kept-table>',
+      "g"
+    );
+    const user = new RegExp(
+      "<dw-user " + madeHere + '="(user|lj)"(' + TAG_BODY + ")></dw-user>",
+      "g"
+    );
+    return html.replace(table, (m, key2) => keptTables[+key2]).replace(user, (m, tag, attrs) => "<" + tag + attrs + ">").replace(
       /<dw-poll-ref data-dw-tag="((?:lj-)?poll-\d+)"><\/dw-poll-ref>/g,
       (m, tag) => "<" + tag + ">"
     ).replace(/(<cut\b[^>]*?) data-dw-(?:lead|tail)="[^"]*"/g, "$1").replace(/(<cut\b[^>]*?) data-dw-(?:lead|tail)="[^"]*"/g, "$1");
@@ -15323,35 +15192,29 @@ var DWEditor = (() => {
     return span;
   }
   function isBlockish(node) {
-    if (node.nodeType != 1)
-      return false;
+    if (node.nodeType != 1) return false;
     const tag = node.localName;
-    if (BLOCKISH.has(tag))
-      return true;
+    if (BLOCKISH.has(tag)) return true;
     return tag.indexOf("dw-") == 0 && tag != "dw-user" && tag != "dw-inline" && tag != "dw-style" && tag != "dw-raw-inline";
   }
   function validAttrs(el) {
-    for (let i = 0; i < el.attributes.length; i++)
-      if (!ATTR_NAME.test(el.attributes[i].name))
-        return false;
+    for (let i2 = 0; i2 < el.attributes.length; i2++)
+      if (!ATTR_NAME.test(el.attributes[i2].name)) return false;
     return true;
   }
   function allAttrs(el) {
-    const extra = {};
-    for (let i = 0; i < el.attributes.length; i++)
-      extra[el.attributes[i].name] = el.attributes[i].value;
-    return extra;
+    const attrs = /* @__PURE__ */ Object.create(null);
+    for (const attr of Array.from(el.attributes)) attrs[attr.name] = attr.value;
+    return attrs;
   }
   function stashAttrs(el, modeled) {
-    const extra = {};
+    const extra = /* @__PURE__ */ Object.create(null);
     Array.from(el.attributes).forEach((attr) => {
-      if (modeled.indexOf(attr.name) >= 0)
-        return;
+      if (modeled.indexOf(attr.name) >= 0) return;
       extra[attr.name] = attr.value;
       el.removeAttribute(attr.name);
     });
-    if (Object.keys(extra).length)
-      el.setAttribute("data-dw-x", JSON.stringify(extra));
+    if (Object.keys(extra).length) el.setAttribute("data-dw-x", JSON.stringify(extra));
   }
   function isEmpty2(el) {
     return !el.querySelector("*") && el.textContent == "";
@@ -15361,42 +15224,36 @@ var DWEditor = (() => {
   }
   function isSimplePre(el) {
     return Array.from(el.childNodes).every((child) => {
-      if (child.nodeType == 3)
-        return true;
+      if (child.nodeType == 3) return true;
       return child.nodeType == 1 && child.localName == "code" && child.attributes.length == 0 && Array.from(child.childNodes).every((c) => c.nodeType == 3);
     });
   }
   function classifyBlock(el) {
+    return classifyNodes(Array.from(el.childNodes));
+  }
+  function classifyNodes(nodes2) {
     let blocks = 0;
     let inlines = 0;
-    Array.from(el.childNodes).forEach((child) => {
+    nodes2.forEach((child) => {
       if (child.nodeType == 3) {
-        if (child.nodeValue.trim() != "")
-          inlines++;
+        if (child.nodeValue.trim() != "") inlines++;
       } else if (child.nodeType == 1) {
-        if (isBlockish(child))
-          blocks++;
-        else
-          inlines++;
+        if (isBlockish(child)) blocks++;
+        else inlines++;
       }
     });
-    if (blocks && inlines)
-      return "raw";
+    if (blocks && inlines) return "raw";
     return blocks ? "container" : "textblock";
   }
   function isModeledMark(el) {
-    if (el.localName == "a")
-      return el.hasAttribute("href");
-    if (el.localName == "dw-style")
-      return true;
+    if (el.localName == "a") return el.hasAttribute("href");
+    if (el.localName == "dw-style") return true;
     return MODELED_MARK_TAGS.has(el.localName) && el.attributes.length == 0;
   }
   function hasModeledAncestor(el) {
     for (let node = el.parentNode; node && node.nodeType == 1; node = node.parentNode) {
-      if (isModeledMark(node))
-        return true;
-      if (!INLINE_PARENTS.has(node.localName))
-        return false;
+      if (isModeledMark(node)) return true;
+      if (!INLINE_PARENTS.has(node.localName)) return false;
     }
     return false;
   }
@@ -15420,15 +15277,12 @@ var DWEditor = (() => {
     return Array.from(el.querySelectorAll("*")).some(isModeledMark);
   }
   function toPlaceholder(el, placeholderTag, inner) {
-    const placeholder = document.createElement(placeholderTag);
+    const placeholder = el.ownerDocument.createElement(placeholderTag);
     placeholder.setAttribute("data-dw-tag", el.localName);
-    if (inner)
-      placeholder.setAttribute("data-dw-inner", "1");
+    if (inner) placeholder.setAttribute("data-dw-inner", "1");
     const extra = allAttrs(el);
-    if (Object.keys(extra).length)
-      placeholder.setAttribute("data-dw-x", JSON.stringify(extra));
-    while (el.firstChild)
-      placeholder.appendChild(el.firstChild);
+    if (Object.keys(extra).length) placeholder.setAttribute("data-dw-x", JSON.stringify(extra));
+    while (el.firstChild) placeholder.appendChild(el.firstChild);
     el.replaceWith(placeholder);
     walk(placeholder);
   }
@@ -15444,18 +15298,13 @@ var DWEditor = (() => {
   function isTextStyleSpan(el) {
     if (el.localName != "span" || el.attributes.length != 1 || !el.hasAttribute("style"))
       return false;
-    if (!textStyleFromCSS(el.getAttribute("style")))
-      return false;
-    if (el.querySelector("a[href]"))
-      return false;
+    if (!textStyleFromCSS(el.getAttribute("style"))) return false;
+    if (el.querySelector("a[href]")) return false;
     for (let node = el.parentNode; node && node.nodeType == 1; node = node.parentNode) {
       const tag = node.localName;
-      if (tag == "a" && node.hasAttribute("href"))
-        continue;
-      if (tag == "dw-style" || tag == "dw-inline" || isModeledMark(node))
-        return false;
-      if (!INLINE_PARENTS.has(tag))
-        break;
+      if (tag == "a" && node.hasAttribute("href")) continue;
+      if (tag == "dw-style" || tag == "dw-inline" || isModeledMark(node)) return false;
+      if (!INLINE_PARENTS.has(tag)) break;
     }
     return true;
   }
@@ -15469,15 +15318,13 @@ var DWEditor = (() => {
     );
   }
   function spanOf(cell, name) {
-    if (!cell.hasAttribute(name))
-      return 1;
+    if (!cell.hasAttribute(name)) return 1;
     const value = cell.getAttribute(name).trim();
     return SPAN_VALUE.test(value) ? +value : 0;
   }
   var KEEPS_WHITESPACE = /white-space\s*:\s*(pre|pre-wrap|pre-line|break-spaces)\b/i;
   function styleText(el) {
-    if (el.hasAttribute("style"))
-      return el.getAttribute("style");
+    if (el.hasAttribute("style")) return el.getAttribute("style");
     try {
       return (JSON.parse(el.getAttribute("data-dw-x") || "{}") || {}).style || "";
     } catch (e) {
@@ -15496,15 +15343,14 @@ var DWEditor = (() => {
     if (!validAttrs(table) || !onlyChildren(table, ["tbody"]) || keepsWhitespace(table))
       return null;
     const bodies = Array.from(table.children);
-    if (bodies.length != 1 || bodies[0].attributes.length)
-      return null;
+    if (bodies.length != 1 || bodies[0].attributes.length) return null;
     const body = bodies[0];
-    if (!onlyChildren(body, ["tr"]))
-      return null;
+    if (!onlyChildren(body, ["tr"])) return null;
     const rows = Array.from(body.children);
-    if (!rows.length)
-      return null;
+    if (!rows.length) return null;
     const grid = [];
+    const seen = /* @__PURE__ */ new Map();
+    const opensMixed = (cell) => openWrappers && !tableLoadsImages(table, seen) && holdsCellContent(cell);
     for (let r = 0; r < rows.length; r++) {
       const row = rows[r];
       if (!validAttrs(row) || !onlyChildren(row, ["td", "th"]) || !row.children.length)
@@ -15512,20 +15358,17 @@ var DWEditor = (() => {
       grid[r] = grid[r] || [];
       let col = 0;
       for (const cell of Array.from(row.children)) {
-        if (!validAttrs(cell) || classifyBlock(cell) == "raw")
-          return null;
+        if (!validAttrs(cell)) return null;
+        if (classifyBlock(cell) == "raw" && !opensMixed(cell)) return null;
         const colspan = spanOf(cell, "colspan");
         const rowspan = spanOf(cell, "rowspan");
-        if (!colspan || !rowspan || r + rowspan > rows.length)
-          return null;
-        while (grid[r][col])
-          col++;
-        for (let i = 0; i < rowspan; i++) {
-          grid[r + i] = grid[r + i] || [];
+        if (!colspan || !rowspan || r + rowspan > rows.length) return null;
+        while (grid[r][col]) col++;
+        for (let i2 = 0; i2 < rowspan; i2++) {
+          grid[r + i2] = grid[r + i2] || [];
           for (let j = 0; j < colspan; j++) {
-            if (grid[r + i][col + j])
-              return null;
-            grid[r + i][col + j] = true;
+            if (grid[r + i2][col + j]) return null;
+            grid[r + i2][col + j] = true;
           }
         }
         col += colspan;
@@ -15533,59 +15376,588 @@ var DWEditor = (() => {
     }
     const width = grid[0].length;
     for (const line of grid) {
-      if (line.length != width)
-        return null;
-      for (let c = 0; c < width; c++)
-        if (!line[c])
-          return null;
+      if (line.length != width) return null;
+      for (let c = 0; c < width; c++) if (!line[c]) return null;
     }
     return rows;
   }
   function visitTable(table) {
     const rows = tableRows(table);
-    if (!rows)
-      return replaceRaw(table, true);
+    if (!rows) return replaceRaw(table, true);
     stashAttrs(table, []);
     rows.forEach((row) => {
       stashAttrs(row, []);
       Array.from(row.children).forEach((cell) => {
-        const loose = classifyBlock(cell) == "container";
+        const kind = classifyBlock(cell);
+        const loose = kind != "textblock";
         stashAttrs(cell, ["colspan", "rowspan"]);
-        if (cell.hasAttribute("colspan"))
-          cell.setAttribute("colspan", spanOf(cell, "colspan"));
-        if (cell.hasAttribute("rowspan"))
-          cell.setAttribute("rowspan", spanOf(cell, "rowspan"));
-        if (loose)
-          cell.setAttribute("data-dw-loose", "1");
-        walk(cell);
+        if (cell.hasAttribute("colspan")) cell.setAttribute("colspan", spanOf(cell, "colspan"));
+        if (cell.hasAttribute("rowspan")) cell.setAttribute("rowspan", spanOf(cell, "rowspan"));
+        if (loose) cell.setAttribute("data-dw-loose", "1");
+        if (kind == "raw") wrapLines(cell);
+        else walk(cell);
       });
     });
   }
+  function visitDetails(el) {
+    const nodes2 = Array.from(el.childNodes);
+    const summary = nodes2.find((node) => !isSpace(node) && node.nodeType != 8);
+    if (!summary || summary.localName != "summary" || !validAttrs(summary) || hasBlockDescendant(summary))
+      return replaceRaw(el, true);
+    const body = nodes2.slice(nodes2.indexOf(summary) + 1);
+    const kind = classifyNodes(body);
+    if (kind == "raw") return replaceRaw(el, true);
+    stashAttrs(el, []);
+    stashAttrs(summary, []);
+    walk(summary);
+    if (kind == "container") {
+      el.setAttribute("data-dw-loose", "1");
+      body.filter((node) => node.nodeType == 1).forEach(visit);
+    } else if (body.some((node) => !isSpace(node) && node.nodeType != 8)) {
+      const paragraph = el.ownerDocument.createElement("p");
+      body.forEach((node) => paragraph.appendChild(node));
+      el.appendChild(paragraph);
+      walk(paragraph);
+    }
+  }
+  var WRAPPER_MARKS = /* @__PURE__ */ new Set(["b", "strong", "i", "em", "u", "s", "strike", "code", "sub", "sup"]);
+  var WRAPPER_BLOCK = /^(?:p|h[1-6]|dw-bare)$/;
+  var openWrappers = false;
+  function isSpace(node) {
+    return node.nodeType == 3 && !/[^ \t\n\r\f]/.test(node.data);
+  }
+  function isModeledUser(node) {
+    const placeholder = node.localName == "dw-user";
+    if (placeholder && !node.hasAttribute(madeHere) || node.firstChild) return false;
+    let names = 0;
+    const fits = Array.from(node.attributes).every((a) => {
+      if (placeholder && a.name == madeHere) return true;
+      if (/^(?:name|user|comm)$/.test(a.name)) names++;
+      else if (a.name != "site") return false;
+      return a.value !== "";
+    });
+    return fits && names == 1;
+  }
+  function isPlainLine(node) {
+    var _a;
+    if (node.nodeType == 3) return true;
+    if (node.nodeType != 1) return false;
+    if (node.dwInline !== void 0) {
+      const piece = document.createElement("template");
+      chooseMark(node.dwInline);
+      piece.innerHTML = balanceUserTags(node.dwInline);
+      return Array.from(piece.content.childNodes).every(isPlainLine);
+    }
+    const tag = node.localName;
+    if (tag == "dw-user" || tag == "user") return isModeledUser(node);
+    if ((tag == "sup" || tag == "sub") && ((_a = node.parentElement) == null ? void 0 : _a.closest("sup, sub"))) return false;
+    if (tag == "br") return !node.attributes.length;
+    if (tag == "a") {
+      const fits = (a) => (a.name == "href" || a.name == "title" && a.value !== "") && safeForView(a.value);
+      if (!node.hasAttribute("href") || !Array.from(node.attributes).every(fits)) return false;
+    } else if (tag == "font") {
+      const fits = (a) => /^(?:color|face|size)$/.test(a.name) && safeForView(a.value);
+      if (!Array.from(node.attributes).every(fits)) return false;
+    } else if (!(WRAPPER_MARKS.has(tag) && !node.attributes.length)) {
+      if (!isTextStyleSpan(node)) return false;
+      if (!appliesOnly(node.getAttribute("style"), Object.keys(TEXT_STYLE_PROPS))) return false;
+    }
+    return node.childNodes.length > 0 && Array.from(node.childNodes).every(isPlainLine);
+  }
+  function isLineBlock(node) {
+    if (!WRAPPER_BLOCK.test(node.localName)) return false;
+    const plain = Array.from(node.attributes).every((a) => {
+      const decls = a.name == "style" && parseStyle(a.value);
+      const fits = ([prop, value]) => BLOCK_STYLE_PROPS.includes(prop) && (prop != "text-align" || ALIGNMENTS.includes(value.toLowerCase()));
+      return !!decls && decls.every(fits) && appliesOnly(a.value, BLOCK_STYLE_PROPS);
+    });
+    return plain && Array.from(node.childNodes).every(isPlainLine);
+  }
+  function breaksLine(el, atEnd) {
+    for (let node = el; node; node = atEnd ? node.lastChild : node.firstChild)
+      if (/^(?:br|p|h[1-6])$/.test(node.localName)) return true;
+    return false;
+  }
+  function atLineBreak(cut, before) {
+    const step = before ? "previousSibling" : "nextSibling";
+    let near = cut[step];
+    while (near && isSpace(near)) near = near[step];
+    return !near || breaksLine(near, before) || breaksLine(cut, !before);
+  }
+  function breaksNoLine(el) {
+    return el.hasAttribute("hidden") || (el.getAttribute("class") || "").split(/[ \t\n\f\r]+/).some((c) => HIDING_CLASS.test(c)) || appliedStyle(styleText(el)).some(([prop]) => prop == "display");
+  }
+  function isWrapperBlock(node) {
+    if (isLineBlock(node)) return true;
+    if (node.nodeType == 1 && breaksNoLine(node)) return false;
+    const tag = node.localName;
+    if (tag == "hr") return true;
+    if (!/^(?:ul|ol|li|blockquote|div|center)$/.test(tag)) return false;
+    const children = Array.from(node.childNodes).filter((child) => !isSpace(child));
+    if (/^[ou]l$/.test(tag))
+      return children.every((child) => child.localName == "li" && isWrapperBlock(child));
+    if (tag == "li") {
+      const list = children.findIndex((child) => /^[ou]l$/.test(child.localName));
+      if (list > 0)
+        return children.slice(0, list).every((c) => isPlainLine(c) || isWrapperBlock(c)) && children.slice(list).every((c) => /^[ou]l$/.test(c.localName) && isWrapperBlock(c));
+      return children.every((child) => isPlainLine(child) || isWrapperBlock(child));
+    }
+    return children.every(isPlainLine) || children.every(isWrapperBlock);
+  }
+  function holdsCellContent(cell) {
+    return Array.from(cell.childNodes).every(
+      (child) => isWrapperBlock(child) || isPlainLine(child)
+    );
+  }
+  function tableLoadsImages(table, seen) {
+    if (!seen.has(table)) seen.set(table, loadsImages(table));
+    return seen.get(table);
+  }
+  function isWrapperCut(cut) {
+    return Array.from(cut.attributes).every((a) => a.name == "text") && hasContent(cut) && Array.from(cut.childNodes).every((child) => isWrapperBlock(child) || isPlainLine(child));
+  }
+  function followsCut(cut) {
+    let prev = cut.previousSibling;
+    while (prev && isSpace(prev)) prev = prev.previousSibling;
+    return !!prev && prev.localName == "cut";
+  }
+  function holdsWrapperContent(el) {
+    return Array.from(el.children).some(
+      (child) => child.localName != "dw-bare" && isBlockish(child)
+    ) && Array.from(el.childNodes).every(
+      (child) => child.localName == "cut" ? !followsCut(child) && isWrapperCut(child) : isWrapperBlock(child) || isPlainLine(child)
+    );
+  }
+  function isLoose(node) {
+    if (node.nodeType == 3) return !isSpace(node);
+    return node.nodeType == 1 && !isBlockish(node);
+  }
+  function isCutList(el) {
+    if (!openWrappers || el.localName != "div" || el.parentNode.nodeType != 11) return false;
+    const children = Array.from(el.childNodes);
+    if (splitByCut.has(el) || children.some((child) => splitByCut.has(child))) return false;
+    return children.some(
+      (child) => child.localName == "cut" && Array.from(child.childNodes).some(isLoose)
+    );
+  }
+  var NOT_IN_WRAPPER = /^(?:id|name|hidden|inert|popover|contenteditable)$|^on|^data-dw-/i;
+  var HIDING_CLASS = /^(?:hide|invisible|display_none|ljhidden|ui-helper-hidden|reveal-modal(?:-bg)?|inactive-component|show-on-focus)$|^(?:hide|hidden|show|visible)-for-/;
+  function refusedInWrapper(a) {
+    if (NOT_IN_WRAPPER.test(a.name) || !safeForView(a.value)) return true;
+    if (a.name == "style") return !appliesOnly(a.value, WRAPPER_PROPS);
+    if (a.name == "dir") return !wrapperDirection({ dir: a.value });
+    if (a.name == "class")
+      return a.value.split(/[ \t\n\f\r]+/).some((name) => HIDING_CLASS.test(name));
+    return false;
+  }
+  function isMixedWrapper(el) {
+    if (!openWrappers || !/^(?:div|center)$/.test(el.localName) || el.parentNode.nodeType != 11)
+      return false;
+    if (Array.from(el.attributes).some(refusedInWrapper) || loadsImages(el)) return false;
+    if (splitByCut.has(el) || keepsWhitespace(el) || !holdsWrapperContent(el)) return false;
+    const children = Array.from(el.childNodes);
+    if (children.some((child) => splitByCut.has(child))) return false;
+    const cuts = children.filter((child) => child.localName == "cut");
+    return cuts.every((cut) => atLineBreak(cut, true) && atLineBreak(cut, false));
+  }
+  function wrapLines(parent) {
+    const lines = [];
+    let line = null;
+    Array.from(parent.childNodes).forEach((node) => {
+      if (node.localName == "cut") {
+        line = null;
+      } else if (node.nodeType == 1 && isBlockish(node)) {
+        line = null;
+        visit(node);
+      } else if (line || !isSpace(node)) {
+        if (!line) {
+          line = parent.ownerDocument.createElement("p");
+          line.setAttribute("data-dw-bare", "1");
+          parent.insertBefore(line, node);
+          lines.push(line);
+        }
+        line.appendChild(node);
+      }
+    });
+    lines.forEach(walk);
+  }
+  function openMixedWrapper(el) {
+    Array.from(el.children).filter((child) => child.localName == "cut").forEach(wrapLines);
+    wrapLines(el);
+    const wrapper = el.ownerDocument.createElement("div");
+    wrapper.setAttribute("data-dw-mixed", "1");
+    wrapper.setAttribute("data-dw-tag", el.localName);
+    const extra = allAttrs(el);
+    if (Object.keys(extra).length) wrapper.setAttribute("data-dw-x", JSON.stringify(extra));
+    while (el.firstChild) wrapper.appendChild(el.firstChild);
+    el.replaceWith(wrapper);
+  }
+  var ABSOLUTE_SIZE = /^(?:xx?-small|small|medium|large|xx?-large|(?:\d*\.)?\d+(?:px|pt))$/i;
+  var SIZE_NEUTRAL = new Set(
+    "span font a b strong i em u s strike p div center blockquote ul ol li cut lj-cut".split(" ")
+  );
+  var USER_ICON = /^(?:(?:https?:)?\/\/(?:www\.)?dreamwidth\.org)?\/img\/silk\/identity\/[\w-]+\.png$/i;
+  var STYLE_LOADS = /url\(|image-set\(|var\(|\\/i;
+  function loadsImages(el) {
+    return [el, ...el.querySelectorAll("*")].some(
+      (node) => node.localName == "img" && (node.hasAttribute("srcset") || !USER_ICON.test(node.getAttribute("src") || "")) || node.hasAttribute("background") || STYLE_LOADS.test(node.getAttribute("style") || "")
+    );
+  }
+  function spanSize(el) {
+    if (el.localName != "span") return null;
+    if (!el.attributes.length) return "";
+    if (el.attributes.length != 1 || !el.hasAttribute("style")) return null;
+    const style = textStyleFromCSS(el.getAttribute("style"));
+    if (!style || style.color || style.background) return null;
+    return ABSOLUTE_SIZE.test(style.fontSize) ? style.fontSize : null;
+  }
+  function setsSize(el) {
+    const style = el.getAttribute("style") || "";
+    if (/(?:^|;)\s*font\s*:/i.test(style)) return false;
+    const size = getStyleProp(parseStyle(style) || [], "font-size");
+    if (size !== null) return ABSOLUTE_SIZE.test(size);
+    return el.localName == "font" && /^[1-7]$/.test(el.getAttribute("size") || "");
+  }
+  function inheritsSize(el) {
+    return !el.hasAttribute("size") && !/(?:^|;)\s*font(?:-size)?\s*:/i.test(el.getAttribute("style") || "");
+  }
+  function needsPush(el) {
+    return hasBlockDescendant(el) || Array.from(el.querySelectorAll("span")).some(
+      (inner) => spanSize(inner) !== null
+    );
+  }
+  function takesSize(el) {
+    return SIZE_NEUTRAL.has(el.localName) && (inheritsSize(el) || setsSize(el));
+  }
+  function canPush(el) {
+    return Array.from(el.querySelectorAll("*")).every(
+      (inner) => !(isBlockish(inner) || hasBlockDescendant(inner)) || takesSize(inner)
+    );
+  }
+  function pushSize(parent, size) {
+    let run2 = null;
+    Array.from(parent.childNodes).forEach((node) => {
+      const element = node.nodeType == 1;
+      const own = element ? spanSize(node) : null;
+      if (element && (own !== null || isBlockish(node) || needsPush(node) && takesSize(node))) {
+        run2 = null;
+        let inner = own || (own === null && setsSize(node) ? "" : size);
+        if (inner && /^[ou]l$/.test(node.localName)) {
+          const style = (node.getAttribute("style") || "").replace(/[;\s]+$/, "");
+          node.setAttribute("style", (style ? style + "; " : "") + "font-size: " + inner + ";");
+          inner = "";
+        }
+        pushSize(node, inner);
+        if (own !== null) {
+          while (node.firstChild) parent.insertBefore(node.firstChild, node);
+          node.remove();
+        }
+      } else if (size && !isSpace(node)) {
+        if (!run2) {
+          run2 = parent.ownerDocument.createElement("span");
+          run2.setAttribute("style", "font-size: " + size + ";");
+          parent.insertBefore(run2, node);
+        }
+        while (run2.nextSibling != node) run2.appendChild(run2.nextSibling);
+        run2.appendChild(node);
+      }
+    });
+  }
+  function flattenFontSizes(el) {
+    const size = spanSize(el);
+    if (size === null || !needsPush(el) || !canPush(el))
+      return Array.from(el.children).forEach(flattenFontSizes);
+    const box = el.ownerDocument.createElement("div");
+    el.replaceWith(box);
+    box.appendChild(el);
+    pushSize(box, "");
+    while (box.firstChild) box.before(box.firstChild);
+    box.remove();
+  }
+  var FONT_SIZES = [
+    "x-small",
+    "small",
+    "medium",
+    "large",
+    "x-large",
+    "xx-large",
+    "xxx-large"
+  ];
+  var INHERITED_PROPS = ["color", "font-family", "font-size", "font-weight", "font-style"];
+  function wrapperFormat(el) {
+    const tag = el.localName;
+    const attrs = Array.from(el.attributes);
+    if (!attrs.length) {
+      if (tag == "b" || tag == "strong") return [["font-weight", "bold"]];
+      if (tag == "i" || tag == "em") return [["font-style", "italic"]];
+    }
+    if (tag == "span") {
+      if (attrs.length != 1 || attrs[0].name != "style") return null;
+      const decls2 = parseStyle(attrs[0].value);
+      const fits = ([prop, value]) => INHERITED_PROPS.includes(prop) && !/!\s*important/i.test(value) && safeForView(value) && !STYLE_LOADS.test(value);
+      return decls2 && decls2.length && decls2.every(fits) ? decls2 : null;
+    }
+    if (tag != "font" || !attrs.length) return null;
+    const decls = [];
+    for (const { name, value } of attrs) {
+      if (name == "color" && /^(?:#[0-9a-f]{3}|#[0-9a-f]{6}|[a-z]+)$/i.test(value))
+        decls.push(["color", value]);
+      else if (name == "face" && /^[\w ,'-]+$/.test(value)) decls.push(["font-family", value]);
+      else if (name == "size" && /^[1-7]$/.test(value))
+        decls.push(["font-size", FONT_SIZES[value - 1]]);
+      else return null;
+    }
+    const asCSS = ([prop, value]) => appliedStyle(prop + ": " + value).length > 0;
+    return decls.every(asCSS) ? decls : null;
+  }
+  function isCutTag(node) {
+    return node.localName == "cut" || node.localName == "lj-cut";
+  }
+  function takesFormat(block, decls) {
+    if (!/^(?:p|div|center|blockquote|ul|ol)$/.test(block.localName)) return false;
+    const own = parseStyle(block.getAttribute("style"));
+    if (!own) return false;
+    const asks = ([prop, value]) => decls.some(([p]) => p == prop) && /^(?:inherit|unset|revert)/i.test(value);
+    if (own.some(asks)) return false;
+    const sizes = decls.some(([prop]) => prop == "font-size");
+    return !sizes || !own.some(([prop]) => prop == "font" || prop == "font-size");
+  }
+  function canHandDown(parent, decls) {
+    return Array.from(parent.children).every((child) => {
+      if (isCutTag(child)) return canHandDown(child, decls);
+      if (isBlockish(child)) return takesFormat(child, decls);
+      return !hasBlockDescendant(child);
+    });
+  }
+  function handDown(parent, wrapper, decls) {
+    let run2 = [];
+    const endRun = () => {
+      if (run2.some((n) => n.nodeType == 1 ? n.localName != "br" : !isSpace(n))) {
+        const copy2 = wrapper.cloneNode(false);
+        run2[0].before(copy2);
+        run2.forEach((n) => copy2.appendChild(n));
+      }
+      run2 = [];
+    };
+    Array.from(parent.childNodes).forEach((node) => {
+      if (isCutTag(node)) {
+        endRun();
+        handDown(node, wrapper, decls);
+      } else if (node.nodeType == 1 && isBlockish(node)) {
+        endRun();
+        const own = parseStyle(node.getAttribute("style"));
+        const added = decls.filter(([prop]) => getStyleProp(own, prop) === null);
+        if (added.length) node.setAttribute("style", formatStyle(added.concat(own)));
+      } else if (run2.length || !isSpace(node)) {
+        run2.push(node);
+      }
+    });
+    endRun();
+  }
+  function blocksUnder(parent) {
+    return Array.from(parent.children).reduce(
+      (n, child) => n + (isCutTag(child) ? blocksUnder(child) : isBlockish(child) ? 1 : 0),
+      0
+    );
+  }
+  function fitsDiv(el) {
+    const isBlock = (n) => n.nodeType == 1 && isBlockish(n) && !isCutTag(n);
+    return ["previousSibling", "nextSibling"].every((side) => {
+      let outside = el[side];
+      while (outside && isSpace(outside)) outside = outside[side];
+      if (!outside || outside.localName == "br" || isBlock(outside)) return true;
+      const before = side == "previousSibling";
+      let inside = before ? el.firstChild : el.lastChild;
+      while (inside && isSpace(inside)) inside = inside[before ? "nextSibling" : "previousSibling"];
+      return !!inside && isBlock(inside);
+    });
+  }
+  function pushWrappers(el) {
+    Array.from(el.children).forEach(pushWrappers);
+    const decls = wrapperFormat(el);
+    if (!decls || !hasBlockDescendant(el) || !canHandDown(el, decls) || keepsWhitespace(el))
+      return;
+    if (blocksUnder(el) > 1) {
+      if (!fitsDiv(el)) return;
+      const box = el.ownerDocument.createElement("div");
+      box.setAttribute("style", formatStyle(decls));
+      while (el.firstChild) box.appendChild(el.firstChild);
+      el.replaceWith(box);
+      if (classifyBlock(box) == "raw" && !isMixedWrapper(box)) {
+        while (box.firstChild) el.appendChild(box.firstChild);
+        box.replaceWith(el);
+      }
+      return;
+    }
+    handDown(el, el, decls);
+    while (el.firstChild) el.before(el.firstChild);
+    el.remove();
+  }
+  function paragraphRuns(parent) {
+    let run2 = [];
+    const endRun = () => {
+      while (run2.length && isSpace(run2[run2.length - 1])) run2.pop();
+      const last = run2[run2.length - 1];
+      if (last && last.localName == "br") {
+        run2.pop();
+        last.remove();
+      }
+      if (run2.some((n) => n.nodeType == 1 || n.nodeType == 3 && !isSpace(n))) {
+        const p = parent.ownerDocument.createElement("p");
+        run2[0].before(p);
+        run2.forEach((n) => p.appendChild(n));
+      }
+      run2 = [];
+    };
+    Array.from(parent.childNodes).forEach((node) => {
+      if (node.nodeType == 1 && isBlockish(node)) endRun();
+      else if (run2.length || !isSpace(node)) run2.push(node);
+    });
+    endRun();
+  }
+  function asBlocks(source) {
+    paragraphRuns(source);
+    const blocks = source.ownerDocument.createDocumentFragment();
+    while (source.firstChild) blocks.appendChild(source.firstChild);
+    return blocks;
+  }
+  function linkInside(parent, link) {
+    let run2 = null;
+    Array.from(parent.childNodes).forEach((node) => {
+      const holds = node.nodeType == 1 && (isBlockish(node) || hasBlockDescendant(node) || PARTS.test(node.localName) || /^t[dh]$/.test(node.localName));
+      if (holds) {
+        run2 = null;
+        linkInside(node, link);
+      } else if (run2 || !isSpace(node)) {
+        if (!run2) {
+          run2 = link.cloneNode(false);
+          run2.removeAttribute("name");
+          node.before(run2);
+        }
+        run2.appendChild(node);
+      }
+    });
+  }
+  function simplifyElement(el) {
+    const tag = el.localName;
+    if (tag == "table") {
+      if (tableRows(el)) return;
+      const out = el.ownerDocument.createDocumentFragment();
+      Array.from(el.children).filter((child) => child.localName == "caption").forEach((caption) => out.appendChild(asBlocks(caption)));
+      Array.from(el.rows).forEach(
+        (row) => Array.from(row.cells).forEach((cell) => out.appendChild(asBlocks(cell)))
+      );
+      return el.replaceWith(out);
+    }
+    if (tag == "dl") {
+      Array.from(el.querySelectorAll("dt, dd")).forEach((item) => {
+        if (item.closest("dl") == el) item.replaceWith(asBlocks(item));
+      });
+      paragraphRuns(el);
+      return el.replaceWith(...el.childNodes);
+    }
+    if (tag == "td" || tag == "th" || GENERIC_BLOCK.has(tag)) {
+      if (classifyBlock(el) == "raw") paragraphRuns(el);
+      return;
+    }
+    if (isBlockish(el) || tag.indexOf("dw-") == 0 || !hasBlockDescendant(el)) return;
+    const raw = Array.from(el.querySelectorAll("*")).some(
+      (inner) => inner.localName == "dw-kept-table" || RAW_BLOCK_TAGS.has(inner.localName) && !/^(?:table|dl)$/.test(inner.localName)
+    );
+    if (raw) return;
+    if (tag == "a") {
+      const name = el.getAttribute("name");
+      if (name !== null) {
+        const anchor = el.ownerDocument.createElement("a");
+        anchor.setAttribute("name", name);
+        el.before(anchor);
+      }
+      if (el.hasAttribute("href")) linkInside(el, el);
+    }
+    el.replaceWith(...el.childNodes);
+  }
+  var PARTS = /^(?:caption|colgroup|col|thead|tbody|tfoot|tr|dt|dd)$/;
+  var KEPT = Array.from(RAW_BLOCK_TAGS).filter((tag) => tag != "table" && tag != "dl").concat("pre").join(",");
+  function simplify(root) {
+    Array.from(root.querySelectorAll("*")).reverse().forEach((el) => {
+      if (el.parentNode && !PARTS.test(el.localName) && !el.closest(KEPT))
+        simplifyElement(el);
+    });
+  }
+  var PREVIEW_TAGS = new Set(
+    "p div center blockquote br hr h1 h2 h3 h4 h5 h6 pre code ul ol li dl dt dd table caption thead tbody tfoot tr td th b strong i em u s strike sub sup small big".split(" ")
+  );
+  var PREVIEW_OPAQUE = /^(?:script|style|template|noscript|iframe|object|embed|form|input|select|textarea|button|audio|video|canvas|svg|math|map|poll|lj-poll|site-embed|lj-embed|lj-raw|raw-code|dw-poll-ref)$/;
+  function previewHTML(source) {
+    const tpl = document.createElement("template");
+    const html = String(source || "");
+    chooseMark(html);
+    tpl.innerHTML = markCutTags(balanceUserTags(balancePollTags(html)));
+    pairCutMarkers(tpl.content);
+    let text = false;
+    const make = (tag, className, content) => {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (content != null) el.textContent = content;
+      return el;
+    };
+    const copy2 = (from2, into) => {
+      from2.childNodes.forEach((node) => {
+        if (node.nodeType == 3) {
+          if (!isSpace(node)) text = true;
+          return into.appendChild(document.createTextNode(node.data));
+        }
+        if (node.nodeType != 1) return;
+        const tag = node.localName;
+        if (PREVIEW_OPAQUE.test(tag)) {
+          const name = tag == "dw-poll-ref" ? "poll" : tag;
+          return into.appendChild(make("span", "dw-editor-preview-tag", "<" + name + ">"));
+        }
+        let to = into;
+        if (tag == "img") {
+          const alt = node.getAttribute("alt");
+          into.appendChild(make("span", "dw-editor-preview-tag", alt || "<img>"));
+          text = true;
+        } else if (tag == "dw-user" || tag == "user" || tag == "lj") {
+          const name = ["name", "user", "comm"].map((a) => node.getAttribute(a)).find(Boolean);
+          into.appendChild(make("strong", null, name || ""));
+          if (name) text = true;
+        } else if (tag == "a" && node.hasAttribute("href")) {
+          to = into.appendChild(make("span", "dw-editor-preview-link"));
+        } else if (tag == "cut" || tag == "lj-cut") {
+          to = into.appendChild(make("div", "dw-editor-preview-cut"));
+        } else if (PREVIEW_TAGS.has(tag)) {
+          to = into.appendChild(make(tag));
+          ["colspan", "rowspan"].forEach((a) => {
+            if (node.hasAttribute(a)) to.setAttribute(a, node.getAttribute(a));
+          });
+        }
+        copy2(node, to);
+      });
+    };
+    const out = document.createDocumentFragment();
+    copy2(tpl.content, out);
+    return text ? out : null;
+  }
   function visit(el) {
     const tag = el.localName;
-    if (tag == "dw-user")
-      return;
-    if (tag == "dw-kept-table") {
+    if (tag == "dw-user" && el.hasAttribute(madeHere)) return;
+    if (tag == "dw-kept-table" && el.hasAttribute(madeHere)) {
       el.replaceWith(rawBlock(restoreUserTags(keptTables[+el.getAttribute("data-key")])));
       return;
     }
-    if (tag.indexOf("dw-") == 0)
-      return replaceRaw(el);
-    if (tag == "table")
-      return visitTable(el);
-    if (RAW_BLOCK_TAGS.has(tag))
-      return replaceRaw(el, true);
-    if (!validAttrs(el))
-      return replaceRaw(el);
+    if (tag.indexOf("dw-") == 0) return replaceRaw(el);
+    if (tag == "table") return visitTable(el);
+    if (tag == "details") return validAttrs(el) ? visitDetails(el) : replaceRaw(el, true);
+    if (RAW_BLOCK_TAGS.has(tag)) return replaceRaw(el, true);
+    if (!validAttrs(el)) return replaceRaw(el);
     if (tag == "cut" || tag == "lj-cut" || tag == "div" && el.classList.contains("ljcut")) {
-      if (tag == "cut")
-        liftCut(el);
+      if (tag == "cut") liftCut(el);
       walk(el);
       return;
     }
     if (KNOWN_BLOCK_TAGS.has(tag)) {
-      if (tag == "pre" && !isSimplePre(el))
-        return replaceRaw(el, true);
+      if (tag == "pre" && !isSimplePre(el)) return replaceRaw(el, true);
       if (tag == "p") {
         const kids = Array.from(el.childNodes).filter((n) => !(n.nodeType == 3 && !/\S/.test(n.data)));
         if (kids.length == 1 && kids[0].nodeType == 1 && kids[0].localName == "br" && !kids[0].attributes.length)
@@ -15600,48 +15972,48 @@ var DWEditor = (() => {
       return;
     }
     if (tag == "img") {
-      if (!el.hasAttribute("src"))
-        return replaceRaw(el);
+      if (!el.hasAttribute("src")) return replaceRaw(el);
       stashAttrs(el, ["src", "alt", "title", "width", "height"]);
       return;
     }
+    if (tag == "a" && el.hasAttribute("name") && !el.textContent.trim() && // (A line break or image can carry the mark itself.)
+    !el.querySelector("img, br, dw-user, user")) {
+      const inLine = [el.previousSibling, el.nextSibling].some(
+        (n) => n && (n.nodeType == 3 ? !isSpace(n) : n.nodeType == 1 && !isBlockish(n))
+      );
+      return inLine ? el.replaceWith(rawInline(restoreUserTags(el.outerHTML))) : replaceRaw(el);
+    }
     if (tag == "a" && el.hasAttribute("href")) {
-      if (hasBlockDescendant(el))
-        return replaceRaw(el);
+      if (hasBlockDescendant(el)) return replaceRaw(el);
       stashAttrs(el, ["href", "title"]);
       walk(el);
       return;
     }
     if (MODELED_MARK_TAGS.has(tag) && el.attributes.length == 0) {
-      if (hasBlockDescendant(el))
-        return replaceRaw(el);
+      if (hasBlockDescendant(el)) return replaceRaw(el);
       walk(el);
       return;
     }
     if (GENERIC_INLINE_TAGS.indexOf(tag) >= 0) {
-      if (isEmpty2(el) || hasBlockDescendant(el))
-        return replaceRaw(el);
+      if (isEmpty2(el) || hasBlockDescendant(el)) return replaceRaw(el);
       const inside = hasModeledAncestor(el);
-      if (inside && hasModeledDescendant(el))
-        return replaceRaw(el);
+      if (inside && hasModeledDescendant(el)) return replaceRaw(el);
       if (isTextStyleSpan(el)) {
-        const placeholder = document.createElement("dw-style");
+        const placeholder = el.ownerDocument.createElement("dw-style");
         placeholder.setAttribute("data-style", el.getAttribute("style"));
-        while (el.firstChild)
-          placeholder.appendChild(el.firstChild);
+        while (el.firstChild) placeholder.appendChild(el.firstChild);
         el.replaceWith(placeholder);
         walk(placeholder);
         return;
       }
-      if (nestsInEqual(el, inside))
-        return replaceRaw(el);
+      if (nestsInEqual(el, inside)) return replaceRaw(el);
       toPlaceholder(el, "dw-inline", inside);
       return;
     }
     if (GENERIC_BLOCK.has(tag)) {
       const kind = classifyBlock(el);
-      if (kind == "raw")
-        return replaceRaw(el, true);
+      if ((kind == "raw" || isCutList(el)) && isMixedWrapper(el)) return openMixedWrapper(el);
+      if (kind == "raw") return replaceRaw(el, true);
       toPlaceholder(el, kind == "container" ? "dw-block" : "dw-textblock");
       return;
     }
@@ -15649,8 +16021,7 @@ var DWEditor = (() => {
   }
   function walk(parent) {
     Array.from(parent.childNodes).forEach((child) => {
-      if (child.nodeType == 1)
-        visit(child);
+      if (child.nodeType == 1) visit(child);
     });
   }
   var URL_RE = /(https?:\/\/[^\s'"<>]+[a-zA-Z0-9_/&=-])/g;
@@ -15658,8 +16029,7 @@ var DWEditor = (() => {
   function userPlaceholder(name, site) {
     const el = document.createElement("dw-user");
     el.setAttribute("name", name);
-    if (site)
-      el.setAttribute("site", site);
+    if (site) el.setAttribute("site", site);
     return el;
   }
   function mentionsIn(text, sites, out) {
@@ -15668,16 +16038,13 @@ var DWEditor = (() => {
     MENTION_RE.lastIndex = 0;
     while (m = MENTION_RE.exec(text)) {
       const site = m[3] ? m[3].toLowerCase() : "";
-      if (site && !(sites && sites.indexOf(site) >= 0))
-        continue;
+      if (site && !(sites && sites.indexOf(site) >= 0)) continue;
       const start = m.index + m[1].length;
-      if (start > last)
-        out.push(document.createTextNode(text.slice(last, start)));
+      if (start > last) out.push(document.createTextNode(text.slice(last, start)));
       out.push(userPlaceholder(m[2], site));
       last = m.index + m[0].length;
     }
-    if (last < text.length)
-      out.push(document.createTextNode(text.slice(last)));
+    if (last < text.length) out.push(document.createTextNode(text.slice(last)));
   }
   function casualPieces(text, opts, inLink, inCode) {
     const pieces = [];
@@ -15686,13 +16053,11 @@ var DWEditor = (() => {
       let m;
       URL_RE.lastIndex = 0;
       while (m = URL_RE.exec(text)) {
-        if (m.index > last)
-          pieces.push({ text: text.slice(last, m.index) });
+        if (m.index > last) pieces.push({ text: text.slice(last, m.index) });
         pieces.push({ url: m[1] });
         last = m.index + m[1].length;
       }
-      if (last < text.length)
-        pieces.push({ text: text.slice(last) });
+      if (last < text.length) pieces.push({ text: text.slice(last) });
     } else {
       pieces.push({ text });
     }
@@ -15718,13 +16083,11 @@ var DWEditor = (() => {
     if (text.trim() == "") {
       const prev = textNode.previousSibling;
       const next = textNode.nextSibling;
-      if (!prev || !next || isBlockish(prev) || isBlockish(next))
-        return;
+      if (!prev || !next || isBlockish(prev) || isBlockish(next)) return;
     }
     const frag = document.createDocumentFragment();
-    text.split(/\r?\n/).forEach((line, i) => {
-      if (i > 0)
-        frag.appendChild(document.createElement("br"));
+    text.split(/\r?\n/).forEach((line, i2) => {
+      if (i2 > 0) frag.appendChild(document.createElement("br"));
       if (line)
         casualPieces(line, opts, inLink, inCode).forEach((node) => frag.appendChild(node));
     });
@@ -15734,40 +16097,55 @@ var DWEditor = (() => {
   function casualWalk(parent, opts, inLink, inCode) {
     Array.from(parent.childNodes).forEach((child) => {
       if (child.nodeType == 3) {
-        if (!TABLE_PARTS.has(parent.localName))
-          casualText(child, opts, inLink, inCode);
+        if (!TABLE_PARTS.has(parent.localName)) casualText(child, opts, inLink, inCode);
       } else if (child.nodeType == 1) {
         const tag = child.localName;
-        if (tag == "pre" || tag == "dw-html-block" || tag == "dw-raw-inline")
-          return;
+        if (tag == "pre" || tag == "dw-html-block" || tag == "dw-raw-inline") return;
         casualWalk(child, opts, inLink || tag == "a", inCode || tag == "code");
       }
     });
   }
-  function importHTML(schema2, html, opts) {
-    opts = opts || {};
+  function prepareImport(html, opts) {
     let source = String(html == null ? "" : html);
-    if (opts.casual)
-      source = source.replace(/\s+$/, "");
+    if (opts.casual) source = source.replace(/\s+$/, "");
     const tpl = document.createElement("template");
     keptTables = [];
+    splitByCut = /* @__PURE__ */ new WeakSet();
+    openWrappers = !opts.casual;
+    chooseMark(source);
     tpl.innerHTML = markCutTags(keepTablesWithStrayCuts(balanceUserTags(balancePollTags(source))));
     pairCutMarkers(tpl.content);
+    const inert = () => Array.from(tpl.content.children).filter((el) => opts.convert || !loadsImages(el));
+    inert().forEach(flattenFontSizes);
+    inert().forEach(pushWrappers);
+    if (opts.convert) simplify(tpl.content);
     walk(tpl.content);
-    if (opts.casual)
-      casualWalk(tpl.content, opts.casual, false, false);
+    if (opts.casual) casualWalk(tpl.content, opts.casual, false, false);
+    return tpl;
+  }
+  function importHTML(schema2, html, opts) {
+    const tpl = prepareImport(html, opts || {});
     return DOMParser.fromSchema(schema2).parse(tpl.content);
+  }
+  function importPastedHTML(html) {
+    const tpl = document.createElement("template");
+    tpl.innerHTML = html;
+    const styled = Array.from(tpl.content.children).filter(
+      (el) => /^(?:div|center)$/.test(el.localName) && (el.hasAttribute("style") || el.hasAttribute("align")) && !(el.localName == "div" && el.attributes.length == 1 && alignedDivAttrs(el))
+    );
+    if (!styled.length) return html;
+    styled.forEach((el) => {
+      el.replaceWith(prepareImport(el.outerHTML, {}).content);
+    });
+    return tpl.innerHTML;
   }
   function unwrapTightListItems(root) {
     root.querySelectorAll("li").forEach((li) => {
       const first = li.firstElementChild;
-      if (!first || first.tagName != "P" || first.attributes.length)
-        return;
+      if (!first || first.tagName != "P" || first.attributes.length) return;
       const rest = Array.from(li.children).slice(1);
-      if (!rest.every((el) => el.tagName == "UL" || el.tagName == "OL"))
-        return;
-      while (first.firstChild)
-        li.insertBefore(first.firstChild, first);
+      if (!rest.every((el) => el.tagName == "UL" || el.tagName == "OL")) return;
+      while (first.firstChild) li.insertBefore(first.firstChild, first);
       li.removeChild(first);
     });
   }
@@ -15780,24 +16158,89 @@ var DWEditor = (() => {
       const first = cell.firstElementChild;
       if (cell.childNodes.length != 1 || !first || first.tagName != "P" || first.attributes.length)
         return;
-      while (first.firstChild)
-        cell.insertBefore(first.firstChild, first);
+      while (first.firstChild) cell.insertBefore(first.firstChild, first);
       cell.removeChild(first);
     });
+  }
+  function unwrapTightDetails(root) {
+    root.querySelectorAll("details").forEach((details) => {
+      if (details.hasAttribute("data-dw-loose")) {
+        details.removeAttribute("data-dw-loose");
+        return;
+      }
+      const body = details.children[1];
+      if (details.children.length != 2 || body.tagName != "P" || body.attributes.length) return;
+      while (body.firstChild) details.insertBefore(body.firstChild, body);
+      body.remove();
+    });
+  }
+  function staysLoose(el, root, holds) {
+    const parent = el.parentNode;
+    const cell = /^t[dh]$/.test(parent.localName);
+    const wrapper = parent.localName == "cut" ? parent.parentNode : parent;
+    if (!cell && (!wrapper.dwMixed || wrapper.parentNode != root)) return false;
+    if (el.attributes.length || !el.childNodes.length) return false;
+    const alone = wrapper == parent && wrapper.childNodes.length == 1;
+    if (!alone) {
+      if (!holds.has(wrapper))
+        holds.set(
+          wrapper,
+          cell ? holdsCellContent(wrapper) && !tableLoadsImages(wrapper.closest("table"), holds) : holdsWrapperContent(wrapper)
+        );
+      if (!holds.get(wrapper)) return false;
+    }
+    return [true, false].every((before) => {
+      const near = before ? el.previousElementSibling : el.nextElementSibling;
+      if (!near) return true;
+      if (near.localName == "cut")
+        return breaksLine(el, !before) || breaksLine(near, before);
+      return near.localName != "dw-bare";
+    });
+  }
+  function unwrapBare(root) {
+    const bare = Array.from(root.querySelectorAll("dw-bare"));
+    const holds = /* @__PURE__ */ new Map();
+    const loose = new Set(bare.filter((el) => staysLoose(el, root, holds)));
+    bare.forEach((el) => {
+      let into;
+      if (loose.has(el)) {
+        into = el.ownerDocument.createDocumentFragment();
+      } else {
+        into = el.ownerDocument.createElement("p");
+        Array.from(el.attributes).forEach((a) => into.setAttribute(a.name, a.value));
+      }
+      while (el.firstChild) into.appendChild(el.firstChild);
+      el.replaceWith(into);
+    });
+  }
+  var exportDocument = null;
+  function inertDocument() {
+    return exportDocument || (exportDocument = document.implementation.createHTMLDocument(""));
   }
   function buildSerializer(schema2, rawChunks) {
     const nodes2 = DOMSerializer.nodesFromSchema(schema2);
     const placeholder = (html) => {
-      const el = document.createElement("dw-raw-placeholder");
+      const el = inertDocument().createElement("dw-raw-placeholder");
       el.setAttribute("data-key", String(rawChunks.push(html) - 1));
       return el;
     };
+    nodes2.html_mixed = (node) => {
+      const dom = inertDocument().createElement(node.attrs.tag == "center" ? "center" : "div");
+      const extra = wrapperAttrs(node.attrs.extra);
+      Object.keys(extra).forEach((name) => dom.setAttribute(name, extra[name]));
+      dom.dwMixed = true;
+      return { dom, contentDOM: dom };
+    };
     nodes2.html_block = (node) => placeholder(node.textContent);
-    nodes2.html_inline = (node) => placeholder(node.attrs.html);
+    nodes2.html_inline = (node) => {
+      const el = placeholder(node.attrs.html);
+      el.dwInline = node.attrs.html;
+      return el;
+    };
     return new DOMSerializer(nodes2, DOMSerializer.marksFromSchema(schema2));
   }
   function flattenNewlines(html) {
-    return html.split(/(<(pre|textarea|script|style)\b[\s\S]*?<\/\2\s*>)/i).map((part, i) => i % 3 == 0 ? part.replace(/\s*\r?\n\s*/g, " ") : i % 3 == 1 ? part : "").join("");
+    return html.split(/(<(pre|textarea|script|style)\b[\s\S]*?<\/\2\s*>)/i).map((part, i2) => i2 % 3 == 0 ? part.replace(/\s*\r?\n\s*/g, " ") : i2 % 3 == 1 ? part : "").join("");
   }
   function markCutJoins(root) {
     const mark = (kind, n) => "" + kind + n + "";
@@ -15818,13 +16261,11 @@ var DWEditor = (() => {
       const outer = lead ? before : last;
       const sameAs = (a, b) => isParagraph(a) && isParagraph(b) && a.attributes.length == b.attributes.length && Array.from(a.attributes).every((at) => b.getAttribute(at.name) === at.value);
       const joinTail = tail && isParagraph(last) && (plainP(after) || sameAs(after, outer));
-      if (!joinLead && !joinTail)
-        return;
+      if (!joinLead && !joinTail) return;
       cut.prepend(document.createTextNode(mark("C", n)));
       if (joinLead) {
         before.append(document.createTextNode((leadSpace ? " " : "") + mark("L", n)));
-        if (plainP(first))
-          first.prepend(document.createTextNode(mark("F", n)));
+        if (plainP(first)) first.prepend(document.createTextNode(mark("F", n)));
       } else if (first == last && plainP(first)) {
         first.prepend(document.createTextNode(mark("S", n)));
       }
@@ -15864,14 +16305,11 @@ var DWEditor = (() => {
       }
       if (para)
         node.querySelectorAll("br").forEach((br) => {
-          if (!br.closest("pre"))
-            br.replaceWith(document.createTextNode(""));
+          if (!br.closest("pre")) br.replaceWith(document.createTextNode(""));
         });
       const sep = (lastWasText ? "" : "") + "".repeat(blanks);
-      if (sep)
-        node.before(document.createTextNode(sep));
-      if (para)
-        node.replaceWith(...node.childNodes);
+      if (sep) node.before(document.createTextNode(sep));
+      if (para) node.replaceWith(...node.childNodes);
       lastWasText = true;
       blanks = 0;
     });
@@ -15881,8 +16319,7 @@ var DWEditor = (() => {
   }
   function blankParagraphs(root) {
     root.querySelectorAll("p").forEach((p) => {
-      if (!p.childNodes.length)
-        p.appendChild(document.createElement("br"));
+      if (!p.childNodes.length) p.appendChild(document.createElement("br"));
     });
   }
   function exportHTML(schema2, doc3, opts) {
@@ -15895,25 +16332,25 @@ var DWEditor = (() => {
       return "";
     const rawChunks = [];
     const serializer = buildSerializer(schema2, rawChunks);
-    const div = document.createElement("div");
+    const out = inertDocument();
+    const div = out.createElement("div");
     const wasRaw = render.raw;
     render.raw = true;
     try {
-      children.forEach((child, i) => {
-        if (i && !opts.flatten)
-          div.appendChild(document.createTextNode("\n\n"));
-        div.appendChild(serializer.serializeNode(child, { document }));
+      children.forEach((child, i2) => {
+        if (i2 && !opts.flatten) div.appendChild(out.createTextNode("\n\n"));
+        div.appendChild(serializer.serializeNode(child, { document: out }));
       });
     } finally {
       render.raw = wasRaw;
     }
+    unwrapBare(div);
     unwrapTightListItems(div);
     unwrapTightCells(div);
+    unwrapTightDetails(div);
     const joinCuts = markCutJoins(div);
-    if (opts.flatten)
-      casualParagraphs(div, (key2) => !blockLevelHTML(rawChunks[+key2]));
-    else
-      blankParagraphs(div);
+    if (opts.flatten) casualParagraphs(div, (key2) => !blockLevelHTML(rawChunks[+key2]));
+    else blankParagraphs(div);
     div.querySelectorAll("dw-raw-placeholder").forEach((ph) => {
       ph.replaceWith(
         document.createTextNode("DWRAW" + ph.getAttribute("data-key") + "")
@@ -15931,10 +16368,8 @@ var DWEditor = (() => {
   function rawBlockFromText(text) {
     const trimmed = String(text || "").trim();
     const m = /^<(poll|lj-poll|site-embed|lj-embed|iframe|object|embed)\b/i.exec(trimmed);
-    if (!m)
-      return null;
-    if (m[1].toLowerCase() == "embed")
-      return /^<embed\b[^<]*>$/i.test(trimmed) ? trimmed : null;
+    if (!m) return null;
+    if (m[1].toLowerCase() == "embed") return /^<embed\b[^<]*>$/i.test(trimmed) ? trimmed : null;
     const closer = new RegExp("</" + m[1] + "\\s*>$|/>$", "i");
     return closer.test(trimmed) ? trimmed : null;
   }
@@ -15959,19 +16394,16 @@ var DWEditor = (() => {
       this.input.value = node.attrs.text || "";
       this.input.addEventListener("input", () => {
         const pos = getPos();
-        if (pos == null)
-          return;
+        if (pos == null) return;
         view.dispatch(
           view.state.tr.setNodeMarkup(pos, null, { text: this.input.value })
         );
       });
       this.input.addEventListener("keydown", (e) => {
-        if (e.key != "Enter" && e.key != "ArrowDown")
-          return;
+        if (e.key != "Enter" && e.key != "ArrowDown") return;
         e.preventDefault();
         const pos = getPos();
-        if (pos == null)
-          return;
+        if (pos == null) return;
         const $inside = view.state.doc.resolve(pos + 1);
         view.dispatch(view.state.tr.setSelection(Selection.near($inside)));
         view.focus();
@@ -15991,12 +16423,10 @@ var DWEditor = (() => {
       this.dom.classList.toggle("dw-editor-cut-tail", !!node.attrs.tail);
     }
     update(node) {
-      if (node.type.name != "cut")
-        return false;
+      if (node.type.name != "cut") return false;
       this.setJoins(node);
       const text = node.attrs.text || "";
-      if (this.input.value != text)
-        this.input.value = text;
+      if (this.input.value != text) this.input.value = text;
       return true;
     }
     stopEvent(event) {
@@ -16007,8 +16437,7 @@ var DWEditor = (() => {
     }
   };
   function pickIcon(icons, attrs) {
-    if (!icons)
-      return null;
+    if (!icons) return null;
     if (attrs.site)
       return icons.sites && icons.sites[attrs.site.toLowerCase()] || icons.fallback || null;
     return icons.local && (icons.local[attrs.ctype] || icons.local.P) || null;
@@ -16022,10 +16451,8 @@ var DWEditor = (() => {
         const img = document.createElement("img");
         img.className = "dw-editor-user-icon";
         img.src = icon2.url;
-        if (icon2.width)
-          img.width = icon2.width;
-        if (icon2.height)
-          img.height = icon2.height;
+        if (icon2.width) img.width = icon2.width;
+        if (icon2.height) img.height = icon2.height;
         img.alt = "";
         this.dom.appendChild(img);
       }
@@ -16040,37 +16467,42 @@ var DWEditor = (() => {
   function pollSummary(source) {
     const html = String(source || "").trim();
     const ref = POLL_REF.exec(html);
-    if (ref)
-      return { id: ref[1] };
-    if (!POLL_MARKUP.test(html))
-      return null;
+    if (ref) return { id: ref[1] };
+    if (!POLL_MARKUP.test(html)) return null;
     const tpl = document.createElement("template");
     tpl.innerHTML = html;
     const poll = tpl.content.querySelector("poll, lj-poll");
-    if (!poll)
-      return null;
+    if (!poll) return null;
     const clean = (text) => text.replace(/\s+/g, " ").trim();
     const questions = Array.from(poll.querySelectorAll("poll-question, lj-pq")).map((q) => {
       let text = "";
       q.childNodes.forEach((child) => {
         const tag = child.nodeType == 1 ? child.localName : null;
-        if (tag != "poll-item" && tag != "lj-pi")
-          text += child.textContent;
+        if (tag != "poll-item" && tag != "lj-pi") text += child.textContent;
       });
       return {
         text: clean(text),
         type: (q.getAttribute("type") || "").toLowerCase(),
         items: Array.from(q.querySelectorAll("poll-item, lj-pi")).map(
-          (i) => clean(i.textContent)
+          (i2) => clean(i2.textContent)
         )
       };
     });
     return { name: clean(poll.getAttribute("name") || ""), questions };
   }
   var ITEM_MARKERS = { radio: "\u25CB", check: "\u2610" };
+  function convertHtmlBlock(view, pos) {
+    const node = view.state.doc.nodeAt(pos);
+    const content = importHTML(view.state.schema, node.textContent, { convert: true }).content;
+    if (content.childCount == 1 && content.firstChild.type == node.type) return false;
+    const tr = view.state.tr.replaceWith(pos, pos + node.nodeSize, content);
+    view.dispatch(closeHistory(tr).scrollIntoView());
+    return true;
+  }
   var HtmlBlockView = class {
-    constructor(node, view, getPos, strings) {
+    constructor(node, view, getPos, strings, previews, decorations) {
       this.strings = strings;
+      this.previews = previews;
       this.dom = document.createElement("div");
       this.dom.className = "dw-editor-html-block";
       this.badge = document.createElement("div");
@@ -16082,44 +16514,67 @@ var DWEditor = (() => {
       this.editButton.type = "button";
       this.editButton.className = "dw-editor-html-edit";
       this.editButton.textContent = strings.pollEditHTML;
-      this.editButton.addEventListener("click", (e) => {
+      const editSource = (e) => {
         e.preventDefault();
         const pos = getPos();
-        if (pos == null)
-          return;
+        if (pos == null) return;
         const end = pos + view.state.doc.nodeAt(pos).nodeSize - 1;
-        view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, end)));
+        const tr = view.state.tr.setSelection(TextSelection.create(view.state.doc, end));
+        view.dispatch(tr.setMeta(activeKey, true));
+        view.focus();
+      };
+      this.editButton.addEventListener("click", editSource);
+      this.convertButton = document.createElement("button");
+      this.convertButton.type = "button";
+      this.convertButton.className = "dw-editor-html-convert";
+      this.convertButton.textContent = strings.htmlBlockConvert;
+      this.convertButton.addEventListener("click", (e) => {
+        e.preventDefault();
+        const pos = getPos();
+        if (pos == null || !window.confirm(strings.htmlBlockConvertConfirm)) return;
+        if (!convertHtmlBlock(view, pos)) window.alert(strings.htmlBlockConvertNone);
         view.focus();
       });
+      this.badge.appendChild(this.convertButton);
       this.badge.appendChild(this.editButton);
       this.dom.appendChild(this.badge);
       this.preview = document.createElement("div");
       this.preview.className = "dw-editor-poll-preview";
       this.preview.contentEditable = "false";
+      this.preview.addEventListener("click", (e) => {
+        if (!e.target.closest("a")) editSource(e);
+      });
       this.dom.appendChild(this.preview);
       this.contentDOM = document.createElement("pre");
       this.contentDOM.className = "dw-editor-html-source";
+      this.contentDOM.setAttribute("data-placeholder", strings.htmlBlockPlaceholder);
       this.dom.appendChild(this.contentDOM);
-      this.render(node);
+      this.render(node, decorations);
     }
-    render(node) {
+    render(node, decorations) {
       const source = node.textContent;
-      if (source === this.source)
+      const active = (decorations || []).some((d) => d.spec.htmlActive);
+      if (source === this.source || active && this.source !== void 0) {
+        this.dom.classList.toggle("dw-editor-html-empty", source == "");
         return;
+      }
+      this.dom.classList.toggle("dw-editor-html-empty", source == "");
       this.source = source;
       const poll = pollSummary(source);
+      const picture = !poll && this.previews ? previewHTML(source) : null;
       this.dom.classList.toggle("dw-editor-html-poll", !!poll);
+      this.dom.classList.toggle("dw-editor-html-preview", !!(poll || picture));
+      this.dom.classList.toggle("dw-editor-html-convertible", !!picture);
       this.label.textContent = poll ? this.strings.pollLabel : this.strings.htmlBlockLabel;
       this.preview.textContent = "";
-      if (poll)
-        this.renderPoll(poll);
+      if (poll) this.renderPoll(poll);
+      else if (picture) this.preview.appendChild(picture);
     }
     renderPoll(poll) {
       const add = (parent, tag, className, text) => {
         const el = document.createElement(tag);
         el.className = className;
-        if (text != null)
-          el.textContent = text;
+        if (text != null) el.textContent = text;
         parent.appendChild(el);
         return el;
       };
@@ -16131,12 +16586,10 @@ var DWEditor = (() => {
         link.rel = "noopener";
         return;
       }
-      if (poll.name)
-        add(this.preview, "div", "dw-editor-poll-name", poll.name);
+      if (poll.name) add(this.preview, "div", "dw-editor-poll-name", poll.name);
       poll.questions.forEach((q) => {
         add(this.preview, "div", "dw-editor-poll-question", q.text);
-        if (!q.items.length)
-          return;
+        if (!q.items.length) return;
         const list = add(this.preview, "ul", "dw-editor-poll-items");
         q.items.forEach((item) => {
           const li = add(list, "li", "", item);
@@ -16144,10 +16597,9 @@ var DWEditor = (() => {
         });
       });
     }
-    update(node) {
-      if (node.type.name != "html_block")
-        return false;
-      this.render(node);
+    update(node, decorations) {
+      if (node.type.name != "html_block") return false;
+      this.render(node, decorations);
       return true;
     }
     stopEvent(event) {
@@ -16157,19 +16609,36 @@ var DWEditor = (() => {
       return !this.contentDOM.contains(mutation.target);
     }
   };
+  var activeKey = new PluginKey("dwActiveHtmlBlock");
   function activeHtmlBlock() {
     return new Plugin({
+      key: activeKey,
+      state: {
+        init: () => false,
+        apply: (tr, used) => used || !!(tr.getMeta(activeKey) || tr.getMeta("pointer"))
+      },
       props: {
+        // Ahead of the keymaps, which would act on a block still hidden.
+        handleDOMEvents: {
+          keydown(view) {
+            if (!activeKey.getState(view.state))
+              view.dispatch(view.state.tr.setMeta(activeKey, true));
+            return false;
+          }
+        },
         decorations(state) {
+          if (!activeKey.getState(state)) return null;
           const { $head } = state.selection;
           for (let d = $head.depth; d > 0; d--) {
-            if ($head.node(d).type.name != "html_block")
-              continue;
+            if ($head.node(d).type.name != "html_block") continue;
             const pos = $head.before(d);
             return DecorationSet.create(state.doc, [
-              Decoration.node(pos, pos + $head.node(d).nodeSize, {
-                class: "dw-editor-html-active"
-              })
+              Decoration.node(
+                pos,
+                pos + $head.node(d).nodeSize,
+                { class: "dw-editor-html-active" },
+                { htmlActive: true }
+              )
             ]);
           }
           return null;
@@ -16191,21 +16660,87 @@ var DWEditor = (() => {
       this.dom.title = html;
     }
     update(node) {
-      if (node.type.name != "html_inline")
-        return false;
+      if (node.type.name != "html_inline") return false;
       this.render(node);
       return true;
     }
   };
-  function buildNodeViews2(options) {
+  var ImageLinkView = class {
+    constructor(node, strings) {
+      this.strings = strings;
+      this.dom = document.createElement("span");
+      this.dom.className = "dw-editor-image-link";
+      this.dom.contentEditable = "false";
+      this.render(node);
+    }
+    render(node) {
+      const src = node.attrs.src;
+      this.dom.textContent = safeForView(src) ? src : this.strings.image;
+      this.dom.title = node.attrs.alt || "";
+    }
+    update(node) {
+      if (node.type.name != "image") return false;
+      this.render(node);
+      return true;
+    }
+  };
+  var CSS_LOADS = /url\(|image-set\(|var\(/i;
+  function stopLoads(el) {
+    el.removeAttribute("background");
+    if (!el.hasAttribute("style")) return;
+    Array.from(el.style).forEach((prop) => {
+      if (CSS_LOADS.test(el.style.getPropertyValue(prop))) el.style.removeProperty(prop);
+    });
+    if (CSS_LOADS.test(el.style.cssText)) el.removeAttribute("style");
+  }
+  function drawWithoutLoads(item, inline) {
+    const drawn = DOMSerializer.renderSpec(
+      document,
+      item.type.spec.toDOM(item, inline),
+      null,
+      item.attrs
+    );
+    [drawn.dom, ...drawn.dom.querySelectorAll("*")].forEach(stopLoads);
+    return drawn;
+  }
+  function detailsView(className, node) {
+    const dom = document.createElement("div");
+    dom.className = className;
+    const style = parseStyle(node.attrs.extra && node.attrs.extra.style) || [];
+    dom.style.textAlign = getStyleProp(style, "text-align") || "";
+    dom.style.marginLeft = getStyleProp(style, "margin-left") || "";
+    return { dom, contentDOM: dom };
+  }
+  function buildViews(options) {
     const strings = options.strings;
     const icons = options.icons;
-    return {
+    const nodeViews = {
       cut: (node, view, getPos) => new CutView(node, view, getPos, strings),
       user: (node) => new UserView(node, icons),
-      html_block: (node, view, getPos) => new HtmlBlockView(node, view, getPos, strings),
-      html_inline: (node) => new HtmlInlineView(node)
+      html_block: (node, view, getPos, decorations) => new HtmlBlockView(
+        node,
+        view,
+        getPos,
+        strings,
+        options.profile == "entry",
+        decorations
+      ),
+      html_inline: (node) => new HtmlInlineView(node),
+      details: (node) => detailsView("dw-editor-details", node),
+      details_summary: (node) => detailsView("dw-editor-details-summary", node)
     };
+    const markViews = {};
+    if (options.profile == "anon") {
+      nodeViews.image = (node) => new ImageLinkView(node, strings);
+      Object.values(schema.nodes).forEach((type) => {
+        if (type.spec.toDOM && !nodeViews[type.name])
+          nodeViews[type.name] = (node) => drawWithoutLoads(node);
+      });
+      Object.values(schema.marks).forEach((type) => {
+        markViews[type.name] = (mark, view, inline) => drawWithoutLoads(mark, inline);
+      });
+    }
+    return { nodeViews, markViews };
   }
   function cutChip(view, getPos, strings) {
     const chip = document.createElement("span");
@@ -16224,8 +16759,7 @@ var DWEditor = (() => {
     chip.appendChild(input);
     const cutPos = () => {
       const pos = getPos();
-      if (pos == null)
-        return null;
+      if (pos == null) return null;
       const node = view.state.doc.nodeAt(pos + 1);
       return node && node.type.name == "cut" ? pos + 1 : null;
     };
@@ -16234,30 +16768,25 @@ var DWEditor = (() => {
     };
     chip.dwSync = () => {
       const pos = cutPos();
-      if (pos == null || document.activeElement == input)
-        return;
+      if (pos == null || document.activeElement == input) return;
       const text = view.state.doc.nodeAt(pos).attrs.text || "";
-      if (input.value != text)
-        input.value = text;
+      if (input.value != text) input.value = text;
       fit();
     };
     input.addEventListener("input", () => {
       fit();
       const pos = cutPos();
-      if (pos == null)
-        return;
+      if (pos == null) return;
       const node = view.state.doc.nodeAt(pos);
       view.dispatch(
         view.state.tr.setNodeMarkup(pos, null, Object.assign({}, node.attrs, { text: input.value }))
       );
     });
     input.addEventListener("keydown", (e) => {
-      if (e.key != "Enter" && e.key != "ArrowDown")
-        return;
+      if (e.key != "Enter" && e.key != "ArrowDown") return;
       e.preventDefault();
       const pos = cutPos();
-      if (pos == null)
-        return;
+      if (pos == null) return;
       view.dispatch(view.state.tr.setSelection(Selection.near(view.state.doc.resolve(pos + 1))));
       view.focus();
     });
@@ -16273,8 +16802,7 @@ var DWEditor = (() => {
           const decos = [];
           let n = 0;
           state.doc.descendants((node, pos, parent, index) => {
-            if (node.type.name != "cut")
-              return true;
+            if (node.type.name != "cut") return true;
             if (node.attrs.lead && index > 0) {
               const before = parent.child(index - 1);
               const start = pos - before.nodeSize;
@@ -16307,8 +16835,7 @@ var DWEditor = (() => {
       view: () => ({
         update(view) {
           view.dom.querySelectorAll(".dw-editor-cut-chip").forEach((chip) => {
-            if (chip.dwSync)
-              chip.dwSync();
+            if (chip.dwSync) chip.dwSync();
           });
         }
       })
@@ -16394,10 +16921,10 @@ var DWEditor = (() => {
   };
   function findCutBefore($pos) {
     if (!$pos.parent.type.spec.isolating)
-      for (let i = $pos.depth - 1; i >= 0; i--) {
-        if ($pos.index(i) > 0)
-          return $pos.doc.resolve($pos.before(i + 1));
-        if ($pos.node(i).type.spec.isolating)
+      for (let i2 = $pos.depth - 1; i2 >= 0; i2--) {
+        if ($pos.index(i2) > 0)
+          return $pos.doc.resolve($pos.before(i2 + 1));
+        if ($pos.node(i2).type.spec.isolating)
           break;
       }
     return null;
@@ -16454,10 +16981,10 @@ var DWEditor = (() => {
   };
   function findCutAfter($pos) {
     if (!$pos.parent.type.spec.isolating)
-      for (let i = $pos.depth - 1; i >= 0; i--) {
-        let parent = $pos.node(i);
-        if ($pos.index(i) + 1 < parent.childCount)
-          return $pos.doc.resolve($pos.after(i + 1));
+      for (let i2 = $pos.depth - 1; i2 >= 0; i2--) {
+        let parent = $pos.node(i2);
+        if ($pos.index(i2) + 1 < parent.childCount)
+          return $pos.doc.resolve($pos.after(i2 + 1));
         if (parent.type.spec.isolating)
           break;
       }
@@ -16481,8 +17008,8 @@ var DWEditor = (() => {
     return true;
   };
   function defaultBlockAt(match) {
-    for (let i = 0; i < match.edgeCount; i++) {
-      let { type } = match.edge(i);
+    for (let i2 = 0; i2 < match.edgeCount; i2++) {
+      let { type } = match.edge(i2);
       if (type.isTextblock && !type.hasRequiredAttrs())
         return type;
     }
@@ -16618,8 +17145,8 @@ var DWEditor = (() => {
     if (canDelAfter && (conn = (match = before.contentMatchAt(before.childCount)).findWrapping(after.type)) && match.matchType(conn[0] || after.type).validEnd) {
       if (dispatch) {
         let end = $cut.pos + after.nodeSize, wrap2 = Fragment.empty;
-        for (let i = conn.length - 1; i >= 0; i--)
-          wrap2 = Fragment.from(conn[i].create(null, wrap2));
+        for (let i2 = conn.length - 1; i2 >= 0; i2--)
+          wrap2 = Fragment.from(conn[i2].create(null, wrap2));
         wrap2 = Fragment.from(before.copy(wrap2));
         let tr = state.tr.step(new ReplaceAroundStep($cut.pos - 1, end, $cut.pos, end, new Slice(wrap2, 1, 0), conn.length, true));
         let $joinAt = tr.doc.resolve(end + 2 * conn.length);
@@ -16650,8 +17177,8 @@ var DWEditor = (() => {
       if (at.canReplace(at.childCount, at.childCount, afterText.content)) {
         if (dispatch) {
           let end = Fragment.empty;
-          for (let i = wrap2.length - 1; i >= 0; i--)
-            end = Fragment.from(wrap2[i].copy(end));
+          for (let i2 = wrap2.length - 1; i2 >= 0; i2--)
+            end = Fragment.from(wrap2[i2].copy(end));
           let tr = state.tr.step(new ReplaceAroundStep($cut.pos - wrap2.length, $cut.pos + after.nodeSize, $cut.pos + afterDepth, $cut.pos + after.nodeSize - afterDepth, new Slice(end, wrap2.length, 0), 0, true));
           dispatch(tr.scrollIntoView());
         }
@@ -16692,8 +17219,8 @@ var DWEditor = (() => {
   function setBlockType2(nodeType, attrs = null) {
     return function(state, dispatch) {
       let applicable = false;
-      for (let i = 0; i < state.selection.ranges.length && !applicable; i++) {
-        let { $from: { pos: from2 }, $to: { pos: to } } = state.selection.ranges[i];
+      for (let i2 = 0; i2 < state.selection.ranges.length && !applicable; i2++) {
+        let { $from: { pos: from2 }, $to: { pos: to } } = state.selection.ranges[i2];
         state.doc.nodesBetween(from2, to, (node, pos) => {
           if (applicable)
             return false;
@@ -16711,8 +17238,8 @@ var DWEditor = (() => {
         return false;
       if (dispatch) {
         let tr = state.tr;
-        for (let i = 0; i < state.selection.ranges.length; i++) {
-          let { $from: { pos: from2 }, $to: { pos: to } } = state.selection.ranges[i];
+        for (let i2 = 0; i2 < state.selection.ranges.length; i2++) {
+          let { $from: { pos: from2 }, $to: { pos: to } } = state.selection.ranges[i2];
           tr.setBlockType(from2, to, nodeType, attrs);
         }
         dispatch(tr.scrollIntoView());
@@ -16721,8 +17248,8 @@ var DWEditor = (() => {
     };
   }
   function markApplies(doc3, ranges, type, enterAtoms) {
-    for (let i = 0; i < ranges.length; i++) {
-      let { $from, $to } = ranges[i];
+    for (let i2 = 0; i2 < ranges.length; i2++) {
+      let { $from, $to } = ranges[i2];
       let can = $from.depth == 0 ? doc3.inlineContent && doc3.type.allowsMarkType(type) : false;
       doc3.nodesBetween($from.pos, $to.pos, (node, pos) => {
         if (can || !enterAtoms && node.isAtom && node.isInline && pos >= $from.pos && pos + node.nodeSize <= $to.pos)
@@ -16736,8 +17263,8 @@ var DWEditor = (() => {
   }
   function removeInlineAtoms(ranges) {
     let result = [];
-    for (let i = 0; i < ranges.length; i++) {
-      let { $from, $to } = ranges[i];
+    for (let i2 = 0; i2 < ranges.length; i2++) {
+      let { $from, $to } = ranges[i2];
       $from.doc.nodesBetween($from.pos, $to.pos, (node, pos) => {
         if (node.isAtom && node.content.size && node.isInline && pos >= $from.pos && pos + node.nodeSize <= $to.pos) {
           if (pos + 1 > $from.pos)
@@ -16782,8 +17309,8 @@ var DWEditor = (() => {
               return !missing;
             });
           }
-          for (let i = 0; i < ranges.length; i++) {
-            let { $from, $to } = ranges[i];
+          for (let i2 = 0; i2 < ranges.length; i2++) {
+            let { $from, $to } = ranges[i2];
             if (!add) {
               tr.removeMark($from.pos, $to.pos, markType);
             } else {
@@ -16805,8 +17332,8 @@ var DWEditor = (() => {
   }
   function chainCommands(...commands) {
     return function(state, dispatch, view) {
-      for (let i = 0; i < commands.length; i++)
-        if (commands[i](state, dispatch, view))
+      for (let i2 = 0; i2 < commands.length; i2++)
+        if (commands[i2](state, dispatch, view))
           return true;
       return false;
     };
@@ -16839,20 +17366,6 @@ var DWEditor = (() => {
   var baseKeymap = mac4 ? macBaseKeymap : pcBaseKeymap;
 
   // node_modules/prosemirror-schema-list/dist/index.js
-  function wrapInList(listType, attrs = null) {
-    return function(state, dispatch) {
-      let { $from, $to } = state.selection;
-      let range = $from.blockRange($to);
-      if (!range)
-        return false;
-      let tr = dispatch ? state.tr : null;
-      if (!wrapRangeInList(tr, range, listType, attrs))
-        return false;
-      if (dispatch)
-        dispatch(tr.scrollIntoView());
-      return true;
-    };
-  }
   function wrapRangeInList(tr, range, listType, attrs = null) {
     let doJoin = false, outerRange = range, doc3 = range.$from.doc;
     if (range.depth >= 2 && range.$from.node(range.depth - 1).type.compatibleContent(listType) && range.startIndex == 0) {
@@ -16873,21 +17386,21 @@ var DWEditor = (() => {
   }
   function doWrapInList(tr, range, wrappers, joinBefore, listType) {
     let content = Fragment.empty;
-    for (let i = wrappers.length - 1; i >= 0; i--)
-      content = Fragment.from(wrappers[i].type.create(wrappers[i].attrs, content));
+    for (let i2 = wrappers.length - 1; i2 >= 0; i2--)
+      content = Fragment.from(wrappers[i2].type.create(wrappers[i2].attrs, content));
     tr.step(new ReplaceAroundStep(range.start - (joinBefore ? 2 : 0), range.end, range.start, range.end, new Slice(content, 0, 0), wrappers.length, true));
     let found2 = 0;
-    for (let i = 0; i < wrappers.length; i++)
-      if (wrappers[i].type == listType)
-        found2 = i + 1;
+    for (let i2 = 0; i2 < wrappers.length; i2++)
+      if (wrappers[i2].type == listType)
+        found2 = i2 + 1;
     let splitDepth = wrappers.length - found2;
     let splitPos = range.start + wrappers.length - (joinBefore ? 2 : 0), parent = range.parent;
-    for (let i = range.startIndex, e = range.endIndex, first = true; i < e; i++, first = false) {
+    for (let i2 = range.startIndex, e = range.endIndex, first = true; i2 < e; i2++, first = false) {
       if (!first && canSplit(tr.doc, splitPos, splitDepth)) {
         tr.split(splitPos, splitDepth);
         splitPos += 2 * splitDepth;
       }
-      splitPos += parent.child(i).nodeSize;
+      splitPos += parent.child(i2).nodeSize;
     }
     return tr;
   }
@@ -16966,8 +17479,8 @@ var DWEditor = (() => {
   }
   function liftOutOfList(state, dispatch, range) {
     let tr = state.tr, list = range.parent;
-    for (let pos = range.end, i = range.endIndex - 1, e = range.startIndex; i > e; i--) {
-      pos -= list.child(i).nodeSize;
+    for (let pos = range.end, i2 = range.endIndex - 1, e = range.startIndex; i2 > e; i2--) {
+      pos -= list.child(i2).nodeSize;
       tr.delete(pos - 1, pos + 1);
     }
     let $start = tr.doc.resolve(range.start), item = $start.nodeAfter;
@@ -17008,13 +17521,133 @@ var DWEditor = (() => {
   // src/commands.js
   var TEXT_BLOCKS = ["paragraph", "heading", "html_textblock"];
   var INDENT_STEP = 40;
+  function canSplitLines(node, schema2) {
+    return node.type == schema2.nodes.paragraph || node.type == schema2.nodes.html_textblock;
+  }
+  function endOfSelectedLines(state, forList) {
+    var _a;
+    const { doc: doc3, schema: schema2, selection } = state;
+    const { $from, $to } = selection;
+    if (selection instanceof TextSelection && !selection.empty && $to.parentOffset == 0 && $to.parent.isTextblock) {
+      let depth = $to.depth;
+      while (depth > 1 && $to.index(depth - 1) == 0) depth--;
+      const $boundary = doc3.resolve($to.before(depth));
+      if (forList && !((_a = $boundary.nodeBefore) == null ? void 0 : _a.isTextblock)) return $boundary;
+      const previous = Selection.findFrom($boundary, -1, true);
+      if (previous && previous.to >= $from.pos) return previous.$to;
+    }
+    if (forList && selection instanceof AllSelection && canSplitLines(doc3.lastChild, schema2)) {
+      const last = doc3.lastChild.lastChild;
+      if (last && last.type == schema2.nodes.hard_break && !last.attrs.extra)
+        return doc3.resolve($to.pos - 2);
+    }
+    return $to;
+  }
+  function splitSelectedLines(state, $end, listRange) {
+    const { selection, schema: schema2 } = state;
+    const { $from } = selection;
+    if (!(selection instanceof TextSelection || selection instanceof AllSelection)) return null;
+    const blocks = [];
+    state.doc.nodesBetween($from.pos, $end.pos, (node, pos, parent) => {
+      if (!node.isTextblock) return !listRange || parent != listRange.parent;
+      if (canSplitLines(node, schema2)) blocks.push({ node, start: pos + 1 });
+      return false;
+    });
+    let tr = null;
+    for (const { node: block, start } of blocks.reverse()) {
+      const first = Math.max(0, $from.pos - start);
+      const last = Math.max(first, $end.pos - start - 1);
+      const breaks = [];
+      let before, after;
+      block.forEach((node, offset) => {
+        if (node.type != schema2.nodes.hard_break) return;
+        if (offset >= first && offset + node.nodeSize == block.content.size) return;
+        const lineBreak = { node, offset };
+        if (offset < first) before = lineBreak;
+        else if (offset < last) {
+          if (listRange) breaks.push(lineBreak);
+        } else if (!after) after = lineBreak;
+      });
+      if (before) breaks.unshift(before);
+      if (after) breaks.push(after);
+      if (!breaks.length) continue;
+      const extra = __spreadValues({}, block.attrs.extra);
+      delete extra.id;
+      const attrs = __spreadProps(__spreadValues({}, block.attrs), { extra: Object.keys(extra).length ? extra : null });
+      tr = tr || closeHistory(state.tr);
+      for (const { node, offset } of breaks.reverse()) {
+        const pos = start + offset;
+        tr.split(pos + 1, 1, [{ type: block.type, attrs }]);
+        if (!node.attrs.extra && !node.marks.length) tr.delete(pos, pos + 1);
+      }
+    }
+    return tr;
+  }
+  function mapSelectedLines(tr, selection, $end) {
+    const $from = tr.doc.resolve(tr.mapping.map(selection.from, 1));
+    const $to = tr.doc.resolve(tr.mapping.map($end.pos, selection.empty ? 1 : -1));
+    if (selection instanceof TextSelection) {
+      const forward = selection.anchor <= selection.head;
+      const $textEnd = $to.parent.inlineContent ? $to : tr.doc.resolve(tr.mapping.map(selection.to, -1));
+      tr.setSelection(new TextSelection(forward ? $from : $textEnd, forward ? $textEnd : $from));
+    }
+    return { $from, $to };
+  }
+  function canSplitListStart(state, range) {
+    const { schema: schema2, selection } = state;
+    const { $from } = selection;
+    if (!(selection instanceof TextSelection) || range.startIndex != 0 || range.parent.type != schema2.nodes.list_item || range.depth != $from.depth - 1 || !canSplitLines($from.parent, schema2)) return false;
+    for (let i2 = 0; i2 < $from.index(); i2++) {
+      if ($from.parent.child(i2).type == schema2.nodes.hard_break) return true;
+    }
+    return false;
+  }
+  function cutsThroughContainer($pos, depth, atStart) {
+    if ($pos.depth <= depth || $pos.node(depth + 1).isTextblock) return false;
+    for (let d = depth + 1; d < $pos.depth; d++) {
+      const edge2 = atStart ? 0 : $pos.node(d).childCount - 1;
+      if ($pos.index(d) != edge2) return true;
+    }
+    const edge = atStart ? 0 : $pos.parent.content.size;
+    return $pos.parentOffset != edge;
+  }
+  function listSelectedLines(listType) {
+    return (state, dispatch) => {
+      const { selection } = state;
+      const $end = endOfSelectedLines(state, true);
+      const originalRange = selection.$from.blockRange($end);
+      if (!originalRange) return false;
+      const { $from, $to, depth: originalDepth } = originalRange;
+      if (cutsThroughContainer($from, originalDepth, true) || cutsThroughContainer($to, originalDepth, false)) return false;
+      const canWrap = wrapRangeInList(null, originalRange, listType);
+      if (!canWrap && !canSplitListStart(state, originalRange)) return false;
+      if (canWrap && !dispatch) return true;
+      const split2 = splitSelectedLines(state, $end, originalRange);
+      if (!split2 && !canWrap) return false;
+      const tr = split2 || state.tr;
+      const mapped = split2 && mapSelectedLines(tr, selection, $end);
+      const range = mapped ? mapped.$from.blockRange(mapped.$to) : originalRange;
+      if (!range) return false;
+      if (!dispatch) return wrapRangeInList(null, range, listType);
+      const { depth, parent, startIndex, endIndex } = range;
+      if (split2 && startIndex == 0 && endIndex < parent.childCount && depth >= 2 && range.$from.node(depth - 1).type.compatibleContent(listType)) {
+        tr.wrap(range, [{ type: listType }, { type: state.schema.nodes.list_item }]);
+        let pos = range.end + 2;
+        for (let i2 = endIndex - 1; i2 > startIndex; i2--) {
+          pos -= parent.child(i2).nodeSize;
+          tr.split(pos);
+        }
+      } else if (!wrapRangeInList(tr, range, listType)) return false;
+      dispatch(tr.scrollIntoView());
+      return true;
+    };
+  }
   function styledBlocks(state) {
     const found2 = [];
     const seen = /* @__PURE__ */ new Set();
     state.selection.ranges.forEach((range) => {
       state.doc.nodesBetween(range.$from.pos, range.$to.pos, (node, pos) => {
-        if (TEXT_BLOCKS.indexOf(node.type.name) < 0)
-          return true;
+        if (TEXT_BLOCKS.indexOf(node.type.name) < 0) return true;
         if (!seen.has(pos)) {
           seen.add(pos);
           found2.push({ node, pos });
@@ -17024,75 +17657,66 @@ var DWEditor = (() => {
     });
     return found2;
   }
-  function updateBlockStyle(state, dispatch, prop, update, alsoRemove) {
-    const blocks = styledBlocks(state);
-    const tr = state.tr;
+  function updateBlockStyle(tr, dispatch, prop, update, alsoRemove) {
+    const blocks = styledBlocks(tr);
     let changed = false;
     blocks.forEach(({ node, pos }) => {
       const current = getStyleProp(styleOfExtra(node.attrs.extra), prop);
       const value = update(current, node, pos);
-      if (value === void 0)
-        return;
+      if (value === void 0) return;
       const extra = extraWithStyle(node.attrs.extra, prop, value, alsoRemove);
-      if (extra === void 0)
-        return;
+      if (extra === void 0) return;
       tr.setNodeMarkup(pos, null, Object.assign({}, node.attrs, { extra }));
       changed = true;
     });
-    if (!changed)
-      return false;
-    if (dispatch)
-      dispatch(tr.scrollIntoView());
+    if (!changed) return false;
+    if (dispatch) dispatch(tr.scrollIntoView());
     return true;
   }
-  var ALIGNMENTS = ["left", "center", "right", "justify"];
   function ownAlignment(node) {
     const extra = node.attrs.extra;
+    if (node.type.name == "html_mixed")
+      return wrapperAlignment(wrapperAttrs(extra)) || (node.attrs.tag == "center" ? "center" : null);
     const candidates = [getStyleProp(styleOfExtra(extra), "text-align")];
-    if (extra && node.type.name != "table")
-      candidates.push(extra.align);
-    if (node.attrs.tag == "center")
-      candidates.push("center");
+    if (extra && node.type.name != "table") candidates.push(extra.align);
+    if (node.attrs.tag == "center") candidates.push("center");
     for (const value of candidates) {
       const align = String(value || "").toLowerCase();
-      if (ALIGNMENTS.indexOf(align) >= 0)
-        return align;
+      if (ALIGNMENTS.indexOf(align) >= 0) return align;
     }
-    if (extra && String(extra.dir || "").toLowerCase() == "rtl")
-      return "right";
+    if (extra && String(extra.dir || "").toLowerCase() == "rtl") return "right";
     return null;
   }
   function inheritedAlignment(doc3, pos) {
     const $pos = doc3.resolve(pos);
     for (let d = $pos.depth; d > 0; d--) {
       const value = ownAlignment($pos.node(d));
-      if (value)
-        return value;
+      if (value) return value;
     }
     return "left";
   }
   function blockAlignment(state) {
     const { $from } = state.selection;
-    if (TEXT_BLOCKS.indexOf($from.parent.type.name) < 0)
-      return null;
+    if (TEXT_BLOCKS.indexOf($from.parent.type.name) < 0) return null;
     return ownAlignment($from.parent) || inheritedAlignment(state.doc, $from.before());
   }
   function setAlignment(value) {
     return (state, dispatch) => {
-      if (!styledBlocks(state).length)
-        return false;
-      if (!dispatch)
-        return true;
+      if (!styledBlocks(state).length) return false;
+      if (!dispatch) return true;
+      const $end = endOfSelectedLines(state);
+      const split2 = splitSelectedLines(state, $end);
+      const tr = split2 || state.tr;
+      if (split2 || $end != state.selection.$to) mapSelectedLines(tr, state.selection, $end);
       updateBlockStyle(
-        state,
+        tr,
         dispatch,
         "text-align",
         (current, node, pos) => {
-          if (value != "left")
-            return value;
+          if (value != "left") return value;
           const extra = node.attrs.extra;
           const rtl = extra && String(extra.dir || "").toLowerCase() == "rtl";
-          return rtl || inheritedAlignment(state.doc, pos) != "left" ? "left" : null;
+          return rtl || inheritedAlignment(tr.doc, pos) != "left" ? "left" : null;
         },
         ["align"]
       );
@@ -17100,8 +17724,7 @@ var DWEditor = (() => {
     };
   }
   function marginPx(value) {
-    if (value == null)
-      return 0;
+    if (value == null) return 0;
     const m = /^(\d+(?:\.\d+)?)px$/i.exec(String(value).trim());
     return m ? +m[1] : null;
   }
@@ -17109,41 +17732,36 @@ var DWEditor = (() => {
     const { $from } = state.selection;
     for (let d = $from.depth; d > 0; d--) {
       const type = $from.node(d).type;
-      if (type == schema2.nodes.list_item)
-        return true;
-      if (type.spec.tableRole == "cell" || type.spec.tableRole == "header_cell")
-        return false;
+      if (type == schema2.nodes.list_item) return true;
+      if (type.spec.tableRole == "cell" || type.spec.tableRole == "header_cell") return false;
     }
     return false;
   }
-  function indent(schema2) {
+  function indent(schema2, noMargins) {
     const sink = sinkListItem(schema2.nodes.list_item);
     return (state, dispatch) => {
-      if (inList(state, schema2))
-        return sink(state, dispatch);
-      return updateBlockStyle(state, dispatch, "margin-left", (current) => {
+      if (inList(state, schema2)) return sink(state, dispatch);
+      if (noMargins && noMargins()) return false;
+      return updateBlockStyle(state.tr, dispatch, "margin-left", (current) => {
         const px = marginPx(current);
         return px == null ? void 0 : px + INDENT_STEP + "px";
       });
     };
   }
-  function outdent(schema2) {
+  function outdent(schema2, noMargins) {
     const liftItem = liftListItem(schema2.nodes.list_item);
+    const unmargin = (state, dispatch) => updateBlockStyle(state.tr, dispatch, "margin-left", (current) => {
+      const px = marginPx(current);
+      if (!px) return void 0;
+      return px - INDENT_STEP > 0 ? px - INDENT_STEP + "px" : null;
+    });
     return (state, dispatch) => {
-      if (inList(state, schema2))
-        return liftItem(state, dispatch);
-      const unindented = updateBlockStyle(state, dispatch, "margin-left", (current) => {
-        const px = marginPx(current);
-        if (!px)
-          return void 0;
-        return px - INDENT_STEP > 0 ? px - INDENT_STEP + "px" : null;
-      });
-      if (unindented)
-        return true;
+      if (inList(state, schema2)) return liftItem(state, dispatch);
+      if (!(noMargins && noMargins()) && unmargin(state, dispatch)) return true;
       const { $from, $to } = state.selection;
       const range = $from.blockRange($to);
-      if (range && range.parent.type == schema2.nodes.cut)
-        return false;
+      const type = range && range.parent.type;
+      if (type == schema2.nodes.cut || type == schema2.nodes.details) return false;
       return lift2(state, dispatch);
     };
   }
@@ -17171,8 +17789,7 @@ var DWEditor = (() => {
       let extra = mark.attrs.extra;
       Object.keys(changes).forEach((name) => {
         const old = OLD_MARKUP[name];
-        if (!old || extra === void 0)
-          return;
+        if (!old || extra === void 0) return;
         extra = extraWithStyle(
           extra,
           old.prop,
@@ -17183,8 +17800,7 @@ var DWEditor = (() => {
       if (extra === void 0 || JSON.stringify(extra) == JSON.stringify(mark.attrs.extra))
         return out.push(mark);
       const tag = mark.attrs.tag;
-      if (extra || tag != "span" && tag != "font")
-        out.push(mark.type.create({ tag, extra }));
+      if (extra || tag != "span" && tag != "font") out.push(mark.type.create({ tag, extra }));
     });
     return out;
   }
@@ -17202,10 +17818,8 @@ var DWEditor = (() => {
     const type = schema2.marks.text_style;
     return (state, dispatch) => {
       const { $from, empty: empty2 } = state.selection;
-      if (empty2 && $from.parent.type.spec.code)
-        return false;
-      if (!dispatch)
-        return true;
+      if (empty2 && $from.parent.type.spec.code) return false;
+      if (!dispatch) return true;
       const tr = state.tr;
       if (empty2) {
         tr.setStoredMarks(styledMarks(state.storedMarks || $from.marks(), schema2, changes));
@@ -17214,10 +17828,8 @@ var DWEditor = (() => {
           const from2 = range.$from.pos;
           const to = range.$to.pos;
           state.doc.nodesBetween(from2, to, (node, pos, parent) => {
-            if (!node.isText)
-              return true;
-            if (!parent.type.allowsMarkType(type))
-              return false;
+            if (!node.isText) return true;
+            if (!parent.type.allowsMarkType(type)) return false;
             const start = Math.max(pos, from2);
             const end = Math.min(pos + node.nodeSize, to);
             const marks2 = styledMarks(node.marks, schema2, changes);
@@ -17239,32 +17851,27 @@ var DWEditor = (() => {
   function insertTable(schema2, rows, cols) {
     return (state, dispatch) => {
       const { $from } = state.selection;
-      if (state.selection instanceof CellSelection || $from.parent.type.spec.code)
-        return false;
-      if (!dispatch)
-        return true;
+      if (state.selection instanceof CellSelection || $from.parent.type.spec.code) return false;
+      if (!dispatch) return true;
       const { table, table_row, table_cell, paragraph } = schema2.nodes;
       const rowNodes = [];
       for (let r = 0; r < rows; r++) {
         const cells = [];
-        for (let c = 0; c < cols; c++)
-          cells.push(table_cell.create(null, paragraph.create()));
+        for (let c = 0; c < cols; c++) cells.push(table_cell.create(null, paragraph.create()));
         rowNodes.push(table_row.create(null, cells));
       }
       const tr = state.tr.replaceSelectionWith(table.create({ extra: NEW_TABLE }, rowNodes));
       const start = tr.steps.length ? tr.steps[tr.steps.length - 1].from : $from.pos;
       let target = null;
       tr.doc.nodesBetween(start, tr.doc.content.size, (node, pos) => {
-        if (target != null)
-          return false;
+        if (target != null) return false;
         if (node.type == table && pos >= start) {
           target = pos + 4;
           return false;
         }
         return true;
       });
-      if (target != null)
-        tr.setSelection(TextSelection.create(tr.doc, target));
+      if (target != null) tr.setSelection(TextSelection.create(tr.doc, target));
       dispatch(tr.scrollIntoView());
       return true;
     };
@@ -17279,16 +17886,13 @@ var DWEditor = (() => {
       const end = $from.end();
       const lead = inOne && $from.pos > start;
       const tail = inOne && !empty2 && $to.pos < end;
-      if (!lead)
-        return wrap2(state, dispatch);
+      if (!lead) return wrap2(state, dispatch);
       const $para = state.doc.resolve($from.before());
       if (!$para.parent.canReplaceWith($para.index(), $para.index(), schema2.nodes.cut))
         return false;
-      if (!dispatch)
-        return true;
+      if (!dispatch) return true;
       const tr = state.tr;
-      if (tail)
-        tr.split($to.pos);
+      if (tail) tr.split($to.pos);
       tr.split($from.pos);
       const $inside = tr.doc.resolve($from.pos + 2);
       const range = $inside.blockRange();
@@ -17299,12 +17903,161 @@ var DWEditor = (() => {
       return true;
     };
   }
+  function insertDetails(schema2, label) {
+    const { details, details_summary: summary, html_block, ordered_list } = schema2.nodes;
+    const splittable = ($pos) => $pos.parent.isTextblock && $pos.parent.type != html_block;
+    return (state, dispatch) => {
+      const { selection } = state;
+      const { empty: empty2 } = selection;
+      let { $from, $to } = selection;
+      if (selection instanceof CellSelection) return false;
+      if ($from.parent.type == summary || $to.parent.type == summary) return false;
+      if (!empty2 && $from.parent.isTextblock && $from.parentOffset == $from.parent.content.size) {
+        const next = Selection.findFrom(state.doc.resolve($from.after()), 1, true);
+        if (next && next.$from.pos <= $to.pos) $from = next.$from;
+      }
+      if (!empty2 && $to.parent.isTextblock && $to.parentOffset == 0) {
+        const prev = Selection.findFrom(state.doc.resolve($to.before()), -1, true);
+        if (prev && prev.$from.pos >= $from.pos) $to = prev.$from;
+      }
+      const tr = state.tr;
+      let from2 = $from.pos;
+      let to = $to.pos;
+      if (!empty2 && splittable($to) && $to.parentOffset > 0 && to < $to.end()) tr.split(to);
+      if (splittable($from) && $from.parentOffset > 0) {
+        tr.split(from2);
+        from2 += 2;
+        to = empty2 ? from2 : to + 2;
+      }
+      let $start = tr.doc.resolve(from2);
+      let $end = tr.doc.resolve(to);
+      let range = $start.blockRange($end);
+      while (range && !range.parent.canReplaceWith(range.startIndex, range.endIndex, details)) {
+        const { parent: list, startIndex, endIndex, depth } = range;
+        if (list.type.contentMatch.matchType(schema2.nodes.list_item)) {
+          const split2 = (pos, index) => {
+            tr.split(pos);
+            if (list.type == ordered_list)
+              tr.setNodeMarkup(pos + 1, null, __spreadProps(__spreadValues({}, list.attrs), {
+                start: list.attrs.start + index
+              }));
+          };
+          if (endIndex < list.childCount) split2(range.end, endIndex);
+          if (startIndex > 0) {
+            split2(range.start, startIndex);
+            from2 += 2;
+            to += 2;
+          }
+          $start = tr.doc.resolve(from2);
+          $end = tr.doc.resolve(to);
+        }
+        range = depth ? new NodeRange($start, $end, depth - 1) : null;
+      }
+      if (!range) return false;
+      if (!dispatch) return true;
+      const body = tr.doc.slice(range.start, range.end).content;
+      const title = summary.create(null, label ? schema2.text(label) : null);
+      tr.replaceWith(range.start, range.end, details.create(null, [title].concat(body.content)));
+      const text = range.start + 2;
+      tr.setSelection(TextSelection.create(tr.doc, text, text + title.content.size));
+      dispatch(tr.scrollIntoView());
+      return true;
+    };
+  }
+  function leaveSummary(schema2) {
+    return (state, dispatch) => {
+      const { $from } = state.selection;
+      if ($from.parent.type != schema2.nodes.details_summary) return false;
+      if (dispatch) {
+        const next = Selection.near(state.doc.resolve($from.after()), 1);
+        dispatch(state.tr.setSelection(next).scrollIntoView());
+      }
+      return true;
+    };
+  }
+  function backspaceInDetails(schema2) {
+    const { details, details_summary: summary, paragraph } = schema2.nodes;
+    return (state, dispatch) => {
+      const { $from, empty: empty2 } = state.selection;
+      if (!empty2 || $from.parentOffset > 0) return false;
+      const depth = $from.depth - 1;
+      const section = depth > 0 && $from.node(depth);
+      if (!section || section.type != details || $from.index(depth) > 1) return false;
+      if (!dispatch) return true;
+      const start = $from.before(depth);
+      const tr = state.tr;
+      if ($from.parent.type == summary) {
+        const nodes2 = section.content.content.slice(1);
+        if ($from.parent.content.size)
+          nodes2.unshift(paragraph.create(null, $from.parent.content));
+        tr.replaceWith(start, start + section.nodeSize, nodes2);
+        tr.setSelection(Selection.near(tr.doc.resolve(start), 1));
+      } else {
+        tr.setSelection(TextSelection.create(tr.doc, $from.before() - 1));
+      }
+      dispatch(tr.scrollIntoView());
+      return true;
+    };
+  }
+  function deleteInSummary(schema2) {
+    return (state) => {
+      const { $from, empty: empty2 } = state.selection;
+      return empty2 && $from.parent.type == schema2.nodes.details_summary && $from.parentOffset == $from.parent.content.size;
+    };
+  }
+  function backspaceAfterDetails(schema2) {
+    return (state, dispatch) => {
+      const { $from, empty: empty2 } = state.selection;
+      if (!empty2 || $from.parentOffset > 0) return false;
+      let depth = $from.depth;
+      while (depth > 0 && $from.index(depth - 1) == 0) {
+        if ($from.node(depth).type.spec.isolating) return false;
+        depth--;
+      }
+      if (!depth) return false;
+      const $cut = state.doc.resolve($from.before(depth));
+      if ($cut.nodeBefore.type != schema2.nodes.details) return false;
+      if (!dispatch) return true;
+      const tr = state.tr;
+      const range = depth < $from.depth && $from.blockRange();
+      const target = range ? liftTarget(range) : null;
+      if (target != null) {
+        tr.lift(range, target);
+      } else {
+        if (depth == $from.depth && !$from.parent.content.size)
+          tr.delete($from.before(), $from.after());
+        tr.setSelection(Selection.findFrom(tr.doc.resolve($cut.pos), -1));
+      }
+      dispatch(tr.scrollIntoView());
+      return true;
+    };
+  }
+  function deleteAtDetailsEnd(schema2) {
+    return (state, dispatch) => {
+      const { $from, empty: empty2 } = state.selection;
+      if (!empty2 || $from.parentOffset < $from.parent.content.size) return false;
+      let depth = $from.depth;
+      let inSection = false;
+      while (depth > 0 && $from.index(depth - 1) == $from.node(depth - 1).childCount - 1) {
+        if ($from.node(depth).type.spec.isolating) return false;
+        if ($from.node(depth).type == schema2.nodes.details) inSection = true;
+        depth--;
+      }
+      if (!depth) return false;
+      if ($from.node(depth).type == schema2.nodes.details) inSection = true;
+      if (!inSection) return false;
+      const end = $from.after(depth);
+      const next = state.doc.nodeAt(end);
+      if (dispatch && next.isTextblock && !next.content.size)
+        dispatch(state.tr.delete(end, end + next.nodeSize));
+      return true;
+    };
+  }
   function unjoinCut(schema2) {
     const cutType = schema2.nodes.cut;
     return (state, dispatch) => {
       const { $from, empty: empty2 } = state.selection;
-      if (!empty2 || $from.parentOffset > 0)
-        return false;
+      if (!empty2 || $from.parentOffset > 0) return false;
       const index = $from.index($from.depth - 1);
       const container = $from.node($from.depth - 1);
       const prev = index > 0 ? container.child(index - 1) : null;
@@ -17316,12 +18069,10 @@ var DWEditor = (() => {
         return true;
       }
       for (let d = $from.depth - 1; d > 0; d--) {
-        if ($from.index(d) != 0)
-          return false;
+        if ($from.index(d) != 0) return false;
         const node = $from.node(d);
         if (node.type == cutType) {
-          if (!node.attrs.lead)
-            return false;
+          if (!node.attrs.lead) return false;
           if (dispatch) {
             const attrs = Object.assign({}, node.attrs, { lead: false, leadSpace: false });
             dispatch(state.tr.setNodeMarkup($from.before(d), null, attrs));
@@ -17338,12 +18089,10 @@ var DWEditor = (() => {
     return new Plugin({
       key: new PluginKey("cutJoins"),
       appendTransaction(transactions, oldState, newState) {
-        if (!transactions.some((tr2) => tr2.docChanged))
-          return null;
+        if (!transactions.some((tr2) => tr2.docChanged)) return null;
         let tr = null;
         newState.doc.descendants((node, pos, parent, index) => {
-          if (node.type != cutType || !(node.attrs.lead || node.attrs.tail))
-            return true;
+          if (node.type != cutType || !(node.attrs.lead || node.attrs.tail)) return true;
           const before = index > 0 ? parent.child(index - 1) : null;
           const after = index + 1 < parent.childCount ? parent.child(index + 1) : null;
           const lead = node.attrs.lead && !!before && before.type == para;
@@ -17363,6 +18112,26 @@ var DWEditor = (() => {
       }
     });
   }
+  function exitCodeOnBlankLine(schema2) {
+    return (state, dispatch) => {
+      const { $head, empty: empty2 } = state.selection;
+      const block = $head.parent;
+      if (!empty2 || !block.type.spec.code) return false;
+      if ($head.parentOffset != block.content.size || !block.textContent.endsWith("\n")) return false;
+      const above = $head.node(-1);
+      const after = $head.indexAfter(-1);
+      const paragraph = schema2.nodes.paragraph;
+      if (!above.canReplaceWith(after, after, paragraph)) return false;
+      if (dispatch) {
+        const tr = state.tr.delete($head.pos - 1, $head.pos);
+        const pos = tr.mapping.map($head.after());
+        tr.insert(pos, paragraph.create());
+        tr.setSelection(Selection.near(tr.doc.resolve(pos + 1)));
+        dispatch(tr.scrollIntoView());
+      }
+      return true;
+    };
+  }
 
   // src/mentions.js
   var key = new PluginKey("dwMentions");
@@ -17381,11 +18150,9 @@ var DWEditor = (() => {
   }
   function getMatch(state) {
     const sel = state.selection;
-    if (!sel.empty || !sel.$cursor)
-      return null;
+    if (!sel.empty || !sel.$cursor) return null;
     const $cursor = sel.$cursor;
-    if ($cursor.parent.type.spec.code)
-      return null;
+    if ($cursor.parent.type.spec.code) return null;
     const textBefore = $cursor.parent.textBetween(
       Math.max(0, $cursor.parentOffset - 40),
       $cursor.parentOffset,
@@ -17393,8 +18160,7 @@ var DWEditor = (() => {
       "\0"
     );
     const match = /(?:^|[\s(])@([\w-][\w.-]{0,39})$/.exec(textBefore);
-    if (!match)
-      return null;
+    if (!match) return null;
     const from2 = $cursor.pos - match[1].length - 1;
     return { from: from2, to: $cursor.pos, query: match[1] };
   }
@@ -17416,10 +18182,8 @@ var DWEditor = (() => {
       const starts = [], contains = [];
       circle.forEach((u) => {
         const name = u.username.toLowerCase();
-        if (name.indexOf(q) == 0)
-          starts.push(u);
-        else if (name.indexOf(q) > 0)
-          contains.push(u);
+        if (name.indexOf(q) == 0) starts.push(u);
+        else if (name.indexOf(q) > 0) contains.push(u);
       });
       items = starts.concat(contains).slice(0, MAX_ITEMS);
     }
@@ -17441,8 +18205,7 @@ var DWEditor = (() => {
       document.body.appendChild(this.dom);
       this.dom.addEventListener("mousedown", (e) => {
         const item = e.target.closest("[data-index]");
-        if (!item)
-          return;
+        if (!item) return;
         e.preventDefault();
         this.select(+item.getAttribute("data-index"));
       });
@@ -17458,17 +18221,14 @@ var DWEditor = (() => {
       }
       if (!circle) {
         loadCircle(this.options.circleUrl).then(() => {
-          if (this.view.hasFocus())
-            this.update(this.view);
+          if (this.view.hasFocus()) this.update(this.view);
         });
       }
       const prevQuery = this.match && this.match.query;
       this.match = match;
       this.items = suggestionsFor(match.query, this.options.sites);
-      if (match.query != prevQuery)
-        this.index = 0;
-      if (this.index >= this.items.length)
-        this.index = 0;
+      if (match.query != prevQuery) this.index = 0;
+      if (this.index >= this.items.length) this.index = 0;
       if (!this.items.length) {
         this.hide();
         return;
@@ -17477,25 +18237,21 @@ var DWEditor = (() => {
     }
     render() {
       this.dom.textContent = "";
-      this.items.forEach((item, i) => {
+      this.items.forEach((item, i2) => {
         const row = document.createElement("div");
-        row.className = "dw-editor-mention-item" + (i == this.index ? " dw-editor-mention-active" : "");
+        row.className = "dw-editor-mention-item" + (i2 == this.index ? " dw-editor-mention-active" : "");
         row.setAttribute("role", "option");
-        row.setAttribute("aria-selected", i == this.index ? "true" : "false");
-        row.setAttribute("data-index", String(i));
+        row.setAttribute("aria-selected", i2 == this.index ? "true" : "false");
+        row.setAttribute("data-index", String(i2));
         const name = document.createElement("span");
         name.textContent = item.username;
         row.appendChild(name);
         const note = document.createElement("span");
         note.className = "dw-editor-mention-note";
-        if (item.external)
-          note.textContent = item.site;
-        else if (item.literal)
-          note.textContent = this.options.strings.mentionLiteral;
-        else if (item.journaltype == "C")
-          note.textContent = this.options.strings.mentionCommunity;
-        if (note.textContent)
-          row.appendChild(note);
+        if (item.external) note.textContent = item.site;
+        else if (item.literal) note.textContent = this.options.strings.mentionLiteral;
+        else if (item.journaltype == "C") note.textContent = this.options.strings.mentionCommunity;
+        if (note.textContent) row.appendChild(note);
         this.dom.appendChild(row);
       });
       const coords = this.view.coordsAtPos(this.match.from);
@@ -17516,8 +18272,7 @@ var DWEditor = (() => {
     select(index) {
       const item = this.items[index];
       const match = this.match;
-      if (!item || !match)
-        return;
+      if (!item || !match) return;
       const view = this.view;
       const userNode = view.state.schema.nodes.user.create(
         item.external ? { name: item.username, site: item.site } : { name: item.username, ctype: item.journaltype || "P" }
@@ -17549,8 +18304,7 @@ var DWEditor = (() => {
         init: () => null,
         apply(tr, value) {
           const meta = tr.getMeta(key);
-          if (meta !== void 0)
-            return meta;
+          if (meta !== void 0) return meta;
           return value == null ? null : tr.mapping.map(value);
         }
       },
@@ -17566,8 +18320,7 @@ var DWEditor = (() => {
       },
       props: {
         handleKeyDown(view, event) {
-          if (!dropdown || !dropdown.visible)
-            return false;
+          if (!dropdown || !dropdown.visible) return false;
           if (event.key == "ArrowDown") {
             dropdown.move(1);
             return true;
@@ -17670,8 +18423,8 @@ var DWEditor = (() => {
       return false;
     let state = view.state, $from = state.doc.resolve(from2);
     let textBefore = $from.parent.textBetween(Math.max(0, $from.parentOffset - MAX_MATCH), $from.parentOffset, null, "\uFFFC") + text;
-    for (let i = 0; i < rules.length; i++) {
-      let rule = rules[i];
+    for (let i2 = 0; i2 < rules.length; i2++) {
+      let rule = rules[i2];
       if (!rule.inCodeMark && $from.marks().some((m) => m.type.spec.code))
         continue;
       if ($from.parent.type.spec.code) {
@@ -17705,8 +18458,8 @@ var DWEditor = (() => {
   }
   var undoInputRule = (state, dispatch) => {
     let plugins = state.plugins;
-    for (let i = 0; i < plugins.length; i++) {
-      let plugin = plugins[i], undoable;
+    for (let i2 = 0; i2 < plugins.length; i2++) {
+      let plugin = plugins[i2], undoable;
       if (plugin.spec.isInputRules && (undoable = plugin.getState(state))) {
         if (dispatch) {
           let tr = state.tr, toUndo = undoable.transform;
@@ -17758,18 +18511,16 @@ var DWEditor = (() => {
   // src/inputrules.js
   function markInputRule(regexp, markType) {
     return new InputRule(regexp, (state, match, start, end) => {
-      const code = markType.schema.marks.code;
+      const code2 = markType.schema.marks.code;
       const $start = state.doc.resolve(start);
-      if (code.isInSet(state.storedMarks || state.selection.$from.marks()) || code.isInSet($start.marks()) || state.doc.rangeHasMark(start, end, code))
+      if (code2.isInSet(state.storedMarks || state.selection.$from.marks()) || code2.isInSet($start.marks()) || state.doc.rangeHasMark(start, end, code2))
         return null;
       const fullStart = start + match[0].indexOf(match[1]);
       const textStart = fullStart + match[1].indexOf(match[2]);
       const textEnd = textStart + match[2].length;
       let tr = state.tr;
-      if (textEnd < end)
-        tr.delete(textEnd, end);
-      if (textStart > fullStart)
-        tr.delete(fullStart, textStart);
+      if (textEnd < end) tr.delete(textEnd, end);
+      if (textStart > fullStart) tr.delete(fullStart, textStart);
       tr.addMark(fullStart, fullStart + match[2].length, markType.create());
       tr.removeStoredMark(markType);
       return tr;
@@ -17799,27 +18550,30 @@ var DWEditor = (() => {
   // src/keymap.js
   function tabCommand(schema2, direction, listCommand) {
     return (state, dispatch) => {
-      if (inList(state, schema2))
-        return listCommand(state, dispatch);
-      if (isInTable(state))
-        return goToNextCell(direction)(state, dispatch);
+      if (inList(state, schema2)) return listCommand(state, dispatch);
+      if (isInTable(state)) return goToNextCell(direction)(state, dispatch);
       return false;
     };
   }
-  function buildKeymap(schema2, commands) {
+  function buildKeymap(schema2, commands, noMargins) {
+    const takeKey = (command) => (state, dispatch, view) => command(state, dispatch, view) || !!(noMargins && noMargins());
     const keys2 = {
       "Mod-z": undo,
       "Shift-Mod-z": redo,
       "Mod-y": redo,
-      Backspace: chainCommands(undoInputRule, unjoinCut(schema2)),
       "Mod-b": toggleMark(schema2.marks.strong),
       "Mod-i": toggleMark(schema2.marks.em),
       "Mod-u": toggleMark(schema2.marks.underline),
       "Mod-`": toggleMark(schema2.marks.code),
       "Mod-k": commands.editLink,
-      Enter: splitListItem(schema2.nodes.list_item),
-      "Mod-[": outdent(schema2),
-      "Mod-]": indent(schema2),
+      Enter: chainCommands(
+        commands.editImage,
+        leaveSummary(schema2),
+        exitCodeOnBlankLine(schema2),
+        splitListItem(schema2.nodes.list_item)
+      ),
+      "Mod-[": takeKey(outdent(schema2, noMargins)),
+      "Mod-]": takeKey(indent(schema2, noMargins)),
       // Tab nests a list item and otherwise moves between table cells --
       // whichever the cursor is nearer to, so moving off the last cell of a
       // table never falls through to the list around it.
@@ -17835,12 +18589,518 @@ var DWEditor = (() => {
         return true;
       })
     };
+    const backward = chainCommands(backspaceInDetails(schema2), backspaceAfterDetails(schema2));
+    const forward = chainCommands(deleteInSummary(schema2), deleteAtDetailsEnd(schema2));
+    Object.keys(baseKeymap).forEach((key2) => {
+      if (/Backspace$|^Ctrl-h$/.test(key2)) keys2[key2] = backward;
+      else if (/Delete$|^(Alt|Ctrl)-d$/.test(key2)) keys2[key2] = forward;
+    });
+    keys2.Backspace = chainCommands(undoInputRule, unjoinCut(schema2), backward);
     return [keymap(keys2), keymap(baseKeymap)];
+  }
+
+  // src/linkstep.js
+  function isAnchor(mark) {
+    return (mark.type.name == "html_mark" || mark.type.name == "html_mark_inner") && mark.attrs.tag == "a";
+  }
+  function hasAnchor(node) {
+    if (node.marks.some(isAnchor)) return true;
+    if (node.type.name != "html_inline") return false;
+    const template = document.createElement("template");
+    template.innerHTML = node.attrs.html;
+    return !!template.content.querySelector("a");
+  }
+  function addEdit(edits, from2, to, before, after) {
+    const same = (a, b) => a === b || !!a && !!b && a.eq(b);
+    const last = edits[edits.length - 1];
+    if (last && last.to === from2 && same(last.before, before) && same(last.after, after))
+      last.to = to;
+    else edits.push({ from: from2, to, before, after });
+  }
+  function changesTo(node, pos, edits, first) {
+    const type = (edits[first].before || edits[first].after).type;
+    const mark = type.isInSet(node.marks) || null;
+    const end = pos + node.nodeSize;
+    if (!mark && hasAnchor(node)) return [];
+    const changes = [];
+    for (let i2 = first; i2 < edits.length && edits[i2].from < end; i2++) {
+      const { from: from2, to, before, after } = edits[i2];
+      if (before ? mark && before.eq(mark) : !mark) {
+        changes.push({ from: Math.max(from2, pos), to: Math.min(to, end), before, after });
+      }
+    }
+    return changes;
+  }
+  function remark(node, pos, changes) {
+    if (!changes.length) return [node];
+    const end = pos + node.nodeSize;
+    const parts = [];
+    let done = pos;
+    changes.forEach(({ from: from2, to, before, after }) => {
+      if (done < from2) parts.push(node.cut(done - pos, from2 - pos));
+      const part = from2 == pos && to == end ? node : node.cut(from2 - pos, to - pos);
+      const marks2 = after ? after.addToSet(node.marks) : before.removeFromSet(node.marks);
+      parts.push(part.mark(marks2));
+      done = to;
+    });
+    if (done < end) parts.push(node.cut(done - pos, end - pos));
+    return parts;
+  }
+  function walkChanges(doc3, edits, visit2) {
+    if (!edits.length) return doc3;
+    const type = (edits[0].before || edits[0].after).type;
+    let next = 0;
+    const rebuild = (parent, start) => {
+      const marks2 = parent.inlineContent && parent.type.allowsMarkType(type);
+      const children = [];
+      let changed = false;
+      let pos = start;
+      for (let i2 = 0; i2 < parent.childCount; i2++) {
+        const child = parent.child(i2);
+        const end = pos + child.nodeSize;
+        while (next < edits.length && edits[next].to <= pos) next++;
+        let parts = [child];
+        if (next < edits.length && edits[next].from < end) {
+          if (!child.isInline) parts = [rebuild(child, pos + 1)];
+          else if (marks2) {
+            const changes = changesTo(child, pos, edits, next);
+            parts = visit2(child, pos, changes);
+          }
+        }
+        if (parts.length > 1 || parts[0] !== child) changed = true;
+        for (const part of parts) children.push(part);
+        pos = end;
+      }
+      return changed ? parent.copy(Fragment.fromArray(children)) : parent;
+    };
+    return rebuild(doc3, 0);
+  }
+  var LinkMarksStep = class _LinkMarksStep extends Step {
+    // edits: { from, to, before, after } in document order and not overlapping,
+    // where before and after are link marks, or null for no link. Content in
+    // the range whose link is before gets after instead.
+    constructor(edits) {
+      super();
+      this.edits = edits;
+    }
+    apply(doc3) {
+      const { edits } = this;
+      if (edits.length && edits[edits.length - 1].to > doc3.content.size)
+        return StepResult.fail("Link change beyond the end of the document");
+      return StepResult.ok(walkChanges(doc3, edits, remark));
+    }
+    // doc is the document before this step. The inverse takes in only what the
+    // step changes there, so that content it passed over is passed over again.
+    invert(doc3) {
+      const inverse = [];
+      walkChanges(doc3, this.edits, (node, pos, changes) => {
+        changes.forEach(({ from: from2, to, before, after }) => {
+          addEdit(inverse, from2, to, after, before);
+        });
+        return [node];
+      });
+      return new _LinkMarksStep(inverse);
+    }
+    // Like the stock mark steps, include insertions inside the range and
+    // exclude insertions just outside it.
+    map(mapping) {
+      const edits = [];
+      for (const edit of this.edits) {
+        const from2 = mapping.map(edit.from, 1);
+        const to = mapping.map(edit.to, -1);
+        if (from2 < to) edits.push(__spreadProps(__spreadValues({}, edit), { from: from2, to }));
+      }
+      return edits.length ? new _LinkMarksStep(edits) : null;
+    }
+    toJSON() {
+      return {
+        stepType: "dwLinkMarks",
+        edits: this.edits.map(
+          (edit) => Object.assign({}, edit, {
+            before: edit.before && edit.before.toJSON(),
+            after: edit.after && edit.after.toJSON()
+          })
+        )
+      };
+    }
+    static fromJSON(schema2, json) {
+      const mark = (value) => value ? schema2.markFromJSON(value) : null;
+      const isRange = (r) => typeof r.from == "number" && typeof r.to == "number";
+      if (!Array.isArray(json.edits) || !json.edits.every((e) => isRange(e) && (e.before || e.after)))
+        throw new RangeError("Invalid input for LinkMarksStep.fromJSON");
+      return new _LinkMarksStep(
+        json.edits.map((e) => __spreadProps(__spreadValues({}, e), { before: mark(e.before), after: mark(e.after) }))
+      );
+    }
+  };
+  Step.jsonID("dwLinkMarks", LinkMarksStep);
+
+  // src/link.js
+  function shareElement(a, b, mark) {
+    const through = (node) => {
+      const at = node.marks.findIndex((m) => m.eq(mark));
+      return at < 0 ? null : node.marks.slice(0, at + 1);
+    };
+    const first = through(a);
+    const second = through(b);
+    return !!first && !!second && Mark.sameSet(first, second);
+  }
+  function elementBounds(doc3, pos, mark) {
+    const $pos = doc3.resolve(pos);
+    const parent = $pos.parent;
+    let first = $pos.index();
+    let last = first;
+    while (first > 0 && shareElement(parent.child(first - 1), parent.child(first), mark)) first--;
+    while (last + 1 < parent.childCount && shareElement(parent.child(last), parent.child(last + 1), mark))
+      last++;
+    let from2 = $pos.start();
+    for (let i2 = 0; i2 < first; i2++) from2 += parent.child(i2).nodeSize;
+    let to = from2;
+    for (let i2 = first; i2 <= last; i2++) to += parent.child(i2).nodeSize;
+    return { from: from2, to };
+  }
+  function wholeLink(doc3, pos, mark) {
+    const { from: from2, to } = elementBounds(doc3, pos, mark);
+    return { href: mark.attrs.href, spans: [{ from: from2, to, mark }] };
+  }
+  function orderedRanges(selection) {
+    return selection.ranges.slice().sort((a, b) => a.$from.pos - b.$from.pos);
+  }
+  function cutAtRanges(block, start, ranges, next) {
+    const pieces = [];
+    let pos = start;
+    for (let i2 = 0; i2 < block.childCount; i2++) {
+      const node = block.child(i2);
+      const end = pos + node.nodeSize;
+      let done = pos;
+      while (next < ranges.length && ranges[next].from < end) {
+        const from2 = Math.max(ranges[next].from, done);
+        const to = Math.min(ranges[next].to, end);
+        if (from2 < to) {
+          if (done < from2) pieces.push({ from: done, to: from2, node, selected: false });
+          pieces.push({ from: from2, to, node, selected: true });
+          done = to;
+        }
+        if (ranges[next].to > end) break;
+        next++;
+      }
+      if (done < end) pieces.push({ from: done, to: end, node, selected: false });
+      pos = end;
+    }
+    return pieces;
+  }
+  function eachTextblock(doc3, type, ranges, visit2) {
+    let next = 0;
+    const walk2 = (parent, start) => {
+      let pos = start;
+      for (let i2 = 0; i2 < parent.childCount && next < ranges.length; i2++) {
+        const child = parent.child(i2);
+        const end = pos + child.nodeSize;
+        while (next < ranges.length && ranges[next].to <= pos) next++;
+        if (next < ranges.length && ranges[next].from < end) {
+          if (!child.inlineContent) walk2(child, pos + 1);
+          else if (child.type.allowsMarkType(type))
+            visit2(cutAtRanges(child, pos + 1, ranges, next));
+        }
+        pos = end;
+      }
+    };
+    walk2(doc3, 0);
+  }
+  function linkSpans(doc3, type, ranges) {
+    const spans = [];
+    eachTextblock(
+      doc3,
+      type,
+      ranges,
+      (pieces) => pieces.forEach(({ from: from2, to, node, selected }) => {
+        if (!selected) return;
+        const mark = type.isInSet(node.marks) || null;
+        const last = spans[spans.length - 1];
+        if (last && last.to === from2 && (mark ? shareElement(last.node, node, mark) : !last.mark)) {
+          last.to = to;
+          last.node = node;
+        } else {
+          spans.push({ from: from2, to, mark, node });
+        }
+      })
+    );
+    return spans;
+  }
+  function selectedLinks(state) {
+    const type = state.schema.marks.link;
+    const { doc: doc3, selection } = state;
+    if (selection.empty) {
+      const { nodeBefore, nodeAfter } = selection.$from;
+      const mark2 = nodeAfter && type.isInSet(nodeAfter.marks);
+      return mark2 && nodeBefore && shareElement(nodeBefore, nodeAfter, mark2) ? wholeLink(doc3, selection.from, mark2) : null;
+    }
+    const ranges = orderedRanges(selection).map(({ $from, $to }) => ({
+      from: $from.pos,
+      to: $to.pos
+    }));
+    const spans = linkSpans(doc3, type, ranges);
+    if (!spans.some((span) => span.mark)) return null;
+    const { from: from2, mark } = spans[0];
+    if (mark && selection.ranges.length == 1) {
+      const whole = wholeLink(doc3, from2, mark);
+      const [bounds] = whole.spans;
+      if (selection.from >= bounds.from && selection.to <= bounds.to) return whole;
+    }
+    return { href: "", spans };
+  }
+  function insertLink(state, href) {
+    const mark = state.schema.marks.link.create({ href, identity: newLinkIdentity() });
+    const node = state.schema.text(href, [mark]);
+    const { from: from2, $from } = state.selection;
+    const { nodeBefore, nodeAfter } = $from;
+    let after = 0;
+    if (nodeBefore && nodeAfter) {
+      nodeAfter.marks.forEach((mark2) => {
+        if (isAnchor(mark2) && shareElement(nodeBefore, nodeAfter, mark2))
+          after = Math.max(after, elementBounds(state.doc, from2, mark2).to);
+      });
+    }
+    if (!after) return state.tr.replaceSelectionWith(node, false);
+    const tr = state.tr.insert(after, node);
+    tr.setSelection(TextSelection.create(tr.doc, after + node.nodeSize));
+    return tr.scrollIntoView();
+  }
+  function splitOff(mark) {
+    const extra = Object.assign({}, mark.attrs.extra);
+    delete extra.id;
+    delete extra.name;
+    return mark.type.create(
+      Object.assign({}, mark.attrs, {
+        extra: Object.keys(extra).length ? extra : null,
+        identity: newLinkIdentity()
+      })
+    );
+  }
+  function changeOne(pieces, mark, attrs, edit) {
+    if (attrs === false) {
+      pieces.forEach(({ from: from2, to, selected }) => selected && edit(from2, to, mark, null));
+      return;
+    }
+    const changed = mark.type.create(Object.assign({}, mark.attrs, attrs));
+    if (changed.eq(mark) || !pieces.some((piece) => piece.selected)) return;
+    const parts = [];
+    pieces.forEach(({ from: from2, to, node, selected }) => {
+      const next = selected && !hasAnchor(node) ? changed : mark;
+      const last = parts[parts.length - 1];
+      if (last && last.mark === next) last.to = to;
+      else parts.push({ from: from2, to, mark: next });
+    });
+    parts.forEach((part, i2) => {
+      const after = i2 ? splitOff(part.mark) : part.mark;
+      if (after !== mark) edit(part.from, part.to, mark, after);
+    });
+  }
+  function planLinks(doc3, type, ranges, attrs) {
+    const edits = [];
+    const edit = (from2, to, before, after) => addEdit(edits, from2, to, before, after);
+    const probe = type.create({ href: "" });
+    eachTextblock(doc3, type, ranges, (pieces) => {
+      let link = [];
+      let added = null;
+      const endLink = () => {
+        if (link.length) changeOne(link, type.isInSet(link[0].node.marks), attrs, edit);
+        link = [];
+      };
+      pieces.forEach((piece) => {
+        const { from: from2, to, node, selected } = piece;
+        const mark = type.isInSet(node.marks);
+        if (mark) {
+          if (link.length && !shareElement(link[link.length - 1].node, node, mark)) endLink();
+          link.push(piece);
+          return;
+        }
+        endLink();
+        if (attrs === false || !selected || hasAnchor(node)) return;
+        const marks2 = probe.addToSet(node.marks);
+        const outer = marks2.slice(0, marks2.indexOf(probe));
+        if (!added || added.to !== from2 || !Mark.sameSet(added.outer, outer))
+          added = {
+            outer,
+            mark: type.create(Object.assign({}, attrs, { identity: newLinkIdentity() }))
+          };
+        added.to = to;
+        edit(from2, to, null, added.mark);
+      });
+      endLink();
+    });
+    return edits;
+  }
+  function applyLinks(state, ranges, attrs) {
+    const edits = planLinks(state.doc, state.schema.marks.link, ranges, attrs);
+    return edits.length ? state.tr.step(new LinkMarksStep(edits)) : state.tr;
+  }
+  function changeLinks(state, links, href) {
+    return applyLinks(state, links.spans, href === false ? false : { href });
+  }
+  function linkSelection(state, href) {
+    const unlink = !!selectedLinks(state);
+    const ranges = orderedRanges(state.selection).map(({ $from, $to }) => {
+      let from2 = $from.pos;
+      let to = $to.pos;
+      const start = $from.nodeAfter;
+      const end = $to.nodeBefore;
+      const before = start && start.isText ? /^\s*/.exec(start.text)[0].length : 0;
+      const after = end && end.isText ? /\s*$/.exec(end.text)[0].length : 0;
+      if (!unlink && from2 + before < to) {
+        from2 += before;
+        to -= after;
+      }
+      return { from: from2, to };
+    });
+    return applyLinks(state, ranges, unlink ? false : { href }).scrollIntoView();
+  }
+  function linkNode(state, pos, attrs) {
+    const node = state.doc.nodeAt(pos);
+    const mark = state.schema.marks.link.isInSet(node.marks);
+    const spans = mark ? wholeLink(state.doc, pos, mark).spans : [{ from: pos, to: pos + node.nodeSize }];
+    return applyLinks(state, spans, attrs);
+  }
+
+  // src/image.js
+  var PIXELS = /^0*[1-9]\d*$/;
+  var LAYOUT = ["align", "hspace", "vspace"];
+  function fieldValue(value) {
+    return String(value == null ? "" : value).replace(/[\r\n]/g, "").trim();
+  }
+  function linkAttrs(href, target, link) {
+    const extra = Object.assign({}, link && link.attrs.extra);
+    if (target) extra.target = target;
+    else delete extra.target;
+    return { href, extra: Object.keys(extra).length ? extra : null };
+  }
+  function newImage(schema2, values) {
+    const extra = {};
+    LAYOUT.forEach((name) => {
+      if (values[name]) extra[name] = values[name];
+    });
+    const marks2 = values.href ? [
+      schema2.marks.link.create(
+        Object.assign(linkAttrs(values.href, values.target), {
+          identity: newLinkIdentity()
+        })
+      )
+    ] : null;
+    return schema2.nodes.image.create(
+      {
+        src: values.src,
+        alt: values.alt || "",
+        width: values.width || null,
+        height: values.height || null,
+        extra: Object.keys(extra).length ? extra : null
+      },
+      null,
+      marks2
+    );
+  }
+  function imageSelected(state) {
+    const { selection } = state;
+    return selection instanceof NodeSelection && selection.node.type == state.schema.nodes.image;
+  }
+  function imageEdit(view) {
+    const pos = view.state.selection.from;
+    const node = view.state.selection.node;
+    const values = {};
+    ["src", "alt", "width", "height"].forEach((name) => {
+      values[name] = fieldValue(node.attrs[name]);
+    });
+    LAYOUT.forEach((name) => {
+      values[name] = fieldValue(node.attrs.extra && node.attrs.extra[name]);
+    });
+    const link = view.state.schema.marks.link.isInSet(node.marks);
+    values.href = fieldValue(link && link.attrs.href);
+    values.target = fieldValue(link && link.attrs.extra && link.attrs.extra.target);
+    return {
+      values,
+      apply(entered) {
+        if (view.isDestroyed || view.state.doc.nodeAt(pos) !== node) return false;
+        const attrs = Object.assign({}, node.attrs);
+        let changed = false;
+        ["src", "alt", "width", "height"].concat(LAYOUT).forEach((name) => {
+          if (entered[name] === void 0) return;
+          const value = fieldValue(entered[name]);
+          if (value === values[name]) return;
+          changed = true;
+          if (!LAYOUT.includes(name)) {
+            attrs[name] = value || (name == "width" || name == "height" ? null : "");
+            return;
+          }
+          const extra = Object.assign({}, attrs.extra);
+          if (value) extra[name] = value;
+          else delete extra[name];
+          attrs.extra = Object.keys(extra).length ? extra : null;
+        });
+        let tr = view.state.tr;
+        if (entered.href !== void 0) {
+          const href = fieldValue(entered.href);
+          const target = fieldValue(entered.target);
+          const relinked = href !== values.href;
+          if (relinked || href && target !== values.target) {
+            const to = relinked ? href : link.attrs.href;
+            tr = linkNode(view.state, pos, href ? linkAttrs(to, target, link) : false);
+          }
+        }
+        if (changed) tr.setNodeMarkup(pos, null, attrs);
+        if (tr.docChanged) {
+          tr.setSelection(NodeSelection.create(tr.doc, pos));
+          view.dispatch(tr.scrollIntoView());
+        }
+        view.focus();
+        return true;
+      }
+    };
+  }
+  function proportionalSize(value, original, other) {
+    if (typeof BigInt == "function") {
+      const divisor = BigInt(original);
+      const pixels2 = (BigInt(value) * BigInt(other) + divisor / BigInt(2)) / divisor;
+      return String(pixels2 || 1);
+    }
+    const product = Number(value) * Number(other);
+    if (![product, Number(original)].every(Number.isSafeInteger)) return "";
+    return String(Math.max(1, Math.round(product / Number(original))));
+  }
+  function imageSizeFields(width, height, invalidMessage) {
+    const fields = [width, height];
+    let start = ["", ""];
+    let typed = [false, false];
+    function validate() {
+      fields.forEach((field, i2) => {
+        const value = field.value.trim();
+        const valid = !value || value == start[i2] || PIXELS.test(value);
+        field.setCustomValidity(valid ? "" : invalidMessage);
+      });
+    }
+    fields.forEach((field, i2) => {
+      field.addEventListener("input", () => {
+        const other = 1 - i2;
+        typed[i2] = true;
+        if (!typed[other] && start.every((value) => PIXELS.test(value))) {
+          const value = field.value.trim();
+          fields[other].value = PIXELS.test(value) ? proportionalSize(value, start[i2], start[other]) : start[other];
+        }
+        if (fields.every((f, n) => f.value == start[n])) typed = [false, false];
+        validate();
+      });
+    });
+    return {
+      reset(widthValue, heightValue) {
+        start = [fieldValue(widthValue), fieldValue(heightValue)];
+        typed = [false, false];
+        fields.forEach((field, i2) => field.value = start[i2]);
+        validate();
+      }
+    };
   }
 
   // src/dialogs.js
   var dialogCount = 0;
-  function buildDialog(title, fields, strings) {
+  function buildDialog(title, fields, strings, setup, removeLabel) {
     const dialog = document.createElement("dialog");
     dialog.className = "dw-editor-dialog";
     const form = document.createElement("form");
@@ -17855,24 +19115,29 @@ var DWEditor = (() => {
       const label = document.createElement("label");
       label.textContent = field.label;
       const input = document.createElement(field.multiline ? "textarea" : "input");
-      if (field.multiline)
-        input.rows = 5;
-      else
-        input.type = field.type || "text";
-      if (field.min != null)
-        input.min = field.min;
-      if (field.max != null)
-        input.max = field.max;
+      if (field.multiline) input.rows = 5;
+      else input.type = field.type || "text";
+      if (field.min != null) input.min = field.min;
+      if (field.max != null) input.max = field.max;
+      if (field.inputMode) input.setAttribute("inputmode", field.inputMode);
       input.name = field.name;
       input.value = field.value || "";
-      if (field.placeholder)
-        input.placeholder = field.placeholder;
-      if (field.required)
-        input.required = true;
+      if (field.placeholder) input.placeholder = field.placeholder;
+      if (field.required) input.required = true;
       label.appendChild(input);
       form.appendChild(label);
       inputs[field.name] = input;
+      if (field.note) {
+        const note = document.createElement("small");
+        note.id = heading.id + "-" + field.name + "-note";
+        note.textContent = field.note;
+        form.appendChild(note);
+        field.noteFor.forEach(
+          (name) => inputs[name].setAttribute("aria-describedby", note.id)
+        );
+      }
     });
+    if (setup) setup(inputs);
     const buttons = document.createElement("div");
     buttons.className = "dw-editor-dialog-buttons";
     const cancel = document.createElement("button");
@@ -17887,6 +19152,17 @@ var DWEditor = (() => {
     ok.value = "ok";
     ok.className = "dw-editor-dialog-ok";
     ok.textContent = strings.ok;
+    if (removeLabel) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "dw-editor-dialog-remove";
+      remove.textContent = removeLabel;
+      remove.addEventListener("click", () => {
+        dialog.returnValue = "remove";
+        dialog.close();
+      });
+      buttons.appendChild(remove);
+    }
     buttons.appendChild(cancel);
     buttons.appendChild(ok);
     form.appendChild(buttons);
@@ -17899,26 +19175,40 @@ var DWEditor = (() => {
       dialog.setAttribute("role", "dialog");
       dialog.setAttribute("aria-modal", "true");
       dialog.returnValue = "";
+      const onKey = (e) => {
+        if (e.key != "Escape" && e.key != "Esc") return;
+        e.preventDefault();
+        e.stopPropagation();
+        dialog.returnValue = "";
+        dialog.close();
+      };
+      const onFocus = (e) => {
+        if (dialog.contains(e.target)) return;
+        e.stopPropagation();
+        const field = dialog.querySelector("input, textarea");
+        if (field) field.focus();
+      };
+      const keepFocus = (e) => e.preventDefault();
+      let returnTo = null;
       dialog.close = () => {
-        if (!dialog.parentNode)
-          return;
+        if (!dialog.parentNode) return;
+        document.removeEventListener("keydown", onKey, true);
+        document.removeEventListener("focusin", onFocus, true);
         backdrop.remove();
         dialog.dispatchEvent(new dialog.ownerDocument.defaultView.Event("close"));
+        if (returnTo && document.contains(returnTo)) returnTo.focus();
       };
       dialog.showModal = () => {
+        returnTo = document.activeElement;
         dialog.setAttribute("open", "");
         document.body.insertBefore(backdrop, dialog);
+        document.addEventListener("keydown", onKey, true);
+        document.addEventListener("focusin", onFocus, true);
       };
+      backdrop.addEventListener("mousedown", keepFocus);
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         dialog.returnValue = "ok";
-        dialog.close();
-      });
-      dialog.addEventListener("keydown", (e) => {
-        if (e.key != "Escape" && e.key != "Esc")
-          return;
-        e.preventDefault();
-        dialog.returnValue = "";
         dialog.close();
       });
     }
@@ -17929,31 +19219,55 @@ var DWEditor = (() => {
           values[name] = inputs[name].value.trim();
         });
         dialog.remove();
-        resolve(dialog.returnValue == "ok" ? values : null);
+        if (dialog.returnValue == "remove") resolve({ remove: true });
+        else resolve(dialog.returnValue == "ok" ? values : null);
       });
       dialog.showModal();
       const first = fields.find((f) => !f.value) || fields[0];
       const focus2 = () => first && inputs[first.name].focus();
       focus2();
-      if (dialog.classList.contains("dw-editor-dialog-fallback"))
-        setTimeout(focus2, 0);
+      if (dialog.classList.contains("dw-editor-dialog-fallback")) setTimeout(focus2, 0);
     });
   }
-  function linkDialog(strings, href) {
+  function linkDialog(strings, current) {
+    let input, shown;
     return buildDialog(
-      strings.linkTitle,
-      [{ name: "href", label: strings.linkUrl, value: href, required: true }],
-      strings
-    ).then((values) => values && values.href);
+      current ? strings.linkEditTitle : strings.linkTitle,
+      [{ name: "href", label: strings.linkUrl, value: current && current.href, required: true }],
+      strings,
+      (inputs) => {
+        input = inputs.href;
+        shown = input.value;
+      },
+      current && strings.linkRemove
+    ).then((values) => {
+      if (!values) return null;
+      if (values.remove) return false;
+      return input.value === shown ? null : values.href;
+    });
   }
-  function imageDialog(strings) {
+  function imageDialog(strings, current) {
+    const values = current || {};
     return buildDialog(
-      strings.imageTitle,
+      current ? strings.imageEditTitle : strings.imageTitle,
       [
-        { name: "src", label: strings.imageUrl, required: true },
-        { name: "alt", label: strings.imageAlt }
+        { name: "src", label: strings.imageUrl, value: values.src, required: true },
+        { name: "alt", label: strings.imageAlt, value: values.alt },
+        { name: "width", label: strings.imageWidth, value: values.width, inputMode: "numeric" },
+        {
+          name: "height",
+          label: strings.imageHeight,
+          value: values.height,
+          inputMode: "numeric",
+          note: strings.imageSizeHint,
+          noteFor: ["width", "height"]
+        }
       ],
-      strings
+      strings,
+      (inputs) => imageSizeFields(inputs.width, inputs.height, strings.imageSizeInvalid).reset(
+        values.width,
+        values.height
+      )
     );
   }
   function userDialog(strings) {
@@ -17987,12 +19301,265 @@ var DWEditor = (() => {
       ],
       strings
     ).then((values) => {
-      if (!values)
-        return null;
+      if (!values) return null;
       const rows = Math.min(50, Math.max(1, parseInt(values.rows, 10) || 0));
       const cols = Math.min(20, Math.max(1, parseInt(values.cols, 10) || 0));
       return { rows, cols };
     });
+  }
+
+  // src/pastefilter.js
+  var DROPPED_TAGS = /* @__PURE__ */ new Set([
+    "poll",
+    "lj-poll",
+    "iframe",
+    "object",
+    "embed",
+    "script",
+    "style",
+    "noscript",
+    "title",
+    "head",
+    "template"
+  ]);
+  var UNWRAPPED_TAGS = /* @__PURE__ */ new Set(["site-embed", "lj-embed"]);
+  var BLOCK_ALIASES = /* @__PURE__ */ new Set([
+    "article",
+    "aside",
+    "dialog",
+    "fieldset",
+    "figcaption",
+    "figure",
+    "footer",
+    "header",
+    "hgroup",
+    "main",
+    "nav",
+    "section"
+  ]);
+  var ALWAYS_KEPT = /* @__PURE__ */ new Set(["user", "dw-user", "dw-html-block", "dw-raw-inline"]);
+  var TABLE_TAGS = /* @__PURE__ */ new Set([
+    "table",
+    "caption",
+    "colgroup",
+    "col",
+    "thead",
+    "tbody",
+    "tfoot",
+    "tr",
+    "td",
+    "th"
+  ]);
+  var TABLE_NODES = /* @__PURE__ */ new Set(["table", "table_row", "table_cell", "table_header"]);
+  var POLL_PLACEHOLDER = /^(?:lj-)?poll-\d+$/;
+  function isCommentProfile(profile) {
+    return profile == "comment" || profile == "anon";
+  }
+  function allows(settings, tag) {
+    if (settings.profile == "anon" && (TABLE_TAGS.has(tag) || tag == "font")) return false;
+    return ALWAYS_KEPT.has(tag) || !settings.allowedTags || settings.allowedTags.has(tag);
+  }
+  function unwrap(el) {
+    el.replaceWith(...el.childNodes);
+  }
+  function flattenTables(root) {
+    const found2 = !!root.querySelector(Array.from(TABLE_TAGS).join(","));
+    Array.from(root.querySelectorAll("table")).reverse().forEach((table) => {
+      const out = table.ownerDocument.createDocumentFragment();
+      Array.from(table.children).filter((el) => el.localName == "caption").forEach((caption) => out.appendChild(asBlocks(caption)));
+      Array.from(table.rows).forEach(
+        (row) => Array.from(row.cells).forEach((cell) => out.appendChild(asBlocks(cell)))
+      );
+      table.replaceWith(out);
+    });
+    Array.from(root.querySelectorAll(Array.from(TABLE_TAGS).join(","))).reverse().forEach((el) => {
+      const tag = el.localName;
+      if (tag == "td" || tag == "th" || tag == "caption") el.replaceWith(asBlocks(el));
+      else unwrap(el);
+    });
+    return found2;
+  }
+  function dropSliceContext(root, settings) {
+    root.querySelectorAll("[data-pm-slice]").forEach((el) => {
+      const m = /^\d+ \d+(?: (-\d+))? (.*)/.exec(el.getAttribute("data-pm-slice") || "");
+      if (!m) return;
+      let context = [];
+      try {
+        context = JSON.parse(m[2]);
+      } catch (e) {
+      }
+      if (!Array.isArray(context)) return el.removeAttribute("data-pm-slice");
+      const rebuilds = context.some(
+        (name) => name == "cut" || settings.profile == "anon" && TABLE_NODES.has(name)
+      );
+      if (rebuilds || settings.profile == "anon" && m[1]) el.removeAttribute("data-pm-slice");
+    });
+  }
+  function closeUserTags(root, mark) {
+    Array.from(root.querySelectorAll("user, lj")).reverse().forEach((el) => {
+      const user = el.ownerDocument.createElement("dw-user");
+      user.setAttribute(mark, el.localName);
+      Array.from(el.attributes).forEach(
+        (a) => user.setAttributeNode(el.removeAttributeNode(a))
+      );
+      el.replaceWith(user, ...el.childNodes);
+    });
+  }
+  function parseSource(html) {
+    const source = String(html);
+    const tpl = document.createElement("template");
+    tpl.innerHTML = source;
+    closeUserTags(tpl.content, chooseMark(source));
+    return tpl;
+  }
+  function applyPolicy(root, settings) {
+    let changed = false;
+    Array.from(root.querySelectorAll("*")).reverse().forEach((el) => {
+      const tag = el.localName;
+      const dropped = DROPPED_TAGS.has(tag);
+      const cut = tag == "cut" || tag == "lj-cut";
+      const wrapper = cut || UNWRAPPED_TAGS.has(tag) || POLL_PLACEHOLDER.test(tag);
+      const table = settings.profile == "anon" && TABLE_TAGS.has(tag);
+      if (!dropped && !wrapper && (table || allows(settings, tag))) return;
+      changed = true;
+      if (dropped) return el.remove();
+      if (!wrapper && BLOCK_ALIASES.has(tag)) {
+        const div = el.ownerDocument.createElement("div");
+        const slice2 = el.getAttribute("data-pm-slice");
+        if (slice2) div.setAttribute("data-pm-slice", slice2);
+        while (el.firstChild) div.appendChild(el.firstChild);
+        return el.replaceWith(div);
+      }
+      unwrap(el);
+    });
+    if (settings.profile == "anon" && flattenTables(root)) changed = true;
+    return changed;
+  }
+  function filterPastedHTML(html, settings) {
+    const tpl = parseSource(html);
+    dropSliceContext(tpl.content, settings);
+    const removed = applyPolicy(tpl.content, settings);
+    return { html: tpl.innerHTML, removed };
+  }
+  function filterSource(html, settings) {
+    const tpl = parseSource(html);
+    return applyPolicy(tpl.content, settings) ? restoreUserTags(tpl.innerHTML) : null;
+  }
+  function hasContent2(slice2) {
+    let found2 = false;
+    slice2.content.descendants((node) => {
+      if (node.isLeaf) found2 = true;
+      return !found2;
+    });
+    return found2;
+  }
+  function inlineContent(doc3) {
+    const out = [];
+    doc3.descendants((node) => {
+      if (!node.isTextblock) return true;
+      if (out.length) out.push(doc3.type.schema.nodes.hard_break.create());
+      node.content.forEach((child) => out.push(child));
+      return false;
+    });
+    return out;
+  }
+  function nodesOf(fragment) {
+    const nodes2 = [];
+    fragment.forEach((node) => nodes2.push(node));
+    return nodes2;
+  }
+  function filterFragment(fragment, openStart, openEnd, settings, reimported) {
+    const nodes2 = [];
+    let start = 0;
+    let end = 0;
+    let changed = false;
+    fragment.forEach((child, offset, index) => {
+      const first = index == 0;
+      const last = index == fragment.childCount - 1;
+      const result = filterNode(
+        child,
+        first ? openStart : 0,
+        last ? openEnd : 0,
+        settings,
+        reimported
+      );
+      if (first) start = result.openStart;
+      if (last) end = result.openEnd;
+      if (result.changed) changed = true;
+      nodes2.push(...result.nodes);
+    });
+    return {
+      content: changed ? Fragment.from(nodes2) : fragment,
+      openStart: start,
+      openEnd: end,
+      changed
+    };
+  }
+  function filterNode(node, openStart, openEnd, settings, reimported) {
+    const schema2 = node.type.schema;
+    const name = node.type.name;
+    const marks2 = node.marks.filter(
+      (mark) => mark.type != schema2.marks.html_mark && mark.type != schema2.marks.html_mark_inner || allows(settings, mark.attrs.tag)
+    );
+    const marksChanged = marks2.length != node.marks.length;
+    const result = (nodes2, start, end, changed) => ({
+      nodes: nodes2,
+      openStart: start,
+      openEnd: end,
+      changed
+    });
+    if (node.isText)
+      return result([marksChanged ? node.mark(marks2) : node], 0, 0, marksChanged);
+    if (!reimported && (name == "html_block" || name == "html_inline")) {
+      const html = name == "html_block" ? node.textContent : node.attrs.html;
+      const source = filterSource(html, settings);
+      if (source != null) {
+        if (!source.trim()) return result([], 0, 0, true);
+        const doc3 = importHTML(schema2, source);
+        if (name == "html_inline") return result(inlineContent(doc3), 0, 0, true);
+        const nodes2 = nodesOf(filterFragment(doc3.content, 0, 0, settings, true).content);
+        return result(
+          nodes2,
+          openStart && nodes2[0].isTextblock ? 1 : 0,
+          openEnd && nodes2[nodes2.length - 1].isTextblock ? 1 : 0,
+          true
+        );
+      }
+    }
+    const inner = filterFragment(
+      node.content,
+      Math.max(0, openStart - 1),
+      Math.max(0, openEnd - 1),
+      settings,
+      reimported
+    );
+    const unwrapped = name == "cut" || settings.profile == "anon" && TABLE_NODES.has(name) || name == "html_container" && !allows(settings, node.attrs.tag);
+    if (unwrapped)
+      return result(
+        nodesOf(inner.content),
+        openStart ? inner.openStart : 0,
+        openEnd ? inner.openEnd : 0,
+        true
+      );
+    let copy2 = node;
+    if (name == "html_textblock" && !allows(settings, node.attrs.tag))
+      copy2 = schema2.nodes.paragraph.create(null, inner.content, marks2);
+    else {
+      if (inner.changed) {
+        copy2 = !inner.content.size && !node.type.validContent(inner.content) ? node.type.createAndFill(node.attrs, null, node.marks) : node.copy(inner.content);
+      }
+      if (marksChanged) copy2 = copy2.mark(marks2);
+    }
+    return result(
+      [copy2],
+      inner.changed && openStart ? 1 + inner.openStart : openStart,
+      inner.changed && openEnd ? 1 + inner.openEnd : openEnd,
+      copy2 !== node
+    );
+  }
+  function filterSlice(slice2, settings) {
+    const result = filterFragment(slice2.content, slice2.openStart, slice2.openEnd, settings, false);
+    return result.changed ? new Slice(result.content, result.openStart, result.openEnd) : slice2;
   }
 
   // src/paste.js
@@ -18017,18 +19584,300 @@ var DWEditor = (() => {
     view.dispatch(rawBlockTransaction(view.state, html).scrollIntoView());
     view.focus();
   }
-  function pastePlugin() {
+  function keepBareBreaks(html) {
+    if (html.indexOf("data-dw-bare") < 0) return html;
+    const tpl = document.createElement("template");
+    tpl.innerHTML = html;
+    const ends = Array.from(tpl.content.querySelectorAll("p[data-dw-bare]")).filter(
+      (p) => p.lastChild && p.lastChild.nodeName == "BR"
+    );
+    if (!ends.length) return html;
+    ends.forEach((p) => p.appendChild(document.createElement("span")));
+    return tpl.innerHTML;
+  }
+  var brokenClipboardAPI2 = (() => {
+    const nav2 = typeof navigator != "undefined" ? navigator : null;
+    const agent2 = nav2 && nav2.userAgent || "";
+    const edge = /Edge\/(\d+)/.exec(agent2);
+    const msie = /MSIE \d/.exec(agent2);
+    const trident = /Trident\/(?:[7-9]|\d{2,})\..*rv:(\d+)/.exec(agent2);
+    if (msie || trident || edge) {
+      const version2 = msie ? document.documentMode : trident ? +trident[1] : +edge[1];
+      return version2 < 15;
+    }
+    const ios2 = !!nav2 && /Apple Computer/.test(nav2.vendor) && (/Mobile\/\w+/.test(agent2) || nav2.maxTouchPoints > 2);
+    const webkit2 = typeof document != "undefined" && "webkitFontSmoothing" in document.documentElement.style;
+    const version = webkit2 ? +(/\bAppleWebKit\/(\d+)/.exec(agent2) || [0, 0])[1] : 0;
+    return ios2 && version < 604;
+  })();
+  function offscreenTextarea(view) {
+    const area = view.dom.parentNode.appendChild(document.createElement("textarea"));
+    area.style.cssText = "position: fixed; left: -10000px; top: 10px";
+    return area;
+  }
+  function capturePlainText(view, event) {
+    const area = offscreenTextarea(view);
+    area.focus();
+    setTimeout(() => {
+      const text = area.value;
+      area.remove();
+      view.focus();
+      if (text) view.pasteText(text, event);
+    }, 50);
+  }
+  function copyPlainText(view, event) {
+    const { selection } = view.state;
+    if (selection.empty) return false;
+    const { content } = selection.content();
+    const area = offscreenTextarea(view);
+    area.value = content.textBetween(0, content.size, "\n\n", (leaf) => {
+      if (leaf.type.name == "hard_break") return "\n";
+      return leaf.attrs.src || leaf.attrs.name || leaf.attrs.html || "";
+    });
+    view.dom.blur();
+    area.focus();
+    area.select();
+    area.setSelectionRange(0, area.value.length);
+    if (event.type == "cut")
+      view.dispatch(view.state.tr.deleteSelection().setMeta("uiEvent", "cut"));
+    setTimeout(() => {
+      area.remove();
+      view.focus();
+    }, 50);
+    return true;
+  }
+  function isSource($pos) {
+    return $pos.parent.type.name == "html_block";
+  }
+  function sliceText(slice2) {
+    return slice2.content.textBetween(0, slice2.content.size, "\n", (leaf) => {
+      if (leaf.type.name == "hard_break") return "\n";
+      return leaf.attrs.html || "";
+    });
+  }
+  var BLOCK_LEVEL = new Set(
+    "address article aside blockquote caption center cut dd details dialog dir div dl dt fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr li lj-cut main menu nav ol p pre section summary table tbody td tfoot th thead tr ul".split(" ")
+  );
+  var UNSEEN = new Set("base link meta noscript script style template title".split(" "));
+  var WHITE_SPACE = /^[ \t\r\n\f]*$/;
+  function isLayout(node) {
+    if (!WHITE_SPACE.test(node.data)) return false;
+    const sides = ["previousSibling", "nextSibling"].map((step) => {
+      let n = node[step];
+      while (n && (n.nodeType == 8 || n.nodeType == 3 && WHITE_SPACE.test(n.data) || UNSEEN.has(n.localName)))
+        n = n[step];
+      return n;
+    });
+    const isBlock = (n) => !!n && BLOCK_LEVEL.has(n.localName);
+    return sides.some(isBlock) && sides.every((n) => !n || isBlock(n));
+  }
+  function htmlText(html) {
+    const tpl = document.createElement("template");
+    tpl.innerHTML = html;
+    let out = "";
+    let from2 = null;
+    let to = 0;
+    let lines = 0;
+    let open = false;
+    const add = (str) => {
+      if (!open && lines) out += "\n";
+      open = true;
+      out += str;
+    };
+    const endLine = () => {
+      if (open) lines++;
+      open = false;
+    };
+    const walk2 = (parent) => parent.childNodes.forEach((node) => {
+      if (node.nodeType == 3 && !isLayout(node)) {
+        add(node.data);
+        if (from2 === null) from2 = out.length - node.data.length;
+        to = out.length;
+      }
+      if (node.nodeType != 1 || UNSEEN.has(node.localName)) return;
+      if (node.localName == "br") return add("\n");
+      if (!BLOCK_LEVEL.has(node.localName)) return walk2(node);
+      endLine();
+      const before = lines;
+      walk2(node);
+      endLine();
+      if (lines == before) {
+        add("");
+        endLine();
+      }
+    });
+    walk2(tpl.content);
+    return from2 === null ? "" : out.slice(from2, to);
+  }
+  function insertDrop(view, event, slice2, settings) {
+    const coords = view.posAtCoords({ left: event.clientX, top: event.clientY });
+    if (!coords) return;
+    const { doc: doc3 } = view.state;
+    const place = (dropped2) => {
+      const at2 = dropPoint(doc3, coords.pos, dropped2);
+      return at2 == null ? coords.pos : at2;
+    };
+    let dropped = slice2;
+    let at = place(dropped);
+    if (!isSource(doc3.resolve(at))) {
+      dropped = filterSlice(slice2, settings);
+      if (dropped !== slice2 && !hasContent2(dropped)) return;
+      at = place(dropped);
+    }
+    const tr = view.state.tr;
+    let node = null;
+    if (isSource(doc3.resolve(at))) {
+      const text = sliceText(dropped);
+      if (text) tr.insertText(text, at);
+    } else if (dropped.content.size) {
+      const { content, openStart, openEnd } = dropped;
+      if (!openStart && !openEnd && content.childCount == 1) node = content.firstChild;
+      if (node) tr.replaceRangeWith(at, at, node);
+      else tr.replaceRange(at, at, dropped);
+    }
+    if (!tr.docChanged) return;
+    const $at = tr.doc.resolve(at);
+    const selectable = node && NodeSelection.isSelectable(node);
+    if (selectable && $at.nodeAfter && $at.nodeAfter.sameMarkup(node)) {
+      tr.setSelection(new NodeSelection($at));
+    } else {
+      let end = tr.mapping.map(at);
+      tr.mapping.maps[tr.mapping.maps.length - 1].forEach((from2, to, newFrom, newTo) => {
+        end = newTo;
+      });
+      tr.setSelection(TextSelection.between($at, tr.doc.resolve(end)));
+    }
+    view.focus();
+    view.dispatch(tr.setMeta("uiEvent", "drop"));
+  }
+  var STYLED_BLOCKS = /* @__PURE__ */ new Set(["html_textblock", "html_container", "html_mixed"]);
+  function closeStyledBlocks(slice2) {
+    const { content } = slice2;
+    const start = slice2.openStart && content.firstChild && STYLED_BLOCKS.has(content.firstChild.type.name);
+    const end = slice2.openEnd && content.lastChild && STYLED_BLOCKS.has(content.lastChild.type.name);
+    if (!start && !end) return slice2;
+    return new Slice(content, start ? 0 : slice2.openStart, end ? 0 : slice2.openEnd);
+  }
+  function pasteIntoEmptyBlock(view, slice2) {
+    if (!slice2.openStart) return false;
+    const pasted = slice2.content.firstChild;
+    if (!pasted || !pasted.isTextblock || !pasted.attrs.extra) return false;
+    const { $from, $to } = view.state.selection;
+    const dest = $from.parent;
+    if (dest.type.name != "paragraph" || !$from.sameParent($to)) return false;
+    if ($to.parentOffset - $from.parentOffset != dest.content.size) return false;
+    let extra = dest.attrs.extra;
+    for (const [prop, value] of styleOfExtra(pasted.attrs.extra)) {
+      extra = extraWithStyle(extra, prop, value);
+      if (extra === void 0) return false;
+    }
+    const attrs = pasted.type == dest.type ? Object.assign({}, dest.attrs, { extra }) : Object.assign({}, pasted.attrs, { extra });
+    const tr = view.state.tr.replaceSelection(slice2);
+    const start = $from.before();
+    const merged = tr.doc.nodeAt(start);
+    if (!merged || !merged.isTextblock || !merged.textContent.startsWith(pasted.textContent))
+      return false;
+    tr.setNodeMarkup(start, pasted.type, attrs);
+    view.dispatch(tr.scrollIntoView().setMeta("paste", true).setMeta("uiEvent", "paste"));
+    return true;
+  }
+  function pastePlugin(settings) {
+    const comment = () => !!settings && isCommentProfile(settings.profile);
+    const clipboard = (event) => brokenClipboardAPI2 ? null : event.clipboardData;
+    const copy2 = (view, event) => {
+      if (!settings || settings.profile != "anon" || clipboard(event)) return false;
+      return copyPlainText(view, event);
+    };
+    let removed = false;
+    let shaped = false;
     return new Plugin({
       props: {
-        handlePaste(view, event) {
-          if (!event.clipboardData)
-            return false;
-          if (view.state.selection.$from.parent.type.spec.code)
-            return false;
-          const raw = rawBlockFromText(event.clipboardData.getData("text/plain"));
-          if (!raw)
-            return false;
-          insertRawBlock(view, raw);
+        handleDOMEvents: {
+          // These run before ProseMirror's own clipboard handling, whose
+          // fallbacks put rich content into the page.
+          paste(view, event) {
+            const data = clipboard(event);
+            const html = data ? data.getData("text/html") : "";
+            const text = data ? data.getData("text/plain") || data.getData("Text") || data.getData("text/uri-list") : "";
+            const into = view.state.selection.$from.parent.type;
+            const oneLine = into.name == "details_summary";
+            if ((into.spec.code || oneLine) && (text || html)) {
+              event.preventDefault();
+              const source = text || htmlText(html);
+              if (source)
+                view.dispatch(
+                  view.state.tr.insertText(
+                    oneLine ? source.replace(/\s*[\r\n]\s*/g, " ") : source.replace(/\r\n?/g, "\n")
+                  ).scrollIntoView().setMeta("paste", true).setMeta("uiEvent", "paste")
+                );
+              return true;
+            }
+            if (!comment()) return false;
+            if (!data) {
+              capturePlainText(view, event);
+              return true;
+            }
+            if ((html || text) && !view.composing) return false;
+            event.preventDefault();
+            if (html) view.pasteHTML(html, event);
+            else if (text) view.pasteText(text, event);
+            return true;
+          },
+          copy: copy2,
+          cut: copy2,
+          // Where ProseMirror can't tell where a drop landed, it leaves
+          // it to the browser, which would insert it as it is.
+          drop(view, event) {
+            if (!comment()) return false;
+            if (view.posAtCoords({ left: event.clientX, top: event.clientY }))
+              return false;
+            event.preventDefault();
+            return true;
+          }
+        },
+        handlePaste(view, event, slice2) {
+          if (comment()) return !slice2.content.size || pasteIntoEmptyBlock(view, slice2);
+          if (event.clipboardData) {
+            if (view.state.selection.$from.parent.type.spec.code) return false;
+            const raw = rawBlockFromText(event.clipboardData.getData("text/plain"));
+            if (raw) {
+              insertRawBlock(view, raw);
+              return true;
+            }
+          }
+          return pasteIntoEmptyBlock(view, slice2);
+        },
+        transformPastedHTML(html) {
+          if (!comment()) {
+            if (/data-pm-slice|data-dw-/.test(html)) return keepBareBreaks(html);
+            const imported = importPastedHTML(html);
+            shaped = imported !== html;
+            return keepBareBreaks(imported);
+          }
+          const filtered = filterPastedHTML(html, settings);
+          removed = filtered.removed;
+          return filtered.html;
+        },
+        transformPasted(slice2, view, plain) {
+          const stripped = removed;
+          removed = false;
+          const closeBlocks = shaped;
+          shaped = false;
+          if (!comment() && closeBlocks) return closeStyledBlocks(slice2);
+          if (!comment() || plain) return slice2;
+          if (view && view.dragging && view.dragging.slice == slice2) return slice2;
+          const filtered = filterSlice(slice2, settings);
+          const emptied = (stripped || filtered !== slice2) && !hasContent2(filtered);
+          return emptied ? Slice.empty : filtered;
+        },
+        // moved is ProseMirror's decision at the time of the drop. A move
+        // only rearranges the document, so it's left alone. Anything else,
+        // a copy within the editor or a drop from outside, is new content
+        // like any paste, and is always put in here: left to ProseMirror,
+        // it would insert the slice as it was before filtering.
+        handleDrop(view, event, slice2, moved) {
+          if (!comment() || moved) return false;
+          insertDrop(view, event, slice2, settings);
           return true;
         }
       }
@@ -18059,29 +19908,22 @@ var DWEditor = (() => {
   };
   function markActive(state, type) {
     const { from: from2, $from, to, empty: empty2 } = state.selection;
-    if (empty2)
-      return !!type.isInSet(state.storedMarks || $from.marks());
+    if (empty2) return !!type.isInSet(state.storedMarks || $from.marks());
     return state.doc.rangeHasMark(from2, to, type);
   }
-  function makeEditLink(schema2, strings) {
+  function makeEditLink(strings) {
     return function(state, dispatch, view) {
-      const type = schema2.marks.link;
-      if (markActive(state, type)) {
-        if (dispatch)
-          toggleMark(type)(state, dispatch);
-        return true;
-      }
-      if (!dispatch)
-        return !state.selection.$from.parent.type.spec.code;
-      linkDialog(strings).then((href) => {
-        if (!href)
-          return;
+      const links = selectedLinks(state);
+      if (!dispatch) return !!links || !state.selection.$from.parent.type.spec.code;
+      linkDialog(strings, links).then((href) => {
+        if (view.isDestroyed) return;
         const current = view.state;
-        if (current.selection.empty) {
-          const node = schema2.text(href, [type.create({ href })]);
-          view.dispatch(current.tr.replaceSelectionWith(node, false));
-        } else {
-          toggleMark(type, { href })(current, view.dispatch);
+        if (links) {
+          if ((href || href === false) && current.doc === state.doc)
+            view.dispatch(changeLinks(current, links, href));
+        } else if (href) {
+          const empty2 = current.selection.empty;
+          view.dispatch(empty2 ? insertLink(current, href) : linkSelection(current, href));
         }
         view.focus();
       });
@@ -18090,17 +19932,19 @@ var DWEditor = (() => {
   }
   function makeInsertImage(schema2, strings, onImage) {
     return function(state, dispatch, view) {
-      if (!dispatch)
-        return true;
+      if (!dispatch) return true;
+      const edit = imageSelected(state) ? imageEdit(view) : void 0;
       if (onImage) {
-        onImage();
+        onImage(edit);
         return true;
       }
-      imageDialog(strings).then((values) => {
-        if (!values || !values.src)
+      imageDialog(strings, edit && edit.values).then((values) => {
+        if (!values || !values.src) return;
+        if (edit) {
+          edit.apply(values);
           return;
-        const node = schema2.nodes.image.create({ src: values.src, alt: values.alt });
-        view.dispatch(view.state.tr.replaceSelectionWith(node, false));
+        }
+        view.dispatch(view.state.tr.replaceSelectionWith(newImage(schema2, values), false));
         view.focus();
       });
       return true;
@@ -18108,11 +19952,9 @@ var DWEditor = (() => {
   }
   function makeInsertUser(schema2, strings) {
     return function(state, dispatch, view) {
-      if (!dispatch)
-        return true;
+      if (!dispatch) return true;
       userDialog(strings).then((values) => {
-        if (!values || !values.name)
-          return;
+        if (!values || !values.name) return;
         const node = schema2.nodes.user.create({
           name: values.name,
           site: values.site || ""
@@ -18125,37 +19967,32 @@ var DWEditor = (() => {
   }
   function makeInsertEmbed(strings) {
     return function(state, dispatch, view) {
-      if (!dispatch)
-        return true;
-      embedDialog(strings).then((code) => {
-        if (code)
-          insertRawBlock(view, code);
+      if (!dispatch) return true;
+      embedDialog(strings).then((code2) => {
+        if (code2) insertRawBlock(view, code2);
       });
       return true;
     };
   }
   function makeInsertPoll(pollUrl) {
     return function(state, dispatch) {
-      if (dispatch)
-        window.open(pollUrl, "_blank");
+      if (dispatch) window.open(pollUrl, "_blank");
       return true;
     };
   }
   function makeInsertTable(schema2, strings) {
     return function(state, dispatch, view) {
       const insert = insertTable(schema2, 1, 1);
-      if (!dispatch)
-        return insert(state);
+      if (!dispatch) return insert(state);
       tableDialog(strings).then((size) => {
-        if (!size)
-          return;
+        if (!size) return;
         insertTable(schema2, size.rows, size.cols)(view.state, view.dispatch);
         view.focus();
       });
       return true;
     };
   }
-  var FONT_SIZES = [
+  var FONT_SIZES2 = [
     "10px",
     "12px",
     "14px",
@@ -18193,17 +20030,25 @@ var DWEditor = (() => {
   }
   function buildToolbar(schema2, strings, pageOptions) {
     const options = pageOptions || {};
-    const editLink = makeEditLink(schema2, strings);
+    const comment = isCommentProfile(options.profile);
+    const anon = options.profile == "anon";
+    const noMargins = () => comment;
+    const editLink = makeEditLink(strings);
+    const insertImage2 = makeInsertImage(schema2, strings, options.onImage);
+    const editImage = (state, dispatch, view) => imageSelected(state) && insertImage2(state, dispatch, view);
     const dom = document.createElement("div");
     dom.className = "dw-editor-toolbar";
     dom.setAttribute("role", "toolbar");
     dom.setAttribute("aria-label", strings.toolbarLabel);
+    const row = document.createElement("div");
+    row.className = "dw-editor-toolbar-row";
+    dom.appendChild(row);
     const updaters = [];
     let currentView = null;
     function addGroup() {
       const group2 = document.createElement("span");
       group2.className = "dw-editor-toolbar-group";
-      dom.appendChild(group2);
+      row.appendChild(group2);
       return group2;
     }
     function addButton(group2, spec) {
@@ -18213,11 +20058,11 @@ var DWEditor = (() => {
       btn.title = spec.title;
       btn.setAttribute("aria-label", spec.title);
       btn.innerHTML = spec.html;
+      if (spec.opensDialog) btn.setAttribute("data-dw-dialog", "");
       btn.addEventListener("mousedown", (e) => e.preventDefault());
       btn.addEventListener("click", (e) => {
         e.preventDefault();
-        if (!currentView)
-          return;
+        if (!currentView) return;
         spec.command(currentView.state, currentView.dispatch, currentView);
         currentView.focus();
       });
@@ -18226,6 +20071,12 @@ var DWEditor = (() => {
         btn.disabled = !spec.command(view.state, null, view);
         if (spec.active)
           btn.setAttribute("aria-pressed", spec.active(view.state) ? "true" : "false");
+        if (spec.editing) {
+          const editing = spec.editing(view.state);
+          btn.classList.toggle("dw-editor-button-editing", editing);
+          btn.title = editing ? spec.editTitle : spec.title;
+          btn.setAttribute("aria-label", btn.title);
+        }
       });
     }
     function addColorPicker(group2, spec) {
@@ -18241,8 +20092,7 @@ var DWEditor = (() => {
       input.setAttribute("aria-label", spec.title);
       wrap2.appendChild(input);
       input.addEventListener("change", () => {
-        if (!currentView)
-          return;
+        if (!currentView) return;
         const value = normalizeColor(input.value);
         if (value)
           setTextStyle(schema2, spec.attr, value)(currentView.state, currentView.dispatch);
@@ -18273,7 +20123,7 @@ var DWEditor = (() => {
       option("", strings.fontSize);
       const other = option("current", "");
       other.hidden = true;
-      FONT_SIZES.forEach((size) => option(size, size));
+      FONT_SIZES2.forEach((size) => option(size, size));
       option("custom", strings.fontSizeCustom);
       option("default", strings.fontSizeDefault);
       const apply2 = (value) => {
@@ -18281,14 +20131,12 @@ var DWEditor = (() => {
         currentView.focus();
       };
       sizeSelect.addEventListener("change", () => {
-        if (!currentView)
-          return;
+        if (!currentView) return;
         const choice = sizeSelect.value;
         if (choice == "custom") {
           const view = currentView;
           textDialog(strings.fontSizeCustomTitle, strings, "").then((text) => {
-            if (text == null || !text.trim())
-              return view.focus();
+            if (text == null || !text.trim()) return view.focus();
             const size = normalizeFontSize(text);
             if (!size) {
               window.alert(strings.fontSizeInvalid);
@@ -18301,8 +20149,7 @@ var DWEditor = (() => {
         } else if (choice && choice != "current") {
           apply2(choice);
         }
-        if (currentView)
-          toolbarUpdate(currentView);
+        if (currentView) toolbarUpdate(currentView);
       });
       group2.appendChild(sizeSelect);
       updaters.push((view) => {
@@ -18311,7 +20158,7 @@ var DWEditor = (() => {
         other.hidden = true;
         if (!current) {
           sizeSelect.value = "";
-        } else if (FONT_SIZES.indexOf(current) >= 0) {
+        } else if (FONT_SIZES2.indexOf(current) >= 0) {
           sizeSelect.value = current;
         } else {
           other.textContent = current;
@@ -18355,33 +20202,31 @@ var DWEditor = (() => {
         el.type = "button";
         el.className = "dw-editor-dropdown-item";
         el.setAttribute("role", item.checked ? "menuitemradio" : "menuitem");
+        if (item.opensDialog) el.setAttribute("data-dw-dialog", "");
         el.innerHTML = (item.icon || "") + "<span></span>";
         el.lastChild.textContent = item.label;
         el.addEventListener("mousedown", (e) => e.preventDefault());
         el.addEventListener("click", (e) => {
           e.preventDefault();
           close2();
-          if (!currentView)
-            return;
-          item.command(currentView.state, currentView.dispatch, currentView);
+          if (!currentView) return;
           currentView.focus();
+          item.command(currentView.state, currentView.dispatch, currentView);
         });
         popup.appendChild(el);
         return { el, item };
       });
       function onOutside(e) {
-        if (!wrap2.contains(e.target))
-          close2();
+        if (!wrap2.contains(e.target)) close2();
       }
       function open() {
-        if (currentView)
-          toolbarUpdate(currentView);
+        if (currentView) toolbarUpdate(currentView);
         popup.hidden = false;
+        keepInside(popup);
         btn.setAttribute("aria-expanded", "true");
         document.addEventListener("mousedown", onOutside, true);
         const first = items.find((entry) => entry && !entry.el.disabled);
-        if (first)
-          first.el.focus();
+        if (first) first.el.focus();
       }
       function close2() {
         popup.hidden = true;
@@ -18391,10 +20236,8 @@ var DWEditor = (() => {
       btn.addEventListener("mousedown", (e) => e.preventDefault());
       btn.addEventListener("click", (e) => {
         e.preventDefault();
-        if (popup.hidden)
-          open();
-        else
-          close2();
+        if (popup.hidden) open();
+        else close2();
       });
       popup.addEventListener("keydown", (e) => {
         const enabled = items.filter((entry) => entry && !entry.el.disabled);
@@ -18414,11 +20257,9 @@ var DWEditor = (() => {
         face.innerHTML = spec.icon(view.state);
         let any = false;
         items.forEach((entry) => {
-          if (!entry)
-            return;
+          if (!entry) return;
           entry.el.disabled = !entry.item.command(view.state, null, view);
-          if (!entry.el.disabled)
-            any = true;
+          if (!entry.el.disabled) any = true;
           if (entry.item.checked)
             entry.el.setAttribute(
               "aria-checked",
@@ -18426,12 +20267,24 @@ var DWEditor = (() => {
             );
         });
         btn.disabled = !any;
-        if (!any)
-          close2();
+        if (!any) close2();
       });
     }
     function toolbarUpdate(view) {
       updaters.forEach((fn) => fn(view));
+    }
+    function keepInside(popup) {
+      popup.style.left = "";
+      popup.style.right = "";
+      const box = dom.getBoundingClientRect();
+      const rect = popup.getBoundingClientRect();
+      let shift2 = 0;
+      if (rect.right > box.right) shift2 = box.right - rect.right;
+      if (rect.left + shift2 < box.left) shift2 = box.left - rect.left;
+      if (shift2) {
+        popup.style.left = popup.offsetLeft + shift2 + "px";
+        popup.style.right = "auto";
+      }
     }
     let group = addGroup();
     addButton(group, { name: "undo", title: strings.undo, html: "&#8617;", command: undo });
@@ -18448,8 +20301,7 @@ var DWEditor = (() => {
       select.appendChild(el);
     });
     select.addEventListener("change", () => {
-      if (!currentView)
-        return;
+      if (!currentView) return;
       const opt = blockChoices.find((o) => o.value == select.value);
       if (opt) {
         setBlockType2(opt.type, opt.attrs)(currentView.state, currentView.dispatch);
@@ -18461,12 +20313,9 @@ var DWEditor = (() => {
       const $from = view.state.selection.$from;
       const parent = $from.parent;
       let value = "paragraph";
-      if (parent.type == schema2.nodes.heading)
-        value = "heading" + parent.attrs.level;
-      else if (parent.type == schema2.nodes.code_block)
-        value = "code_block";
-      else if (parent.type == schema2.nodes.html_block)
-        value = "html_block";
+      if (parent.type == schema2.nodes.heading) value = "heading" + parent.attrs.level;
+      else if (parent.type == schema2.nodes.code_block) value = "code_block";
+      else if (parent.type == schema2.nodes.html_block) value = "html_block";
       select.value = value;
     });
     group = addGroup();
@@ -18475,7 +20324,12 @@ var DWEditor = (() => {
       { name: "em", title: strings.italic, html: "<em>I</em>", mark: schema2.marks.em },
       { name: "underline", title: strings.underline, html: "<u>U</u>", mark: schema2.marks.underline },
       { name: "strike", title: strings.strike, html: "<s>S</s>", mark: schema2.marks.strike },
-      { name: "code", title: strings.codeMark, html: "&lt;/&gt;", mark: schema2.marks.code }
+      {
+        name: "code",
+        title: strings.codeMark,
+        html: '<span class="dw-editor-mono">Aa</span>',
+        mark: schema2.marks.code
+      }
     ].forEach((spec) => {
       addButton(group, {
         name: spec.name,
@@ -18485,46 +20339,51 @@ var DWEditor = (() => {
         active: (state) => markActive(state, spec.mark)
       });
     });
-    group = addGroup();
-    addColorPicker(group, {
-      name: "text-color",
-      title: strings.textColor,
-      html: ICONS.textColor,
-      attr: "color"
-    });
-    addColorPicker(group, {
-      name: "highlight",
-      title: strings.highlight,
-      html: ICONS.highlight,
-      attr: "background"
-    });
-    addButton(group, {
-      name: "remove-color",
-      title: strings.removeColor,
-      html: ICONS.removeColor,
-      command: setTextStyles(schema2, { color: null, background: null })
-    });
-    addFontSize(group);
+    if (!anon) {
+      group = addGroup();
+      addColorPicker(group, {
+        name: "text-color",
+        title: strings.textColor,
+        html: ICONS.textColor,
+        attr: "color"
+      });
+      addColorPicker(group, {
+        name: "highlight",
+        title: strings.highlight,
+        html: ICONS.highlight,
+        attr: "background"
+      });
+      addButton(group, {
+        name: "remove-color",
+        title: strings.removeColor,
+        html: ICONS.removeColor,
+        command: setTextStyles(schema2, { color: null, background: null })
+      });
+      addFontSize(group);
+    }
     group = addGroup();
     addButton(group, {
       name: "link",
       title: strings.link,
       html: ICONS.link,
       command: editLink,
-      active: (state) => markActive(state, schema2.marks.link)
+      editing: (state) => !!selectedLinks(state),
+      editTitle: strings.linkEditTitle,
+      opensDialog: true
     });
     addButton(group, {
       name: "image",
       title: strings.image,
       html: ICONS.image,
-      command: makeInsertImage(schema2, strings, options.onImage)
+      command: insertImage2,
+      opensDialog: true
     });
-    addDropdown(group, {
+    if (!anon) addDropdown(group, {
       name: "table",
       title: strings.tableMenu,
       icon: () => ICONS.table,
       items: [
-        { label: strings.table, command: makeInsertTable(schema2, strings) },
+        { label: strings.table, command: makeInsertTable(schema2, strings), opensDialog: true },
         "separator",
         { label: strings.tableRowBefore, command: addRowBefore },
         { label: strings.tableRowAfter, command: addRowAfter },
@@ -18535,8 +20394,10 @@ var DWEditor = (() => {
         "separator",
         { label: strings.tableMerge, command: mergeCells },
         { label: strings.tableSplit, command: splitCell },
-        { label: strings.tableHeaderRow, command: toggleHeaderRow },
-        { label: strings.tableHeaderCol, command: toggleHeaderColumn },
+        // The table's first row and column, wherever the cursor is in it
+        // (the library's toggleHeaderRow acts on the cursor's own row).
+        { label: strings.tableHeaderRow, command: toggleHeader("row") },
+        { label: strings.tableHeaderCol, command: toggleHeader("column") },
         "separator",
         { label: strings.tableDelete, command: deleteTable }
       ]
@@ -18545,16 +20406,18 @@ var DWEditor = (() => {
       name: "user",
       title: strings.user,
       html: "@",
-      command: makeInsertUser(schema2, strings)
+      command: makeInsertUser(schema2, strings),
+      opensDialog: true
     });
-    if (options.canEmbed)
+    if (options.canEmbed && !comment)
       addButton(group, {
         name: "embed",
         title: strings.embed,
         html: ICONS.embed,
-        command: makeInsertEmbed(strings)
+        command: makeInsertEmbed(strings),
+        opensDialog: true
       });
-    if (options.pollUrl)
+    if (options.pollUrl && !comment)
       addButton(group, {
         name: "poll",
         title: strings.poll,
@@ -18566,13 +20429,13 @@ var DWEditor = (() => {
       name: "bullet-list",
       title: strings.bulletList,
       html: "&#8226;&#8210;",
-      command: wrapInList(schema2.nodes.bullet_list)
+      command: listSelectedLines(schema2.nodes.bullet_list)
     });
     addButton(group, {
       name: "ordered-list",
       title: strings.orderedList,
       html: "1.&#8210;",
-      command: wrapInList(schema2.nodes.ordered_list)
+      command: listSelectedLines(schema2.nodes.ordered_list)
     });
     addButton(group, {
       name: "blockquote",
@@ -18581,10 +20444,10 @@ var DWEditor = (() => {
       command: wrapIn(schema2.nodes.blockquote)
     });
     addButton(group, {
-      name: "cut",
-      title: strings.cut,
+      name: comment ? "details" : "cut",
+      title: comment ? strings.details : strings.cut,
       html: ICONS.cut,
-      command: insertCut(schema2)
+      command: comment ? insertDetails(schema2, strings.cutDefault) : insertCut(schema2)
     });
     addButton(group, {
       name: "hr",
@@ -18596,22 +20459,21 @@ var DWEditor = (() => {
       name: "outdent",
       title: strings.outdent,
       html: ICONS.outdent,
-      command: outdent(schema2)
+      command: outdent(schema2, noMargins)
     });
     addButton(group, {
       name: "indent",
       title: strings.indent,
       html: ICONS.indent,
-      command: indent(schema2)
+      command: indent(schema2, noMargins)
     });
-    group = addGroup();
     const alignments = [
       { value: "left", label: strings.alignLeft, icon: ICONS.alignLeft },
       { value: "center", label: strings.alignCenter, icon: ICONS.alignCenter },
       { value: "right", label: strings.alignRight, icon: ICONS.alignRight },
       { value: "justify", label: strings.alignJustify, icon: ICONS.alignJustify }
     ];
-    addDropdown(group, {
+    if (!anon) addDropdown(addGroup(), {
       name: "align",
       title: strings.alignLabel,
       icon: (state) => {
@@ -18625,6 +20487,7 @@ var DWEditor = (() => {
         checked: (state) => blockAlignment(state) == a.value
       }))
     });
+    const wide = window.matchMedia ? window.matchMedia("(min-width: 640px)") : null;
     const more = document.createElement("span");
     more.className = "dw-editor-more";
     const moreBtn = document.createElement("button");
@@ -18632,65 +20495,77 @@ var DWEditor = (() => {
     moreBtn.className = "dw-editor-button dw-editor-more-button";
     moreBtn.title = strings.more;
     moreBtn.setAttribute("aria-label", strings.more);
-    moreBtn.setAttribute("aria-haspopup", "true");
     moreBtn.setAttribute("aria-expanded", "false");
     moreBtn.innerHTML = "&#8943;";
+    more.appendChild(moreBtn);
+    row.appendChild(more);
     const morePanel = document.createElement("div");
     morePanel.className = "dw-editor-more-panel";
     morePanel.hidden = true;
-    more.appendChild(moreBtn);
-    more.appendChild(morePanel);
-    dom.appendChild(more);
-    const groups = Array.from(dom.children).filter(
+    dom.appendChild(morePanel);
+    const groups = Array.from(row.children).filter(
       (el) => el.classList.contains("dw-editor-toolbar-group")
     );
     function onOutsideMore(e) {
-      if (!more.contains(e.target))
-        closeMore();
+      if (dom.contains(e.target) || currentView && currentView.dom.contains(e.target)) return;
+      if (e.target.closest && e.target.closest("dialog, [role=dialog], .dw-editor-dialog-backdrop, .reveal-modal-bg"))
+        return;
+      closeMore();
     }
     function closeMore() {
       morePanel.hidden = true;
       moreBtn.setAttribute("aria-expanded", "false");
-      document.removeEventListener("mousedown", onOutsideMore, true);
+      document.removeEventListener("click", onOutsideMore, true);
     }
     moreBtn.addEventListener("mousedown", (e) => e.preventDefault());
     moreBtn.addEventListener("click", (e) => {
       e.preventDefault();
-      if (!morePanel.hidden)
-        return closeMore();
+      if (!morePanel.hidden) return closeMore();
       morePanel.hidden = false;
       moreBtn.setAttribute("aria-expanded", "true");
-      document.addEventListener("mousedown", onOutsideMore, true);
+      document.addEventListener("click", onOutsideMore, true);
+    });
+    morePanel.addEventListener("click", (e) => {
+      const button = e.target.closest("button");
+      if (!button || button.classList.contains("dw-editor-dropdown-button")) return;
+      if (button.hasAttribute("data-dw-dialog")) return;
+      closeMore();
     });
     morePanel.addEventListener("keydown", (e) => {
-      if (e.key != "Escape" || e.defaultPrevented)
-        return;
+      if (e.key != "Escape" || e.defaultPrevented) return;
       closeMore();
       moreBtn.focus();
     });
     function overflows() {
-      const inBar = groups.filter((g) => g.parentNode == dom);
-      if (!inBar.length)
-        return false;
-      const box = dom.getBoundingClientRect();
-      const pad = parseFloat(window.getComputedStyle(dom).paddingRight) || 0;
+      const inBar = groups.filter((g) => g.parentNode == row);
+      if (!inBar.length) return false;
+      const box = row.getBoundingClientRect();
       const moreWidth = more.hidden ? 0 : more.getBoundingClientRect().width + 2;
-      return inBar[inBar.length - 1].getBoundingClientRect().right > box.right - pad - moreWidth + 0.5;
+      return inBar[inBar.length - 1].getBoundingClientRect().right > box.right - moreWidth + 0.5;
     }
     function layout() {
-      groups.forEach((g) => dom.insertBefore(g, more));
+      groups.forEach((g) => row.insertBefore(g, more));
       more.hidden = true;
-      if (!overflows())
-        return closeMore();
+      const wrap2 = !!(wide && wide.matches);
+      row.classList.toggle("dw-editor-toolbar-wrap", wrap2);
+      if (wrap2 || !overflows()) return closeMore();
       more.hidden = false;
-      for (let i = groups.length - 1; i > 1 && overflows(); i--)
-        morePanel.insertBefore(groups[i], morePanel.firstChild);
+      for (let i2 = groups.length - 1; i2 > 1 && overflows(); i2--)
+        morePanel.insertBefore(groups[i2], morePanel.firstChild);
     }
-    if (typeof ResizeObserver == "function")
-      new ResizeObserver(() => layout()).observe(dom);
+    if (typeof ResizeObserver == "function") {
+      new ResizeObserver(() => layout()).observe(row);
+    } else {
+      const onResize = () => {
+        if (!document.contains(dom)) return window.removeEventListener("resize", onResize);
+        layout();
+      };
+      window.addEventListener("resize", onResize);
+      setTimeout(onResize, 0);
+    }
     return {
       dom,
-      commands: { editLink },
+      commands: { editLink, editImage },
       update(view) {
         currentView = view;
         toolbarUpdate(view);
@@ -18701,8 +20576,7 @@ var DWEditor = (() => {
   // src/trailingnode.js
   function appendTrailingParagraph(state) {
     const last = state.doc.lastChild;
-    if (last && last.type.name == "paragraph")
-      return null;
+    if (last && last.type.name == "paragraph") return null;
     const para = state.schema.nodes.paragraph.create();
     return state.tr.insert(state.doc.content.size, para);
   }
@@ -18710,14 +20584,233 @@ var DWEditor = (() => {
     return new Plugin({
       key: new PluginKey("trailingNode"),
       appendTransaction(transactions, oldState, newState) {
-        if (!transactions.some((tr2) => tr2.docChanged))
-          return null;
+        if (!transactions.some((tr2) => tr2.docChanged)) return null;
         const tr = appendTrailingParagraph(newState);
-        if (tr)
-          tr.setMeta("addToHistory", false);
+        if (tr) tr.setMeta("addToHistory", false);
         return tr;
       }
     });
+  }
+
+  // src/imageresize.js
+  function sidesToSet(attrs) {
+    const sides = ["width", "height"].filter((name) => attrs[name]);
+    return sides.length ? sides : ["width"];
+  }
+  function styleSetsSize(attrs, sides, img) {
+    const probe = document.createElement("span");
+    probe.style.cssText = attrs.extra && attrs.extra.style || "";
+    const style = probe.style;
+    const logical = [style.inlineSize, style.blockSize];
+    if ([style.width, style.height, ...logical].some((value) => value && value != "auto")) {
+      return true;
+    }
+    const writingMode = logical.some(Boolean) && window.getComputedStyle(img).writingMode;
+    const axes = writingMode && !writingMode.startsWith("horizontal") ? { width: style.blockSize, height: style.inlineSize } : { width: style.inlineSize, height: style.blockSize };
+    return sides.every((name) => style[name] == "auto" || axes[name] == "auto");
+  }
+  function corner(img) {
+    const style = window.getComputedStyle(img);
+    const float = style.cssFloat || "none";
+    const left = float == "right" || float == "none" && style.textAlign == "right";
+    const rect = img.getBoundingClientRect();
+    return { x: left ? rect.left : rect.right, y: rect.bottom, left };
+  }
+  function inView(view, img, point) {
+    for (let el = img.parentNode; el; el = el.parentNode) {
+      const style = el == view.dom ? null : window.getComputedStyle(el);
+      const clips = !style || style.display != "inline" && /auto|scroll|hidden|clip/.test(
+        [style.overflow, style.overflowX, style.overflowY].join(" ")
+      );
+      if (clips) {
+        const rect = el.getBoundingClientRect();
+        const left = rect.left + el.clientLeft;
+        const top = rect.top + el.clientTop;
+        if (point.x < left - 1 || point.x > left + el.clientWidth + 1 || point.y < top - 1 || point.y > top + el.clientHeight + 1)
+          return false;
+      }
+      if (el == view.dom) return true;
+    }
+    return false;
+  }
+  var pixels = (value) => String(Math.max(1, Math.round(value)));
+  function resizeHandle(view) {
+    if (!window.PointerEvent) return {};
+    const host = view.dom.parentNode;
+    const handle = document.createElement("div");
+    handle.className = "dw-editor-resize";
+    handle.setAttribute("aria-hidden", "true");
+    handle.hidden = true;
+    host.appendChild(handle);
+    let drag = null;
+    let waiting = false;
+    let destroyed = false;
+    let watched = null;
+    function target() {
+      if (!view.editable || !imageSelected(view.state)) return null;
+      const { from: from2, node } = view.state.selection;
+      const img = view.nodeDOM(from2);
+      if (!img || img.nodeName != "IMG" || !img.naturalWidth) return null;
+      const sides = sidesToSet(node.attrs);
+      if (styleSetsSize(node.attrs, sides, img)) return null;
+      return { pos: from2, node, img, sides };
+    }
+    function place() {
+      const found2 = drag || target();
+      watch(found2 && found2.img);
+      if (!found2) {
+        handle.hidden = true;
+        return;
+      }
+      const at = corner(found2.img);
+      const visible = inView(view, found2.img, at);
+      handle.hidden = !drag && !visible;
+      handle.style.opacity = visible ? "" : "0";
+      const box = host.getBoundingClientRect();
+      handle.style.left = at.x - box.left - host.clientLeft + "px";
+      handle.style.top = at.y - box.top - host.clientTop + "px";
+      handle.classList.toggle("dw-editor-resize-left", at.left);
+    }
+    function schedule() {
+      if (waiting) return;
+      waiting = true;
+      const run2 = () => {
+        waiting = false;
+        if (!destroyed) place();
+      };
+      if (window.requestAnimationFrame) window.requestAnimationFrame(run2);
+      else setTimeout(run2, 0);
+    }
+    const observer = window.ResizeObserver ? new window.ResizeObserver(schedule) : null;
+    function watch(img) {
+      if (!observer || (img || null) === watched) return;
+      if (watched) observer.unobserve(watched);
+      watched = img || null;
+      if (watched) observer.observe(watched);
+    }
+    function preview(size) {
+      drag.size = size;
+      drag.before.forEach(([name, value]) => {
+        if (size) drag.img.setAttribute(name, size[name]);
+        else if (value == null) drag.img.removeAttribute(name);
+        else drag.img.setAttribute(name, value);
+      });
+    }
+    function onMove(event) {
+      if (event.pointerId != drag.id) return;
+      const x = (drag.left ? -1 : 1) * (event.clientX - drag.x) / drag.width;
+      const y = (event.clientY - drag.y) / drag.height;
+      const scale = 1 + (Math.abs(x) > Math.abs(y) ? x : y);
+      const atScale = (factor) => ({
+        width: pixels(drag.width * factor),
+        height: pixels(drag.height * factor)
+      });
+      const apply2 = (size) => {
+        const same = drag.sides.every((name) => size[name] == pixels(drag[name]));
+        preview(same ? null : size);
+      };
+      const wanted = atScale(scale);
+      apply2(wanted);
+      if (drag.size) {
+        const rendered = window.getComputedStyle(drag.img);
+        let fitted = scale;
+        for (const side of ["width", "height"]) {
+          const used = parseFloat(rendered[side]);
+          if (!(used > 0)) continue;
+          const difference = used - Number(wanted[side]);
+          if (scale >= 1 && difference < -0.5) fitted = Math.min(fitted, used / drag[side]);
+          if (scale < 1 && difference > 0.5) fitted = Math.max(fitted, used / drag[side]);
+        }
+        if (fitted != scale) apply2(atScale(fitted));
+      }
+      place();
+    }
+    function onUp(event) {
+      if (event.pointerId != drag.id) return;
+      onMove(event);
+      finish(true);
+    }
+    function onCancel(event) {
+      if (event.pointerId == drag.id) finish(false);
+    }
+    function onKey(event) {
+      if (event.key != "Escape" && event.key != "Esc") return;
+      event.preventDefault();
+      event.stopPropagation();
+      finish(false);
+    }
+    const dragEvents = [
+      ["pointermove", onMove],
+      ["pointerup", onUp],
+      ["pointercancel", onCancel],
+      ["keydown", onKey]
+    ];
+    function finish(save) {
+      if (!drag) return;
+      const done = drag;
+      const size = done.size;
+      preview(null);
+      drag = null;
+      dragEvents.forEach(([type, fn]) => document.removeEventListener(type, fn, true));
+      if (save && size && !view.isDestroyed && view.state.doc.nodeAt(done.pos) === done.node) {
+        const attrs = Object.assign({}, done.node.attrs);
+        done.sides.forEach((name) => attrs[name] = size[name]);
+        const tr = closeHistory(view.state.tr).setNodeMarkup(done.pos, null, attrs);
+        tr.setSelection(NodeSelection.create(tr.doc, done.pos));
+        view.dispatch(tr);
+        view.focus();
+      }
+      schedule();
+    }
+    handle.addEventListener("pointerdown", (event) => {
+      if (drag || event.button != 0 || event.isPrimary === false) return;
+      const found2 = target();
+      if (!found2) return;
+      event.preventDefault();
+      const style = window.getComputedStyle(found2.img);
+      const width = parseFloat(style.width);
+      const height = parseFloat(style.height);
+      if (!(width > 0 && height > 0)) return;
+      drag = Object.assign(found2, {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        width,
+        height,
+        left: corner(found2.img).left,
+        before: found2.sides.map((name) => [name, found2.img.getAttribute(name)]),
+        size: null
+      });
+      if (handle.setPointerCapture) handle.setPointerCapture(event.pointerId);
+      dragEvents.forEach(([type, fn]) => document.addEventListener(type, fn, true));
+    });
+    host.addEventListener("scroll", schedule, true);
+    host.addEventListener("load", schedule, true);
+    window.addEventListener("resize", schedule);
+    if (observer) {
+      observer.observe(host);
+      observer.observe(view.dom);
+    }
+    schedule();
+    return {
+      update() {
+        const { selection } = view.state;
+        if (drag && (selection.from != drag.pos || selection.node !== drag.node)) finish(false);
+        schedule();
+      },
+      destroy() {
+        finish(false);
+        destroyed = true;
+        host.removeEventListener("scroll", schedule, true);
+        host.removeEventListener("load", schedule, true);
+        window.removeEventListener("resize", schedule);
+        if (observer) observer.disconnect();
+        handle.remove();
+      }
+    };
+  }
+  function imageResize() {
+    return new Plugin({ view: resizeHandle });
   }
 
   // src/index.js
@@ -18730,12 +20823,12 @@ var DWEditor = (() => {
     blockParagraph: "Paragraph",
     blockHeading: "Heading",
     blockCode: "Code block",
-    blockHtml: "HTML block",
+    blockHtml: "HTML snippet",
     bold: "Bold",
     italic: "Italic",
     underline: "Underline",
     strike: "Strikethrough",
-    codeMark: "Code",
+    codeMark: "Monospace",
     link: "Link",
     image: "Image",
     user: "User or community",
@@ -18743,6 +20836,7 @@ var DWEditor = (() => {
     orderedList: "Numbered list",
     blockquote: "Quote",
     cut: "Cut tag",
+    details: "Collapsible section",
     hr: "Horizontal line",
     outdent: "Unindent",
     indent: "Indent",
@@ -18778,18 +20872,29 @@ var DWEditor = (() => {
     tableDelete: "Delete table",
     cutCaption: "Cut text",
     cutDefault: "Read more",
-    htmlBlockLabel: "HTML (kept as-is)",
+    htmlBlockLabel: "HTML snippet \xB7 added to your entry as-is",
+    htmlBlockPlaceholder: "Paste HTML here, such as an embed code. To show code as text, use Code block instead.",
     pollLabel: "Poll",
     pollPosted: "Poll #[[id]]",
     pollView: "View poll",
     pollEditHTML: "Edit HTML",
+    htmlBlockConvert: "Convert to rich text",
+    htmlBlockConvertConfirm: "Convert this HTML to rich text? Some layout and formatting may be lost. You can undo it.",
+    htmlBlockConvertNone: "This HTML can't be shown as rich text, so it has been left as it is.",
     cancel: "Cancel",
     ok: "OK",
     linkTitle: "Add link",
     linkUrl: "URL",
+    linkEditTitle: "Edit link",
+    linkRemove: "Remove link",
     imageTitle: "Add image",
     imageUrl: "Image URL",
     imageAlt: "Alt text",
+    imageEditTitle: "Edit image",
+    imageWidth: "Width (pixels)",
+    imageHeight: "Height (pixels)",
+    imageSizeHint: "Optional. Leave one or both blank to size them automatically.",
+    imageSizeInvalid: "Enter a whole number of pixels, or leave it blank.",
     userTitle: "Link a user or community",
     userName: "Username",
     userSite: "Site",
@@ -18805,11 +20910,10 @@ var DWEditor = (() => {
   var CASUAL_FORMATS = { html_casual1: 1, html_casual0: 1 };
   var MENTION_FORMATS = { html_casual1: 1, markdown0: 1 };
   var NEWLINE_FORMATS = { html_casual1: 1, html_casual0: 1, markdown0: 1 };
-  function casualOptions(fromFormat, sites) {
-    if (!NEWLINE_FORMATS[fromFormat])
-      return null;
+  function casualOptions(fromFormat, sites, autolink) {
+    if (!NEWLINE_FORMATS[fromFormat]) return null;
     return {
-      links: !!CASUAL_FORMATS[fromFormat],
+      links: !!CASUAL_FORMATS[fromFormat] && autolink !== false,
       mentions: !!MENTION_FORMATS[fromFormat],
       sites
     };
@@ -18825,46 +20929,55 @@ var DWEditor = (() => {
     view.focus();
   }
   function mount(id, opts) {
-    if (instances[id])
-      return instances[id];
+    if (instances[id]) return instances[id];
     opts = opts || {};
-    const textarea = document.getElementById(id);
-    if (!textarea)
-      return null;
+    const textarea = opts.textarea || document.getElementById(id);
+    if (!textarea) return null;
     const strings = Object.assign({}, DEFAULT_STRINGS, opts.strings || {});
     const sites = opts.icons && opts.icons.sites ? Object.keys(opts.icons.sites) : [];
-    const casual = casualOptions(opts.fromFormat, sites);
-    const toolbar = buildToolbar(schema, strings, {
+    const casual = casualOptions(opts.fromFormat, sites, opts.autolink);
+    const settings = {
+      profile: opts.profile || "entry",
+      allowedTags: opts.allowedTags ? new Set(opts.allowedTags) : null
+    };
+    const comment = isCommentProfile(settings.profile);
+    const makeToolbar = () => buildToolbar(schema, strings, {
       onImage: opts.onImage,
       pollUrl: opts.pollUrl,
-      canEmbed: !!opts.canEmbed
+      canEmbed: !!opts.canEmbed,
+      profile: settings.profile
     });
+    const makeViews = () => buildViews({ strings, icons: opts.icons, profile: settings.profile });
+    let toolbar = makeToolbar();
+    const boxHeight = textarea.offsetHeight;
     const wrapper = document.createElement("div");
-    wrapper.className = "dw-editor";
+    wrapper.className = "dw-editor" + (comment ? " dw-editor-comment" : "");
     wrapper.appendChild(toolbar.dom);
-    textarea.parentNode.insertBefore(wrapper, textarea);
-    textarea.style.display = "none";
     const state = EditorState.create({
       doc: importHTML(schema, textarea.value, { casual }),
       plugins: [
         // Mentions first: its handleKeyDown must see Enter/Tab/arrows
-        // before the keymaps do.
-        mentionsPlugin({
-          circleUrl: opts.circleUrl,
-          strings,
-          sites
-        }),
+        // before the keymaps do. A logged-out commenter has no circle to
+        // suggest from.
+        ...comment && !opts.circleUrl ? [] : [
+          mentionsPlugin({
+            circleUrl: opts.circleUrl,
+            strings,
+            sites
+          })
+        ],
         buildInputRules(schema),
-        ...buildKeymap(schema, toolbar.commands),
+        ...buildKeymap(schema, toolbar.commands, () => isCommentProfile(settings.profile)),
         history(),
         dropCursor(),
         gapCursor(),
         trailingNode(),
-        pastePlugin(),
+        pastePlugin(settings),
         tableEditing(),
         activeHtmlBlock(),
         cutJoins(schema),
-        cutChips(strings)
+        cutChips(strings),
+        imageResize()
       ]
     });
     let syncTimer = null;
@@ -18885,16 +20998,34 @@ var DWEditor = (() => {
           clearTimeout(syncTimer);
           syncTimer = null;
         }
-        if (!instance.stale && !force)
-          return;
+        if (!instance.stale && !force) return;
         textarea.value = exportHTML(schema, instance.view.state.doc, exportOpts);
         instance.stale = false;
       },
-      onSubmit: () => instance.sync()
+      onSubmit: () => instance.sync(),
+      setProfile(profile) {
+        if (profile == settings.profile) return;
+        settings.profile = profile;
+        const next = makeToolbar();
+        toolbar.dom.replaceWith(next.dom);
+        toolbar = next;
+        instance.view.setProps(makeViews());
+        toolbar.update(instance.view);
+      },
+      reset() {
+        if (syncTimer) clearTimeout(syncTimer);
+        syncTimer = null;
+        const plugins = instance.view.state.plugins;
+        instance.view.updateState(EditorState.create({ schema, plugins }));
+        textarea.value = "";
+        instance.edited = false;
+        instance.stale = false;
+        toolbar.update(instance.view);
+      }
     };
-    instance.view = new EditorView(wrapper, {
-      state,
-      nodeViews: buildNodeViews2({ strings, icons: opts.icons }),
+    instance.view = new EditorView(wrapper, __spreadProps(__spreadValues({
+      state
+    }, makeViews()), {
       dispatchTransaction(tr) {
         const view = instance.view;
         view.updateState(view.state.apply(tr));
@@ -18902,21 +21033,39 @@ var DWEditor = (() => {
         if (tr.docChanged && !tr.getMeta("dwSeed")) {
           instance.edited = true;
           instance.stale = true;
-          if (syncTimer)
-            clearTimeout(syncTimer);
+          if (syncTimer) clearTimeout(syncTimer);
           syncTimer = setTimeout(() => instance.sync(), SYNC_DELAY);
-          if (opts.onInput)
-            opts.onInput();
+          if (opts.onInput) opts.onInput();
+        }
+      },
+      handleDoubleClickOn(view, pos, node, nodePos, event, direct) {
+        if (!direct || node.type != schema.nodes.image) return false;
+        view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, nodePos)));
+        return toolbar.commands.editImage(view.state, view.dispatch, view);
+      },
+      handleDOMEvents: {
+        focus: () => {
+          noNativeTableControls();
+          return false;
         }
       }
-    });
-    toolbar.update(instance.view);
-    const seed = appendTrailingParagraph(instance.view.state);
-    if (seed) {
-      seed.setMeta("addToHistory", false);
-      seed.setMeta("dwSeed", true);
-      instance.view.dispatch(seed);
+    }));
+    textarea.parentNode.insertBefore(wrapper, textarea);
+    try {
+      toolbar.update(instance.view);
+      if (boxHeight > 0) instance.view.dom.style.height = boxHeight + "px";
+      const seed = appendTrailingParagraph(instance.view.state);
+      if (seed) {
+        seed.setMeta("addToHistory", false);
+        seed.setMeta("dwSeed", true);
+        instance.view.dispatch(seed);
+      }
+    } catch (e) {
+      instance.view.destroy();
+      wrapper.remove();
+      throw e;
     }
+    textarea.style.display = "none";
     const form = textarea.form;
     if (form) {
       form.addEventListener("submit", instance.onSubmit, true);
@@ -18934,17 +21083,22 @@ var DWEditor = (() => {
     instances[id] = instance;
     return instance;
   }
+  function noNativeTableControls() {
+    try {
+      document.execCommand("enableObjectResizing", false, "false");
+      document.execCommand("enableInlineTableEditing", false, "false");
+    } catch (e) {
+    }
+  }
   function unmount(id, opts) {
     const instance = instances[id];
-    if (!instance)
-      return;
+    if (!instance) return;
     opts = opts || {};
     const flatten = !!CASUAL_FORMATS[opts.toFormat];
     instance.sync(flatten, { flatten });
     if (instance.textarea.form) {
       instance.textarea.form.removeEventListener("submit", instance.onSubmit, true);
-      if (instance.restoreSubmit)
-        instance.restoreSubmit();
+      if (instance.restoreSubmit) instance.restoreSubmit();
     }
     instance.view.destroy();
     instance.wrapper.remove();
@@ -18956,8 +21110,7 @@ var DWEditor = (() => {
   }
   function flush(id) {
     const instance = instances[id];
-    if (instance)
-      instance.sync();
+    if (instance) instance.sync();
   }
   function isDirty(id) {
     const instance = instances[id];
@@ -18965,31 +21118,64 @@ var DWEditor = (() => {
   }
   function insertImage(id, values) {
     const instance = instances[id];
-    if (!instance || !values || !values.src)
-      return false;
-    insertInline(
-      instance.view,
-      schema.nodes.image.create({ src: values.src, alt: values.alt || "" })
-    );
+    if (!instance || !values || !values.src) return false;
+    insertInline(instance.view, newImage(schema, values));
     return true;
   }
   function insertHTMLBlock(id, html) {
     const instance = instances[id];
-    if (!instance)
-      return false;
+    if (!instance) return false;
     insertRawBlock(instance.view, html || "");
     return true;
   }
   function focus(id) {
     const instance = instances[id];
-    if (instance)
-      instance.view.focus();
+    if (instance) instance.view.focus();
+  }
+  function setProfile(id, profile) {
+    const instance = instances[id];
+    if (instance) instance.setProfile(profile);
+  }
+  function reset(id) {
+    const instance = instances[id];
+    if (instance) instance.reset();
+  }
+  function appendQuote(id, text) {
+    const instance = instances[id];
+    if (!instance) return false;
+    const view = instance.view;
+    if (!text) {
+      view.focus();
+      return true;
+    }
+    const { paragraph, blockquote, hard_break } = schema.nodes;
+    const lines = String(text).split(/\r\n?|\n/);
+    let nodes2;
+    if (lines.length == 1) {
+      const q = schema.marks.html_mark.create({ tag: "q" });
+      nodes2 = [paragraph.create(null, schema.text(lines[0], [q]))];
+    } else {
+      const inline = [];
+      lines.forEach((line, i2) => {
+        if (i2) inline.push(hard_break.create());
+        if (line) inline.push(schema.text(line));
+      });
+      nodes2 = [blockquote.create(null, paragraph.create(null, inline)), paragraph.create()];
+    }
+    const { doc: doc3, tr } = view.state;
+    const last = doc3.lastChild;
+    const blank = last.type == paragraph && !last.content.size && !last.attrs.extra;
+    tr.replaceWith(doc3.content.size - (blank ? last.nodeSize : 0), doc3.content.size, nodes2);
+    tr.setSelection(Selection.atEnd(tr.doc));
+    tr.setStoredMarks([]);
+    view.dispatch(tr.scrollIntoView());
+    view.focus();
+    return true;
   }
   function getHTML(id) {
     const instance = instances[id];
-    if (!instance)
-      return null;
+    if (!instance) return null;
     return exportHTML(schema, instance.view.state.doc);
   }
-  return __toCommonJS(src_exports);
+  return __toCommonJS(index_exports);
 })();

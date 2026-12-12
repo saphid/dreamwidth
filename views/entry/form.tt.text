@@ -61,7 +61,7 @@
 
 .rte.block.heading=Heading
 
-.rte.block.html=HTML block
+.rte.block.html=HTML snippet
 
 .rte.block.paragraph=Paragraph
 
@@ -71,7 +71,7 @@
 
 .rte.cancel=Cancel
 
-.rte.code=Code
+.rte.code=Monospace
 
 .rte.color.highlight=Highlight color
 
@@ -85,6 +85,8 @@
 
 .rte.cut.default=Read more
 
+.rte.details=Collapsible section
+
 .rte.convert.failed=Your text could not be converted to rich text just now, so it has been left as it was. Please try again.
 
 .rte.converting=Converting your text to rich text...
@@ -97,7 +99,15 @@
 
 .rte.hr=Horizontal line
 
-.rte.htmlblock=HTML (kept as-is)
+.rte.htmlblock=HTML snippet · added to your entry as-is
+
+.rte.htmlblock.convert=Convert to rich text
+
+.rte.htmlblock.convert.confirm=Convert this HTML to rich text? Some layout and formatting may be lost. You can undo it.
+
+.rte.htmlblock.convert.none=This HTML can't be shown as rich text, so it has been left as it is.
+
+.rte.htmlblock.placeholder=Paste HTML here, such as an embed code. To show code as text, use Code block instead.
 
 .rte.poll.edithtml=Edit HTML
 
@@ -109,17 +119,75 @@
 
 .rte.image=Image
 
+.rte.image.align=Alignment
+
+.rte.image.align.bottom=Bottom of the line
+
+.rte.image.align.default=Default
+
+.rte.image.align.left=Left, text wraps around
+
+.rte.image.align.middle=Middle of the line
+
+.rte.image.align.right=Right, text wraps around
+
+.rte.image.align.top=Top of the line
+
 .rte.image.alt=Alt text
+
+.rte.image.edit=Edit image
+
+.rte.image.height=Height (pixels)
+
+.rte.image.hspace=Horizontal spacing (pixels)
+
+.rte.image.layout=Size, alignment, and spacing
+
+.rte.image.link=Link URL (optional)
+
+.rte.image.linking=Link and target
+
+.rte.image.size.hint=Optional. Leave one or both blank to size them automatically.
+
+.rte.image.size.invalid=Enter a whole number of pixels, or leave it blank.
+
+.rte.image.space.hint=Optional. Blank space left and right of the image, and above and below it.
+
+.rte.image.target=Open link in
+
+.rte.image.target.blank=New window or tab (_blank)
+
+.rte.image.target.default=Default
+
+.rte.image.target.hint=Only applies when there is a link URL.
+
+.rte.image.target.name=Target name
+
+.rte.image.target.other=Other
+
+.rte.image.target.parent=Parent frame (_parent)
+
+.rte.image.target.self=Same window or tab (_self)
+
+.rte.image.target.top=Full window, out of any frames (_top)
 
 .rte.image.title=Add image
 
 .rte.image.url=Image URL
+
+.rte.image.vspace=Vertical spacing (pixels)
+
+.rte.image.width=Width (pixels)
 
 .rte.indent=Indent
 
 .rte.italic=Italic
 
 .rte.link=Link
+
+.rte.link.edit=Edit link
+
+.rte.link.remove=Remove link
 
 .rte.link.title=Add link
 
@@ -205,7 +273,7 @@
 
 .rte.user.title=Link a user or community
 
-.rte0.warning=THIS ENTRY WAS CONVERTED FROM THE OLD RICH TEXT EDITOR. MAKE SURE IT LOOKS RIGHT BEFORE YOU SAVE.
+.rte0.warning=This entry was converted from the old rich text editor. Make sure it looks right before you save. Any part shown as an HTML snippet is saved with the HTML you see under Edit HTML.
 
 .select.security=Security:
 
@@ -241,20 +309,22 @@
 
 .subject.placeholder=Subject
 
+.syntax.label=Enable HTML syntax highlighting
+
 .title=Create Entries
 
 .title.edit=Edit Entry
 
 .image.cancel=Cancel
+.image.edit=Edit Image
 .image.insert=Insert
 .image.open=Insert Image
+.image.save=Save
 
-.insertimage.alt.body=This description is used by screenreaders, some mobile devices, and when images are turned off in your browser. Please fill it out! We have
+.insertimage.alt.body=Please describe the image for people who can't see it. We have
 
 .insertimage.alt.faqlink=tips on writing good descriptions
 
 .insertimage.alt.label=Short Description
-
-.insertimage.example=Example
 
 .insertimage.url=Image from URL

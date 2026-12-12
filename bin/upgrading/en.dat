@@ -693,12 +693,6 @@ entryform.security=Security:
 
 entryform.security2=Show this entry to:
 
-entryform.spellcheck=Spell check
-
-entryform.spellcheck.noerrors=No spelling errors found
-
-entryform.spellcheck.unavailable=Spell check is currently unavailable
-
 entryform.simple.advanced=Advanced editor
 
 entryform.simple.editcustom=Edit custom groups
@@ -715,9 +709,9 @@ entryform.simple.switch=Simple editor
 
 entryform.simple.switch.confirm=Switching editors reloads this page and loses changes you haven't posted. Switch anyway?
 
-entryform.simple.title=Post an Entry
+entryform.simple.thumbnails=View Thumbnails
 
-entryform.spellchecked=Spell-checked entry:
+entryform.simple.title=Post an Entry
 
 entryform.subject=Subject:
 
@@ -1606,6 +1600,8 @@ esn.view_poll_status=[[openlink]]View the poll's status[[closelink]]
 esn.view_profile=[[openlink]]View [[postername]]'s profile[[closelink]]
 
 esn.view_thread=[[openlink]]View the thread[[closelink]] beginning with this comment
+
+esn.view_threadroot=[[openlink]]Go to the top of the thread[[closelink]] this comment is part of
 
 esn.your_inbox=Your Inbox
 
@@ -4826,11 +4822,17 @@ widget.createaccount.error.password.likename=Password must not be similar to you
 
 widget.createaccount.error.password.likeusername=Password must not be similar to your username.
 
+widget.createaccount.error.password.maxlength=Password must not be longer than [[maxlength]] characters.
+
+widget.createaccount.error.password.minlength=Your password must be at least [[minlength]] characters for security reasons.
+
 widget.createaccount.error.password.needsmoreuniquechars=Your password must contain at least 4 unique characters.
 
 widget.createaccount.error.password.needsnonletter=Your password must contain at least one non-letter character (a digit or symbol).
 
 widget.createaccount.error.password.nomatch=Your passwords don't match.
+
+widget.createaccount.error.password.nonletterrequired=Your password must contain at least one non-letter character, such as a digit, symbol, or internal space.
 
 widget.createaccount.error.password.toolong=Password must not be longer than 30 characters.
 

@@ -3,6 +3,11 @@
 // The editor toolbar: a hand-rolled strip of buttons (no menu library).
 // Button state refreshes on every editor update via update().
 //
+// The comment profiles are the entry toolbar with buttons taken away: no
+// poll or embed in a comment, the cut button making a collapsible section
+// (<details>) instead of a cut tag, and for anonymous commenters nothing whose
+// result their comment would lose (styles and tables).
+//
 // Authors:
 //     Mark Smith <mark@qq.is>
 //
@@ -13,7 +18,6 @@
 // 'perldoc perlartistic' or 'perldoc perlgpl'.
 
 import { toggleMark, setBlockType, wrapIn } from "prosemirror-commands";
-import { wrapInList } from "prosemirror-schema-list";
 import { undo, redo } from "prosemirror-history";
 import {
     addRowBefore,
@@ -24,8 +28,7 @@ import {
     deleteColumn,
     mergeCells,
     splitCell,
-    toggleHeaderRow,
-    toggleHeaderColumn,
+    toggleHeader,
     deleteTable,
 } from "prosemirror-tables";
 import {
@@ -37,9 +40,13 @@ import {
     tableDialog,
 } from "./dialogs.js";
 import { insertRawBlock } from "./paste.js";
+import { isCommentProfile } from "./pastefilter.js";
+import { newImage, imageSelected, imageEdit } from "./image.js";
+import { selectedLinks, changeLinks, linkSelection, insertLink } from "./link.js";
 import {
     blockAlignment,
     setAlignment,
+    listSelectedLines,
     indent,
     outdent,
     currentTextStyle,
@@ -47,6 +54,7 @@ import {
     setTextStyles,
     insertTable,
     insertCut,
+    insertDetails,
 } from "./commands.js";
 import { normalizeColor, normalizeFontSize } from "./style.js";
 
@@ -88,24 +96,22 @@ function markActive(state, type) {
     return state.doc.rangeHasMark(from, to, type);
 }
 
-// Toggle a link: remove it if the selection has one, otherwise prompt for a
-// URL. With an empty selection, the URL itself is inserted as the link text.
-function makeEditLink(schema, strings) {
+// Add a link, or edit or remove the one at the cursor or selection. With an
+// empty selection outside a link, the URL itself is inserted as the link text.
+function makeEditLink(strings) {
     return function (state, dispatch, view) {
-        const type = schema.marks.link;
-        if (markActive(state, type)) {
-            if (dispatch) toggleMark(type)(state, dispatch);
-            return true;
-        }
-        if (!dispatch) return !state.selection.$from.parent.type.spec.code;
-        linkDialog(strings).then((href) => {
-            if (!href) return;
+        const links = selectedLinks(state);
+        if (!dispatch) return !!links || !state.selection.$from.parent.type.spec.code;
+        linkDialog(strings, links).then((href) => {
+            if (view.isDestroyed) return;
             const current = view.state;
-            if (current.selection.empty) {
-                const node = schema.text(href, [type.create({ href: href })]);
-                view.dispatch(current.tr.replaceSelectionWith(node, false));
-            } else {
-                toggleMark(type, { href: href })(current, view.dispatch);
+            if (links) {
+                // The spans found are only good for the document they came from.
+                if ((href || href === false) && current.doc === state.doc)
+                    view.dispatch(changeLinks(current, links, href));
+            } else if (href) {
+                const empty = current.selection.empty;
+                view.dispatch(empty ? insertLink(current, href) : linkSelection(current, href));
             }
             view.focus();
         });
@@ -113,19 +119,24 @@ function makeEditLink(schema, strings) {
     };
 }
 
-// The page may supply its own image dialog (the entry form's upload-capable
-// modal); otherwise fall back to a bare URL prompt.
+// Open the image dialog: on the selected image to change it, otherwise for a
+// new one. The page may supply its own dialog (the entry form's modal), which
+// is handed the edit; otherwise fall back to the editor's.
 function makeInsertImage(schema, strings, onImage) {
     return function (state, dispatch, view) {
         if (!dispatch) return true;
+        const edit = imageSelected(state) ? imageEdit(view) : undefined;
         if (onImage) {
-            onImage();
+            onImage(edit);
             return true;
         }
-        imageDialog(strings).then((values) => {
+        imageDialog(strings, edit && edit.values).then((values) => {
             if (!values || !values.src) return;
-            const node = schema.nodes.image.create({ src: values.src, alt: values.alt });
-            view.dispatch(view.state.tr.replaceSelectionWith(node, false));
+            if (edit) {
+                edit.apply(values);
+                return;
+            }
+            view.dispatch(view.state.tr.replaceSelectionWith(newImage(schema, values), false));
             view.focus();
         });
         return true;
@@ -228,12 +239,23 @@ function blockOptions(schema, strings) {
 
 export function buildToolbar(schema, strings, pageOptions) {
     const options = pageOptions || {};
-    const editLink = makeEditLink(schema, strings);
+    const comment = isCommentProfile(options.profile);
+    const anon = options.profile == "anon";
+    const noMargins = () => comment;
+    const editLink = makeEditLink(strings);
+    const insertImage = makeInsertImage(schema, strings, options.onImage);
+    // For Enter and double-click, which only ever change an existing image.
+    const editImage = (state, dispatch, view) =>
+        imageSelected(state) && insertImage(state, dispatch, view);
 
     const dom = document.createElement("div");
     dom.className = "dw-editor-toolbar";
     dom.setAttribute("role", "toolbar");
     dom.setAttribute("aria-label", strings.toolbarLabel);
+
+    const row = document.createElement("div");
+    row.className = "dw-editor-toolbar-row";
+    dom.appendChild(row);
 
     const updaters = [];
     let currentView = null;
@@ -241,7 +263,7 @@ export function buildToolbar(schema, strings, pageOptions) {
     function addGroup() {
         const group = document.createElement("span");
         group.className = "dw-editor-toolbar-group";
-        dom.appendChild(group);
+        row.appendChild(group);
         return group;
     }
 
@@ -252,6 +274,7 @@ export function buildToolbar(schema, strings, pageOptions) {
         btn.title = spec.title;
         btn.setAttribute("aria-label", spec.title);
         btn.innerHTML = spec.html;
+        if (spec.opensDialog) btn.setAttribute("data-dw-dialog", "");
         btn.addEventListener("mousedown", (e) => e.preventDefault()); // keep editor focus
         btn.addEventListener("click", (e) => {
             e.preventDefault();
@@ -265,6 +288,14 @@ export function buildToolbar(schema, strings, pageOptions) {
             btn.disabled = !spec.command(view.state, null, view);
             if (spec.active)
                 btn.setAttribute("aria-pressed", spec.active(view.state) ? "true" : "false");
+            // A button that edits what's already there, rather than toggling it:
+            // highlighted and renamed, but not "pressed".
+            if (spec.editing) {
+                const editing = spec.editing(view.state);
+                btn.classList.toggle("dw-editor-button-editing", editing);
+                btn.title = editing ? spec.editTitle : spec.title;
+                btn.setAttribute("aria-label", btn.title);
+            }
         });
     }
 
@@ -412,6 +443,7 @@ export function buildToolbar(schema, strings, pageOptions) {
             el.type = "button";
             el.className = "dw-editor-dropdown-item";
             el.setAttribute("role", item.checked ? "menuitemradio" : "menuitem");
+            if (item.opensDialog) el.setAttribute("data-dw-dialog", "");
             el.innerHTML = (item.icon || "") + "<span></span>";
             el.lastChild.textContent = item.label;
             el.addEventListener("mousedown", (e) => e.preventDefault());
@@ -419,8 +451,10 @@ export function buildToolbar(schema, strings, pageOptions) {
                 e.preventDefault();
                 close();
                 if (!currentView) return;
-                item.command(currentView.state, currentView.dispatch, currentView);
+                // Back to the editor first: the item is hidden now, and a
+                // dialog the command opens returns the focus to where it was.
                 currentView.focus();
+                item.command(currentView.state, currentView.dispatch, currentView);
             });
             popup.appendChild(el);
             return { el, item };
@@ -432,6 +466,7 @@ export function buildToolbar(schema, strings, pageOptions) {
         function open() {
             if (currentView) toolbarUpdate(currentView);
             popup.hidden = false;
+            keepInside(popup);
             btn.setAttribute("aria-expanded", "true");
             document.addEventListener("mousedown", onOutside, true);
             const first = items.find((entry) => entry && !entry.el.disabled);
@@ -487,6 +522,22 @@ export function buildToolbar(schema, strings, pageOptions) {
         updaters.forEach((fn) => fn(view));
     }
 
+    // Shift a menu that would hang past either side of the toolbar back
+    // inside it, so it can't run off a narrow screen.
+    function keepInside(popup) {
+        popup.style.left = "";
+        popup.style.right = "";
+        const box = dom.getBoundingClientRect();
+        const rect = popup.getBoundingClientRect();
+        let shift = 0;
+        if (rect.right > box.right) shift = box.right - rect.right;
+        if (rect.left + shift < box.left) shift = box.left - rect.left;
+        if (shift) {
+            popup.style.left = popup.offsetLeft + shift + "px";
+            popup.style.right = "auto";
+        }
+    }
+
     // History
     let group = addGroup();
     addButton(group, { name: "undo", title: strings.undo, html: "&#8617;", command: undo });
@@ -531,7 +582,12 @@ export function buildToolbar(schema, strings, pageOptions) {
         { name: "em", title: strings.italic, html: "<em>I</em>", mark: schema.marks.em },
         { name: "underline", title: strings.underline, html: "<u>U</u>", mark: schema.marks.underline },
         { name: "strike", title: strings.strike, html: "<s>S</s>", mark: schema.marks.strike },
-        { name: "code", title: strings.codeMark, html: "&lt;/&gt;", mark: schema.marks.code },
+        {
+            name: "code",
+            title: strings.codeMark,
+            html: '<span class="dw-editor-mono">Aa</span>',
+            mark: schema.marks.code,
+        },
     ].forEach((spec) => {
         addButton(group, {
             name: spec.name,
@@ -543,26 +599,28 @@ export function buildToolbar(schema, strings, pageOptions) {
     });
 
     // Text color, highlight, size
-    group = addGroup();
-    addColorPicker(group, {
-        name: "text-color",
-        title: strings.textColor,
-        html: ICONS.textColor,
-        attr: "color",
-    });
-    addColorPicker(group, {
-        name: "highlight",
-        title: strings.highlight,
-        html: ICONS.highlight,
-        attr: "background",
-    });
-    addButton(group, {
-        name: "remove-color",
-        title: strings.removeColor,
-        html: ICONS.removeColor,
-        command: setTextStyles(schema, { color: null, background: null }),
-    });
-    addFontSize(group);
+    if (!anon) {
+        group = addGroup();
+        addColorPicker(group, {
+            name: "text-color",
+            title: strings.textColor,
+            html: ICONS.textColor,
+            attr: "color",
+        });
+        addColorPicker(group, {
+            name: "highlight",
+            title: strings.highlight,
+            html: ICONS.highlight,
+            attr: "background",
+        });
+        addButton(group, {
+            name: "remove-color",
+            title: strings.removeColor,
+            html: ICONS.removeColor,
+            command: setTextStyles(schema, { color: null, background: null }),
+        });
+        addFontSize(group);
+    }
 
     // Insertions: link, image, user mention
     group = addGroup();
@@ -571,21 +629,24 @@ export function buildToolbar(schema, strings, pageOptions) {
         title: strings.link,
         html: ICONS.link,
         command: editLink,
-        active: (state) => markActive(state, schema.marks.link),
+        editing: (state) => !!selectedLinks(state),
+        editTitle: strings.linkEditTitle,
+        opensDialog: true,
     });
     addButton(group, {
         name: "image",
         title: strings.image,
         html: ICONS.image,
-        command: makeInsertImage(schema, strings, options.onImage),
+        command: insertImage,
+        opensDialog: true,
     });
     // Tables: insert one, and edit the one the cursor is in
-    addDropdown(group, {
+    if (!anon) addDropdown(group, {
         name: "table",
         title: strings.tableMenu,
         icon: () => ICONS.table,
         items: [
-            { label: strings.table, command: makeInsertTable(schema, strings) },
+            { label: strings.table, command: makeInsertTable(schema, strings), opensDialog: true },
             "separator",
             { label: strings.tableRowBefore, command: addRowBefore },
             { label: strings.tableRowAfter, command: addRowAfter },
@@ -596,8 +657,10 @@ export function buildToolbar(schema, strings, pageOptions) {
             "separator",
             { label: strings.tableMerge, command: mergeCells },
             { label: strings.tableSplit, command: splitCell },
-            { label: strings.tableHeaderRow, command: toggleHeaderRow },
-            { label: strings.tableHeaderCol, command: toggleHeaderColumn },
+            // The table's first row and column, wherever the cursor is in it
+            // (the library's toggleHeaderRow acts on the cursor's own row).
+            { label: strings.tableHeaderRow, command: toggleHeader("row") },
+            { label: strings.tableHeaderCol, command: toggleHeader("column") },
             "separator",
             { label: strings.tableDelete, command: deleteTable },
         ],
@@ -607,16 +670,18 @@ export function buildToolbar(schema, strings, pageOptions) {
         title: strings.user,
         html: "@",
         command: makeInsertUser(schema, strings),
+        opensDialog: true,
     });
 
-    if (options.canEmbed)
+    if (options.canEmbed && !comment)
         addButton(group, {
             name: "embed",
             title: strings.embed,
             html: ICONS.embed,
             command: makeInsertEmbed(strings),
+            opensDialog: true,
         });
-    if (options.pollUrl)
+    if (options.pollUrl && !comment)
         addButton(group, {
             name: "poll",
             title: strings.poll,
@@ -630,13 +695,13 @@ export function buildToolbar(schema, strings, pageOptions) {
         name: "bullet-list",
         title: strings.bulletList,
         html: "&#8226;&#8210;",
-        command: wrapInList(schema.nodes.bullet_list),
+        command: listSelectedLines(schema.nodes.bullet_list),
     });
     addButton(group, {
         name: "ordered-list",
         title: strings.orderedList,
         html: "1.&#8210;",
-        command: wrapInList(schema.nodes.ordered_list),
+        command: listSelectedLines(schema.nodes.ordered_list),
     });
     addButton(group, {
         name: "blockquote",
@@ -645,10 +710,10 @@ export function buildToolbar(schema, strings, pageOptions) {
         command: wrapIn(schema.nodes.blockquote),
     });
     addButton(group, {
-        name: "cut",
-        title: strings.cut,
+        name: comment ? "details" : "cut",
+        title: comment ? strings.details : strings.cut,
         html: ICONS.cut,
-        command: insertCut(schema),
+        command: comment ? insertDetails(schema, strings.cutDefault) : insertCut(schema),
     });
     addButton(group, {
         name: "hr",
@@ -660,24 +725,23 @@ export function buildToolbar(schema, strings, pageOptions) {
         name: "outdent",
         title: strings.outdent,
         html: ICONS.outdent,
-        command: outdent(schema),
+        command: outdent(schema, noMargins),
     });
     addButton(group, {
         name: "indent",
         title: strings.indent,
         html: ICONS.indent,
-        command: indent(schema),
+        command: indent(schema, noMargins),
     });
 
     // Alignment, as one button showing the current alignment
-    group = addGroup();
     const alignments = [
         { value: "left", label: strings.alignLeft, icon: ICONS.alignLeft },
         { value: "center", label: strings.alignCenter, icon: ICONS.alignCenter },
         { value: "right", label: strings.alignRight, icon: ICONS.alignRight },
         { value: "justify", label: strings.alignJustify, icon: ICONS.alignJustify },
     ];
-    addDropdown(group, {
+    if (!anon) addDropdown(addGroup(), {
         name: "align",
         title: strings.alignLabel,
         icon: (state) => {
@@ -692,8 +756,10 @@ export function buildToolbar(schema, strings, pageOptions) {
         })),
     });
 
-    // Keep the toolbar to one row: groups that don't fit move, from the end,
-    // into a "More" panel, and come back out when there's room again.
+    // On a wide screen the toolbar wraps onto more rows as it needs. On a
+    // narrow one it keeps to one row: groups that don't fit move, from the
+    // end, into a "More" panel, and come back out when there's room again.
+    const wide = window.matchMedia ? window.matchMedia("(min-width: 640px)") : null;
     const more = document.createElement("span");
     more.className = "dw-editor-more";
     const moreBtn = document.createElement("button");
@@ -701,27 +767,34 @@ export function buildToolbar(schema, strings, pageOptions) {
     moreBtn.className = "dw-editor-button dw-editor-more-button";
     moreBtn.title = strings.more;
     moreBtn.setAttribute("aria-label", strings.more);
-    moreBtn.setAttribute("aria-haspopup", "true");
     moreBtn.setAttribute("aria-expanded", "false");
     moreBtn.innerHTML = "&#8943;";
+    more.appendChild(moreBtn);
+    row.appendChild(more);
     const morePanel = document.createElement("div");
     morePanel.className = "dw-editor-more-panel";
     morePanel.hidden = true;
-    more.appendChild(moreBtn);
-    more.appendChild(morePanel);
-    dom.appendChild(more);
+    dom.appendChild(morePanel);
 
-    const groups = Array.from(dom.children).filter((el) =>
+    const groups = Array.from(row.children).filter((el) =>
         el.classList.contains("dw-editor-toolbar-group")
     );
 
+    // A click in a dialog (the editor's own, or the page's image modal)
+    // doesn't close the panel: a dialog opened from it comes back to it.
     function onOutsideMore(e) {
-        if (!more.contains(e.target)) closeMore();
+        if (dom.contains(e.target) || (currentView && currentView.dom.contains(e.target))) return;
+        if (
+            e.target.closest &&
+            e.target.closest("dialog, [role=dialog], .dw-editor-dialog-backdrop, .reveal-modal-bg")
+        )
+            return;
+        closeMore();
     }
     function closeMore() {
         morePanel.hidden = true;
         moreBtn.setAttribute("aria-expanded", "false");
-        document.removeEventListener("mousedown", onOutsideMore, true);
+        document.removeEventListener("click", onOutsideMore, true);
     }
     moreBtn.addEventListener("mousedown", (e) => e.preventDefault());
     moreBtn.addEventListener("click", (e) => {
@@ -729,7 +802,15 @@ export function buildToolbar(schema, strings, pageOptions) {
         if (!morePanel.hidden) return closeMore();
         morePanel.hidden = false;
         moreBtn.setAttribute("aria-expanded", "true");
-        document.addEventListener("mousedown", onOutsideMore, true);
+        document.addEventListener("click", onOutsideMore, true);
+    });
+    // Completed commands close the panel. Keep it open for menus and
+    // dialogs so their controls stay available while they're in use.
+    morePanel.addEventListener("click", (e) => {
+        const button = e.target.closest("button");
+        if (!button || button.classList.contains("dw-editor-dropdown-button")) return;
+        if (button.hasAttribute("data-dw-dialog")) return;
+        closeMore();
     });
     morePanel.addEventListener("keydown", (e) => {
         if (e.key != "Escape" || e.defaultPrevented) return;
@@ -740,26 +821,38 @@ export function buildToolbar(schema, strings, pageOptions) {
     // Measured from the groups themselves: an open menu hanging past the
     // edge mustn't count.
     function overflows() {
-        const inBar = groups.filter((g) => g.parentNode == dom);
+        const inBar = groups.filter((g) => g.parentNode == row);
         if (!inBar.length) return false;
-        const box = dom.getBoundingClientRect();
-        const pad = parseFloat(window.getComputedStyle(dom).paddingRight) || 0;
+        const box = row.getBoundingClientRect();
         const moreWidth = more.hidden ? 0 : more.getBoundingClientRect().width + 2;
-        return inBar[inBar.length - 1].getBoundingClientRect().right > box.right - pad - moreWidth + 0.5;
+        return inBar[inBar.length - 1].getBoundingClientRect().right > box.right - moreWidth + 0.5;
     }
     function layout() {
-        groups.forEach((g) => dom.insertBefore(g, more));
+        groups.forEach((g) => row.insertBefore(g, more));
         more.hidden = true;
-        if (!overflows()) return closeMore();
+        const wrap = !!(wide && wide.matches);
+        row.classList.toggle("dw-editor-toolbar-wrap", wrap);
+        if (wrap || !overflows()) return closeMore();
         more.hidden = false;
         for (let i = groups.length - 1; i > 1 && overflows(); i--)
             morePanel.insertBefore(groups[i], morePanel.firstChild);
     }
-    if (typeof ResizeObserver == "function") new ResizeObserver(() => layout()).observe(dom);
+    if (typeof ResizeObserver == "function") {
+        new ResizeObserver(() => layout()).observe(row);
+    } else {
+        // Older browsers: lay out once the toolbar is on the page, and again
+        // when the window changes size, until the editor is gone.
+        const onResize = () => {
+            if (!document.contains(dom)) return window.removeEventListener("resize", onResize);
+            layout();
+        };
+        window.addEventListener("resize", onResize);
+        setTimeout(onResize, 0);
+    }
 
     return {
         dom: dom,
-        commands: { editLink: editLink },
+        commands: { editLink: editLink, editImage: editImage },
         update(view) {
             currentView = view;
             toolbarUpdate(view);

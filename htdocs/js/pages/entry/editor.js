@@ -26,6 +26,24 @@
     var strings = conf.strings || {};
 
     window.addEventListener('DOMContentLoaded', function () {
+        var textarea = document.getElementById(BODY_ID);
+        if (!textarea) return;
+        var host = textarea.parentElement;
+
+        // The form can be centered or beside a sidebar. Measure from the
+        // editor's host so it can use the actual right-hand margin.
+        function updateAvailableWidth() {
+            var left = host.getBoundingClientRect().left + window.scrollX;
+            var style = window.getComputedStyle(host);
+            var edges = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) +
+                parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+            var width = Math.floor(document.documentElement.clientWidth - left - edges);
+            host.style.setProperty('--entry-editor-available-width', width + 'px');
+        }
+
+        updateAvailableWidth();
+        window.addEventListener('resize', updateAvailableWidth);
+
         var select = document.getElementById('editor');
         if (!select || !window.DWEditor) return;
 
@@ -107,6 +125,8 @@
                 host.classList.remove('dw-editor-busy-host');
                 textarea.readOnly = false;
                 pending = null;
+                // Make the source editor available again if it is still wanted.
+                if (window.DWSyntax) DWSyntax.update();
                 return true;
             }
 
@@ -122,6 +142,7 @@
                 }
             };
             cancel.addEventListener('click', pending.cancel);
+            if (window.DWSyntax) DWSyntax.update();
 
             fetch('/__rpc_entry_convert', {
                 method: 'POST',
@@ -135,6 +156,7 @@
                 if (finished) return;   // cancelled or already failed
                 if (typeof data.text != 'string' || textarea.value != sent) throw new Error('stale');
 
+                if (window.DWSyntax) DWSyntax.release();
                 end();
                 textarea.value = data.text;
                 select.value = 'rte1';
@@ -178,6 +200,13 @@
                 select.value = prev;
                 convertThenMount(prev);
                 return;
+            }
+
+            // A blur during teardown still belongs to the old format.
+            if (format == 'rte1' && window.DWSyntax) {
+                select.value = prev;
+                DWSyntax.release();
+                select.value = format;
             }
 
             lastFormat = format;

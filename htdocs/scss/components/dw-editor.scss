@@ -1,7 +1,7 @@
 /* htdocs/scss/components/dw-editor.scss
  *
  * Styles for the rich text editor (DWEditor / ProseMirror).
- * Used on the entry forms when the "Rich Text" format is selected.
+ * Used on the entry and comment forms when the "Rich Text" format is selected.
  *
  * Colors come from custom properties (--dw-editor-*), which each site scheme
  * sets from its own form colors in skins/_skin-colors.scss. The fallbacks
@@ -16,6 +16,8 @@
  * the same terms as Perl itself.  For a copy of the license, please reference
  * 'perldoc perlartistic' or 'perldoc perlgpl'.
  */
+
+@import "foundation/base";
 
 /* === ProseMirror base styles (from prosemirror-view/style/prosemirror.css) === */
 
@@ -105,6 +107,7 @@ img.ProseMirror-separator {
 /* === Editor frame === */
 
 .dw-editor {
+    position: relative;
     border: 1px solid var(--dw-editor-border, GrayText);
     border-radius: 3px;
     background: var(--dw-editor-bg, Field);
@@ -112,8 +115,14 @@ img.ProseMirror-separator {
     margin-bottom: 0.5em;
 }
 
+/* A fixed height, like the plain text boxes, so the toolbar stays in view
+ * and a long entry scrolls inside the box; it can be dragged taller. The
+ * editor sets the height of the text box it replaces, when it has one. */
 .dw-editor .ProseMirror {
-    min-height: 250px;
+    height: 25em;
+    min-height: 8em;
+    overflow-y: auto;
+    resize: vertical;
     padding: 0.5em 0.75em;
     outline: none;
 
@@ -122,8 +131,114 @@ img.ProseMirror-separator {
     contain: paint;
 }
 
+/* Keep a width left by desktop resizing inside the available space. */
+@media #{$small-only} {
+    #js-post-entry .dw-editor .ProseMirror {
+        min-width: 100%;
+        max-width: 100%;
+    }
+}
+
+/* The frame takes the box's width, so the toolbar follows. Inline-size
+ * containment keeps the toolbar and the entry's own content (a wide table or
+ * image) from setting that width. */
+@supports (contain: inline-size) {
+    @media #{$medium-up} {
+        #js-post-entry .dw-editor {
+            width: fit-content;
+            min-width: min(100%, var(--entry-editor-available-width, 100%));
+        }
+
+        #js-post-entry .dw-editor-toolbar {
+            contain: inline-size;
+        }
+
+        #js-post-entry .dw-editor .ProseMirror {
+            resize: both;
+            contain: paint inline-size;
+            // Leave room for the frame's two side borders.
+            max-width: calc(var(--entry-editor-available-width) - 2px);
+        }
+    }
+}
+
 .dw-editor .ProseMirror p {
     margin: 0 0 0.75em;
+}
+
+/* A line of loose text in an old entry's wrapper is saved without a paragraph
+ * around it, unless another paragraph is put beside it. */
+.dw-editor .ProseMirror p[data-dw-bare]:not([style]) {
+    margin-bottom: 0;
+}
+
+.dw-editor .ProseMirror p[data-dw-bare] + p {
+    margin-top: 0.75em;
+}
+
+/* The selected image's resize handle. The box that takes the pointer lies
+ * mostly outside the image's corner, leaving the image its own clicks and
+ * drags; the square drawn in it is centred on the corner. */
+.dw-editor-resize {
+    position: absolute;
+    z-index: 5;
+    width: 20px;
+    height: 20px;
+    margin: -8px 0 0 -8px;
+    cursor: nwse-resize;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &::after {
+        content: "";
+        position: absolute;
+        box-sizing: border-box;
+        top: 3px;
+        left: 3px;
+        width: 10px;
+        height: 10px;
+        border: 1px solid #fff;
+        background: var(--dw-editor-focus, Highlight);
+    }
+}
+
+.dw-editor-resize.dw-editor-resize-left {
+    margin-left: -12px;
+    cursor: nesw-resize;
+
+    &::after {
+        left: auto;
+        right: 3px;
+    }
+}
+
+@media (pointer: coarse) {
+    .dw-editor-resize {
+        width: 40px;
+        height: 40px;
+        margin: -14px 0 0 -14px;
+
+        &::after {
+            top: 7px;
+            left: 7px;
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    .dw-editor-resize.dw-editor-resize-left {
+        margin-left: -26px;
+
+        &::after {
+            left: auto;
+            right: 7px;
+        }
+    }
 }
 
 /* The editor's own list indent, so the markers sit inside the box whatever
@@ -162,18 +277,54 @@ img.ProseMirror-separator {
     text-align: center;
 }
 
+/* === Comment forms === */
+
+/* The height of a comment's text box, for when there isn't one on the page to
+ * measure (the quick reply form before it's opened). */
+.dw-editor.dw-editor-comment .ProseMirror {
+    height: 12em;
+}
+
+.dw-editor-comment .ProseMirror img {
+    max-width: 100%;
+}
+
+// The reply forms give their controls margins; the toolbar has none.
+#qrformdiv .dw-editor-toolbar {
+    button,
+    select,
+    input {
+        margin: 0;
+    }
+}
+
+// An anonymous commenter's image: its address, looking like the link it will
+// be shown as.
+.dw-editor-image-link {
+    text-decoration: underline;
+    word-break: break-all;
+}
+
 /* === Toolbar === */
 
 .dw-editor-toolbar {
     position: relative;
-    display: flex;
-    flex-wrap: nowrap; // one row; what doesn't fit goes in the More panel
-    align-items: center;
-    gap: 2px;
     padding: 4px;
     border-bottom: 1px solid var(--dw-editor-line, GrayText);
     background: var(--dw-editor-chrome-bg, ButtonFace);
     border-radius: 3px 3px 0 0;
+}
+
+.dw-editor-toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+// On a wide screen the main row can wrap instead of using the More panel.
+.dw-editor-toolbar-wrap {
+    flex-wrap: wrap;
+    row-gap: 4px;
 }
 
 .dw-editor-toolbar-group {
@@ -190,6 +341,13 @@ img.ProseMirror-separator {
 .dw-editor-icon {
     display: block;
     margin: 0 auto;
+}
+
+// A typewriter face, so the letters read as monospace at a glance.
+.dw-editor-mono {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 15px;
+    font-weight: bold;
 }
 
 .dw-editor-button {
@@ -215,7 +373,8 @@ img.ProseMirror-separator {
     color: var(--dw-editor-chrome-fg, ButtonText);
 }
 
-.dw-editor-toolbar .dw-editor-button[aria-pressed="true"] {
+.dw-editor-toolbar .dw-editor-button[aria-pressed="true"],
+.dw-editor-toolbar .dw-editor-button.dw-editor-button-editing {
     color: var(--dw-editor-pressed-fg, HighlightText);
 }
 
@@ -224,7 +383,8 @@ img.ProseMirror-separator {
     border-color: var(--dw-editor-line, GrayText);
 }
 
-.dw-editor-button[aria-pressed="true"] {
+.dw-editor-button[aria-pressed="true"],
+.dw-editor-button.dw-editor-button-editing {
     background: var(--dw-editor-pressed-bg, Highlight);
     border-color: var(--dw-editor-pressed-border, Highlight);
     color: var(--dw-editor-pressed-fg, HighlightText);
@@ -243,7 +403,7 @@ img.ProseMirror-separator {
 
 // The site's button focus style looks like a pressed button; show focus only
 // for the keyboard, as an outline.
-.dw-editor-toolbar .dw-editor-button:focus:not(:hover):not([aria-pressed="true"]):not([aria-expanded="true"]) {
+.dw-editor-toolbar .dw-editor-button:focus:not(:hover):not([aria-pressed="true"]):not([aria-expanded="true"]):not(.dw-editor-button-editing) {
     background: none;
     border-color: transparent;
 }
@@ -255,7 +415,6 @@ img.ProseMirror-separator {
 
 /* The More button and the panel holding the groups that didn't fit. */
 .dw-editor-more {
-    position: relative;
     margin-left: auto;
     flex: none;
 }
@@ -266,26 +425,14 @@ img.ProseMirror-separator {
 }
 
 .dw-editor-more-panel {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    z-index: 20;
     display: flex;
     flex-wrap: wrap;
     gap: 4px 0;
-    width: max-content;
-    max-width: 320px;
     margin-top: 2px;
     padding: 4px;
     background: var(--dw-editor-chrome-bg, ButtonFace);
     border: 1px solid var(--dw-editor-border, GrayText);
     border-radius: 4px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
-}
-
-.dw-editor-more-panel .dw-editor-dropdown-menu {
-    left: auto;
-    right: 0;
 }
 
 .dw-editor-toolbar-group {
@@ -394,6 +541,7 @@ img.ProseMirror-separator {
     height: 28px;
     padding-top: 0;
     padding-bottom: 0;
+    padding-right: 1.6em; // clear of the arrow
     line-height: 1.2;
     margin: 0; // override new.css's `select { margin: 0 0 1rem }`, which
     // otherwise makes the toolbar's flex row tall and leaves a gap under the icons
@@ -471,6 +619,29 @@ img.ProseMirror-separator {
     border: 1px dashed var(--dw-editor-cut-line, #9bc);
     border-radius: 3px;
     margin: 0 0 0.75em;
+}
+
+/* A collapsible section, always open while it's being written. */
+.dw-editor-details {
+    border: 1px dashed var(--dw-editor-cut-line, #9bc);
+    border-radius: 3px;
+    margin: 0 0 0.75em;
+    padding: 0.5em 0.75em 0;
+}
+
+.dw-editor-details-summary {
+    margin: -0.5em -0.75em 0.5em;
+    padding: 2px 8px;
+    background: var(--dw-editor-cut-bg, rgba(102, 153, 204, 0.12));
+    border-bottom: 1px dashed var(--dw-editor-cut-line, #9bc);
+    color: var(--dw-editor-cut-fg, inherit);
+    font-weight: bold;
+}
+
+.dw-editor-details-summary::before {
+    content: "\25BE";
+    float: left;
+    margin-right: 0.4em;
 }
 
 .dw-editor-cut-header {
@@ -560,12 +731,17 @@ img.ProseMirror-separator {
     line-height: 1.4;
     vertical-align: baseline;
     white-space: nowrap;
+    // Never wider than the editor: long link text scrolls inside its box.
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 /* (Qualified to outrank the site's text-field styles, as for the header's.) */
 .dw-editor-cut-chip .dw-editor-cut-text,
 #updateForm .dw-editor-cut-chip .dw-editor-cut-text {
     width: auto;
+    min-width: 0;
+    flex: 0 1 auto;
     height: auto;
     margin: 0;
     padding: 0 2px;
@@ -644,14 +820,25 @@ img.ProseMirror-separator {
     white-space: pre-wrap;
 }
 
-/* A poll: a read-only preview, and its source only while the cursor is in it. */
+// Under the empty line the cursor sits on, and in the flow, so the box
+// grows to fit it however narrow the screen.
+.dw-editor-html-empty .dw-editor-html-source::after {
+    content: attr(data-placeholder);
+    display: block;
+    opacity: 0.6;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* A read-only preview, and the source only while the cursor is in it. */
 
 .dw-editor-html-edit,
+.dw-editor-html-convert,
 .dw-editor-poll-preview {
     display: none;
 }
 
-.dw-editor-html-poll:not(.dw-editor-html-active) {
+.dw-editor-html-preview:not(.dw-editor-html-active) {
     .dw-editor-html-edit,
     .dw-editor-poll-preview {
         display: block;
@@ -662,7 +849,36 @@ img.ProseMirror-separator {
     }
 }
 
-.dw-editor-html-badge .dw-editor-html-edit {
+.dw-editor-html-convertible:not(.dw-editor-html-active) .dw-editor-html-convert {
+    display: block;
+    margin-left: auto;
+}
+
+.dw-editor-poll-preview {
+    cursor: pointer;
+}
+
+.dw-editor-preview-link {
+    text-decoration: underline;
+}
+
+.dw-editor-preview-tag {
+    font-family: monospace;
+    opacity: 0.7;
+}
+
+.dw-editor-preview-cut {
+    border-left: 2px dashed var(--dw-editor-html-line, #b96);
+    padding-left: 0.5em;
+}
+
+.dw-editor-poll-preview td,
+.dw-editor-poll-preview th {
+    padding: 0.1em 0.5em;
+}
+
+.dw-editor-html-badge .dw-editor-html-edit,
+.dw-editor-html-badge .dw-editor-html-convert {
     margin: 0;
     border: none;
     border-radius: 0;
@@ -805,11 +1021,22 @@ img.ProseMirror-separator {
     margin-top: 0.2em;
 }
 
+.dw-editor-dialog small {
+    display: block;
+    margin: -0.5em 0 0.75em;
+    color: var(--dw-editor-muted, GrayText);
+}
+
 .dw-editor-dialog-buttons {
     display: flex;
     justify-content: flex-end;
     gap: 0.5em;
     margin-top: 1em;
+}
+
+// Apart from Cancel and OK.
+.dw-editor-dialog-remove {
+    margin-right: auto;
 }
 
 /* Over the body while casual HTML is being converted to rich text: nothing can
