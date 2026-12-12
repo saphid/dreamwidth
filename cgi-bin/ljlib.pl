@@ -519,7 +519,7 @@ sub register_standard_resources {
     # it here if we're on that domain
     my $NO_JQUERY = 0;
     if (   $LJ::DOMAIN_SHOP
-        && $LJ::DOMAIN_SHOP ne $LJ::DOMAIN_WEB
+        && lc($LJ::DOMAIN_SHOP) ne lc($LJ::DOMAIN_WEB)
         && lc( $r->host ) eq lc($LJ::DOMAIN_SHOP) )
     {
         $NO_JQUERY = 1;

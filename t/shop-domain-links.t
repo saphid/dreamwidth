@@ -169,7 +169,7 @@ subtest 'register_standard_resources skips jQuery case-insensitively on DOMAIN_S
             }
         );
         LJ::register_standard_resources();
-        my $has_jquery = $LJ::NEEDED_RES{'foundation-js/jquery/jquery-1.8.3.js'} ? 1 : 0;
+        my $has_jquery = $LJ::NEEDED_RES{'foundation-js/jquery/jquery-3.8.0.js'} ? 1 : 0;
         is( $has_jquery, $expect_jquery, $label );
     }
 };
@@ -189,8 +189,11 @@ subtest 'Defaults.pm derives SHOPROOT from separate DOMAIN_SHOP' => sub {
         local $LJ::RELATIVE_SITEROOT = undef;
 
         ok( do $defaults, 'loaded Defaults.pm with separate DOMAIN_SHOP' ) or diag $@;
-        is( $LJ::SHOPROOT, 'https://shop.example.org',
-            'SHOPROOT defaults to PROTOCOL://DOMAIN_SHOP when DOMAIN_SHOP != DOMAIN_WEB' );
+        is(
+            $LJ::SHOPROOT,
+            'https://shop.example.org/shop',
+            'SHOPROOT defaults to PROTOCOL://DOMAIN_SHOP/shop when DOMAIN_SHOP != DOMAIN_WEB'
+        );
     }
 
     {

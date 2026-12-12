@@ -59,7 +59,7 @@ sub _shop_controller {
         my $shoproot = $LJ::SHOPROOT;
         $shoproot =~ s!/+$!!;
         my $path = $r->uri // '';
-        $path =~ s!^/shop(?=/|$)!!;
+        $path =~ s!^/shop(?:\.bml)?(?=/|$)!!;
         $path =~ s!^/+!!;
         $path = URI::Escape::uri_escape( $path, '^A-Za-z0-9\-._~/' );
         my $dest = "$shoproot/$path";
